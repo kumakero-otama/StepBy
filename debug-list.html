@@ -7,7 +7,7 @@
 :root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.8;background:#f3f7f6;color:#203731}body{max-width:950px;margin:auto;padding:24px}h1{line-height:1.4}h2{margin-top:2em}details{background:white;border:1px solid #c8d9d3;border-radius:12px;padding:16px 20px;margin:14px 0}summary{cursor:pointer;font-weight:700}summary::marker{color:#167a69}.note{border-left:4px solid #168572;padding:12px 16px;background:#e6f3ee}.status{font-size:.85em;color:#53665f}li{margin:.45em 0}code{overflow-wrap:anywhere}a{color:#096f63}@media(prefers-color-scheme:dark){:root{background:#14221e;color:#e5f1eb}details{background:#20342d;border-color:#456153}.note{background:#203d32}.status{color:#bad1c4}a{color:#8ee0c4}}
 </style>
 <h1>StepBy 不具合・デバッグリスト</h1>
-<p>更新：2026年11月24日（日本時間）／調査済みの事項と未確認事項を分けて整理</p>
+<p>更新：2026年12月4日（日本時間）／調査済みの事項と未確認事項を分けて整理</p>
 <p class="note">今日は調査内容の記録・公開のみ。以下は未修正の課題です。「原因確定」と「仮説」を区別し、データを失わないことを最優先に修正します。本番OSMへの試験送信は行いません。</p>
 <h2>1. 最優先：道情報の投稿を復旧する</h2>
 <details open><summary>□ 写真付き道情報が保存できず、端末からの再送も失敗し続ける</summary>
@@ -57,6 +57,19 @@
 <p class="status">文言変更済み・関連テスト24件成功／アプリへの公開は未実施</p>
 <p>変更後：「OSMに点字ブロック情報が既にあるため、追加送信せず対応済みにしました。」</p>
 <p>既存情報を確認する分岐は主にDBの状態を更新する処理で、直ちに地図の再取得・再描画を保証していない。文言変更と、一部区間だけで完了扱いにする問題の修正は別件。</p></details>
+<h2>4. 後日対応するお知らせ記事</h2>
+<details><summary>□ 11月23日のStepByの受賞について、ホームページのお知らせを作る</summary>
+<p class="status">未着手・依頼待ち／2026年12月4日に追加</p>
+<p>2026年11月23日の受賞について記事を作成する。賞名・イベント名・受賞内容・公式リンク・画像などを確認してから執筆する。今は記事作成・公開を行わない。</p></details>
+<details><summary>□ 11月27日のStepByの受賞について、ホームページのお知らせを作る</summary>
+<p class="status">未着手・依頼待ち／2026年12月4日に追加</p>
+<p>2026年11月27日の受賞について記事を作成する。賞名・イベント名・受賞内容・公式リンク・画像などを確認してから執筆する。今は記事作成・公開を行わない。</p></details>
+<h2>5. 調査の追記</h2>
+<details><summary>確認済み：11月中旬の保存復旧対象3件は、現在すべて管理者の確認待ちにある</summary>
+<p class="status">2026年12月4日・読み取り調査のみ／新たな修正・復旧操作なし</p>
+<p>照会のあった利用者の記録を調査したところ、11月16日8時台（日本時間）の3件が見つかった。11月15日8時台には該当データがなく、同一の記録を指しているかは利用者への確認が必要。</p>
+<p>3件とも経路と生座標がサーバーに残り、11月22日18時17分の復旧で標準タグと管理者確認待ちへの登録が回復している。現在も確認待ちで、メール処理の状態は送信済み。受信箱への到着までは保証しない。公開前の再フィッティングが必要な復旧記録として保持されている。</p>
+<p>管理画面で見つからない場合は、利用者名で検索し、状態を「確認待ち」、種別を「すべて」または「新規」にする。日付の絞り込みは記録日時ではなく確認リストへの登録日時に作用するため、一度解除して探す。表示件数上限が原因ではないことも確認した。</p></details>
 <h2>修正作業の完了条件</h2>
 <ul><li>□ 既存の未送信データ・DB記録・監査履歴を失わない。</li><li>□ 原因別のテスト、端末からの再送、管理画面の状態・表示を確認する。</li><li>□ 修正単位でコミットし、確認後に公開。公開版・結果・残課題をこのリストへ追記する。</li><li>□ 本番OSMへの検証書込みが必要な場合は、対象と操作を示してその都度許可を得る。</li></ul>
 <p class="note">このページは調査・修正の引継ぎ用です。未確認の影響を発生済みと断定せず、完了チェックは検証できた項目にだけ付けます。秘密情報・利用者の非公開メモ・詳細な位置ログは掲載していません。</p>
