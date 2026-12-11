@@ -21,6 +21,7 @@ async function api(path, options = {}) {
     delete requestOptions.timeoutMs;
     const response = await fetch(apiUrl(path), {
       ...requestOptions,
+      cache: "no-store",
       signal: controller.signal,
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...requestOptions.headers },
     });
@@ -175,10 +176,8 @@ function actionErrorMessage(code) {
 async function act(action) {
   if (!selected) return;
   const selectedReviewId = selected.review_id;
-  const legacy = selected.source_type === "legacy_record";
-  const reason = $("reason").value.trim() || (legacy ? "管理者判断によりOSMへ公開しない" : "");
+  const reason = $("reason").value.trim();
   const note = $("note").value.trim();
-  if (action === "reject" && !reason) return alert("却下理由を入力してください。");
   if (action === "approve" && !confirm("この記録をOSMへ公開しますか？")) return;
   const busyMessage = action === "refit"
     ? "保存済みの生GPSを、最新のOSM道路情報で再マップマッチングしています…"
@@ -187,7 +186,7 @@ async function act(action) {
   try {
     const body = await api(`/api/osm/reviews/${selectedReviewId}/${action}`, { method: "POST", body: JSON.stringify({ reason, note }), timeoutMs: action === "refit" ? 95000 : 75000 });
     const message = body.osmSent ? "OSMへ公開しました。"
-      : body.alreadyPresent ? "同じ点字ブロック情報がOSMに既にあることを確認しました。StepByの地図にも反映します。"
+      : body.alreadyPresent ? "OSMに点字ブロック情報が既にあるため、追加送信せず対応済みにしました。"
       : action === "retry-notification" ? "通知を再送しました。"
       : action === "hold" ? "保留しました。"
       : action === "memo" ? "メモを保存しました。"

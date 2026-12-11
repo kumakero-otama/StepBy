@@ -1,0 +1,12 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const source = fs.readFileSync(path.join(__dirname, "../UI0/admin/osm-review.js"), "utf8");
+assert.match(source, /\$\("note"\)\.value = selected\.admin_note \|\| ""/);
+assert.match(source, /JSON\.stringify\(\{ reason, note \}\)/);
+assert.match(source, /await load\(selectedReviewId\)/);
+assert.match(source, /cache: "no-store"/);
+assert.doesNotMatch(source, /却下理由を入力してください/);
+assert.doesNotMatch(source, /管理者判断によりOSMへ公開しない/);
+console.log("Admin review restores saved notes and accepts an empty rejection reason");
