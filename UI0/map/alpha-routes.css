@@ -1,0 +1,34 @@
+#alpha-route-panel {
+  margin: 0.5rem 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #b9d5d1;
+  border-radius: 0.8rem;
+}
+#alpha-route-panel summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+#alpha-route-panel section {
+  margin: 0.65rem 0;
+  padding: 0.6rem 0;
+  border-top: 1px solid #b9d5d1;
+}
+#alpha-route-panel label {
+  display: block;
+}
+#alpha-route-panel button,
+#alpha-route-panel input,
+#alpha-route-panel select {
+  max-width: 100%;
+  min-height: 2.75rem;
+  margin: 0.25rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #6d9b96;
+  border-radius: 0.6rem;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+#alpha-route-panel button:not(:disabled) {
+  cursor: pointer;
+}

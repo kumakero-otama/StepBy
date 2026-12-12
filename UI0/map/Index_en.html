@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="../appbar.css" />
     <link rel="stylesheet" href="../style.css" />
     <link rel="stylesheet" href="map.css?v=1.30.14" />
+    <link rel="stylesheet" href="alpha-routes.css" />
     <link rel="preload" as="image" href="https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png" />
     <link rel="stylesheet" href="../ui4-theme.css" />
   </head>
@@ -161,6 +162,8 @@
           </span>
         </button>
         <div id="map-controls-content" class="map-controls-content">
+          <div id="alpha-publication-settings"></div>
+          <details id="alpha-route-panel" hidden></details>
           <div class="meta">
             <div class="meta-controls">
               <div class="meta-toggles">
@@ -257,6 +260,7 @@
             <p class="trace-memo-note">This short memo is visible only to you.</p>
           </section>
         </div>
+        <div id="alpha-trace-publication"></div>
         <div class="trace-confirm-actions">
           <button id="trace-confirm-ok" class="trace-confirm-ok-btn" type="button">
             <img class="trace-confirm-ok-icon" src="../assets/displays/check_white.png" alt="" />
@@ -334,6 +338,8 @@
     <script src="../changelog.js?v=1.30.14"></script>
   <script src="map.js?v=1.30.14"></script>
     <script src="../pwa.js"></script>
+    <script src="../alpha-publication.js" defer></script>
+    <script src="alpha-routes.js" defer></script>
     <!-- 道情報投稿完了などを画面上端で通知するトースト -->
     <div id="map-toast" class="map-toast hidden" role="status" aria-live="polite">
       <span class="map-toast-text"></span>

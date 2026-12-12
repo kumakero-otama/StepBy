@@ -1,0 +1,101 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+const source = fs.readFileSync("UI0/alpha-publication.js", "utf8");
+class Node {
+  constructor() {
+    this.children = [];
+    this.listeners = {};
+    this.style = {};
+  }
+  append(...children) { this.children.push(...children); }
+  replaceChildren(...children) { this.children = children; }
+  setAttribute() {}
+  addEventListener(event, callback) { this.listeners[event] = callback; }
+}
+function setup(environment = "alpha") {
+  const mounts = Object.fromEntries(
+    ["settings", "point-publication", "trace-publication"].map(key => [key, new Node()])
+  );
+  const calls = [];
+  let defaults = {is_pro:true, tactile_level:0, location_level:0};
+  const window = {
+    APP_CONFIG:{ENVIRONMENT:environment},
+    AuthToken:{authFetch:async (path, options) => {
+      calls.push({path,options});
+      return {ok:true, json:async () => defaults};
+    }}
+  };
+  vm.runInNewContext(source, {
+    window,
+    document: {
+      documentElement:{lang:"ja"},
+      createElement:() => new Node(),
+      getElementById:id => mounts[id.replace(/^alpha-(?:publication-)?/,"")]
+    }
+  });
+  return {window,mounts,calls,setDefaults:value => {defaults = value;}};
+}
+
+(async () => {
+  const production = setup("production");
+  assert.equal(production.calls.length, 0);
+  assert.equal(production.window.StepByAlphaPointPublication, undefined);
+  const {window,mounts,calls,setDefaults} = setup();
+  await assert.rejects(() => window.StepByAlphaPointPublication(0), /確認してから/);
+  assert.equal((await window.StepByAlphaPointPublication(0)).publicationLevel, 0);
+  await assert.rejects(() => window.StepByAlphaPointPublication(1), /写真を外す/);
+  mounts["point-publication"].children[0].children[0].checked = true;
+  assert.equal((await window.StepByAlphaPointPublication(1)).publicationLevel, 1);
+
+  assert.equal((await window.StepByAlphaTracePublication(false))(), 2);
+  const trace = await window.StepByAlphaTracePublication(true);
+  assert.equal(trace(), 0);
+  mounts["trace-publication"].children[0].children[0].checked = true;
+  assert.equal(trace(), 2);
+
+  const panel = mounts.settings.children[0];
+  panel.open = true;
+  await panel.listeners.toggle();
+  const tactile = panel.children[2].children[0];
+  const location = panel.children[3].children[0];
+  const save = panel.children[4];
+  assert.equal(tactile.disabled, false);
+  await save.listeners.click();
+  assert.deepEqual(JSON.parse(calls.at(-1).options.body), {tactileLevel:0,locationLevel:0});
+  setDefaults({is_pro:false,tactile_level:2,location_level:1});
+  await panel.listeners.toggle();
+  assert.equal(tactile.disabled, true);
+  assert.equal(location.checked, true);
+  await save.listeners.click();
+  assert.deepEqual(JSON.parse(calls.at(-1).options.body), {tactileLevel:2,locationLevel:1});
+
+  const mapSource = fs.readFileSync("UI0/map/map.js", "utf8");
+  const processSource = mapSource.slice(mapSource.indexOf("async function processQueuedRecording("),
+    mapSource.indexOf("function refreshVisibleMapDataAfterOsmChange("));
+  const operations = [];
+  const context = {
+    window:{APP_CONFIG:{ENVIRONMENT:"alpha"}},
+    currentUserId:7,
+    authFetch:async (path, options) => { operations.push([path, JSON.parse(options.body)]); return {ok:true}; },
+    requestBrowserTraceData:async () => operations.push(["trace"]),
+    saveSessionMemo:async () => operations.push(["memo"]),
+    saveSessionTags:async () => operations.push(["tags"]),
+    saveOsmSplitDraft:async () => { throw new Error("alpha must not call split-plan"); }
+  };
+  vm.runInNewContext(processSource, context);
+  const checkpoints = [];
+  await context.processQueuedRecording({
+    ownerUserId:7, isPro:true, osmPreview:{}, osmEligible:true, publicationLevel:0,
+    sessionId:"active", sessionIds:["paused","active"]
+  }, {job:{}, checkpoint:async stage => checkpoints.push(stage)});
+  assert.deepEqual(operations.map(call => call[0]), [
+    "/api/session/start", "trace", "memo", "tags", "/api/session/end", "/api/session/end"
+  ]);
+  assert.deepEqual(operations.slice(-2).map(call => call[1]), [
+    {sessionId:"paused",publicationLevel:0}, {sessionId:"active",publicationLevel:0}
+  ]);
+  assert.equal(checkpoints.includes("osm_draft_saved"), false);
+})().catch(error => {console.error(error); process.exitCode = 1;});

@@ -2202,6 +2202,8 @@ function renderTraceTagList() {
 function renderTraceTagUi() {
   renderTraceTagSelected();
   renderTraceTagList();
+  const publication = document.getElementById("alpha-trace-publication");
+  if (publication) publication.hidden = !isCurrentUserPro || !isCurrentRecordingOsmEligible();
 }
 
 async function fetchTactileTags() {
@@ -2519,6 +2521,10 @@ function openTraceConfirmModal(coordinates, osmPreview = null) {
         resolve(result);
       };
 
+      const alpha = window.APP_CONFIG?.ENVIRONMENT === "alpha";
+      let readPublicationLevel = null;
+      const publicationMount = document.getElementById("alpha-trace-publication");
+      if (publicationMount) publicationMount.hidden = true;
       const onOk = () => {
         if (traceConfirmOkBtn.disabled) {
           return;
@@ -2531,7 +2537,12 @@ function openTraceConfirmModal(coordinates, osmPreview = null) {
         // 道路網への確定に失敗した記録は生座標だけを安全に保存し、
         // OSM変更案にはしない。管理者側で後から再マップマッチングできる。
         const osmEligible = Boolean(osmPreview) && isCurrentRecordingOsmEligible();
-        cleanupAndResolve({ action: "ok", osmEligible });
+        const publicationLevel = alpha ? (osmEligible ? readPublicationLevel?.() : 0) : undefined;
+        if (alpha && publicationLevel === undefined) {
+          setTraceTagError("公開設定を取得できませんでした。キャンセルして、もう一度お試しください。");
+          return;
+        }
+        cleanupAndResolve({ action: "ok", osmEligible, publicationLevel });
       };
       const onCancel = () => cleanupAndResolve({ action: "cancel" });
 
@@ -2539,9 +2550,11 @@ function openTraceConfirmModal(coordinates, osmPreview = null) {
       traceConfirmCancelBtn.addEventListener("click", onCancel);
 
       // PROモードではタグの読み込み完了まで保存を待つ。キャンセル操作は常に可能。
-      traceConfirmOkBtn.disabled = Boolean(isCurrentUserPro);
+      traceConfirmOkBtn.disabled = alpha || Boolean(isCurrentUserPro);
       try {
+        const publication = alpha ? window.StepByAlphaTracePublication?.(isCurrentUserPro) : null;
         await prepareTraceTagModal();
+        readPublicationLevel = await publication;
       } finally {
         traceConfirmOkBtn.disabled = false;
       }
@@ -2586,10 +2599,13 @@ async function persistCurrentSessionWithoutConfirmation(osmPreview = null) {
   if (!persisted) {
     return { success: false };
   }
-  await postSessionLifecycle("end", {
-    sessionId,
-    endedAt: new Date().toISOString(),
-  });
+  // αでは一時停止区間を確認前に公開しない。確認画面で全区間を確定する。
+  if (typeof window === "undefined" || window.APP_CONFIG?.ENVIRONMENT !== "alpha") {
+    await postSessionLifecycle("end", {
+      sessionId,
+      endedAt: new Date().toISOString(),
+    });
+  }
   return { success: true, ended: true };
 }
 
@@ -2717,13 +2733,18 @@ async function processQueuedRecording(payload, context) {
     if (!payload.osmPreview) throw new Error("matched_route_required");
     await requestBrowserTraceData(payload.osmPreview, payload.sessionId, payload.rawPoints);
   });
-  await runStage("session_ended", async () => {
-    const response = await authFetch("/api/session/end", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sessionId: payload.sessionId, endedAt: payload.endedAt }),
-    });
-    if (!response.ok) await throwRecordingResponseError(response, `queued_session_end_failed:${response.status}`);
+  const alpha = window.APP_CONFIG?.ENVIRONMENT === "alpha";
+  const endSessions = () => runStage("session_ended", async () => {
+    const sessionIds = alpha ? [...new Set([...(payload.sessionIds || []), payload.sessionId])] : [payload.sessionId];
+    for (const sessionId of sessionIds) {
+      const response = await authFetch("/api/session/end", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId, endedAt: payload.endedAt, publicationLevel: alpha ? payload.publicationLevel : undefined }),
+      });
+      if (!response.ok) await throwRecordingResponseError(response, `queued_session_end_failed:${response.status}`);
+    }
   });
+  if (!alpha) await endSessions();
   if (payload.isPro) {
     await runStage("memo_saved", () => saveSessionMemo(payload.sessionIds, payload.memo || ""));
     await runStage("tags_saved", () => saveSessionTags(payload.sessionIds, payload.tagIds || []));
@@ -2733,7 +2754,9 @@ async function processQueuedRecording(payload, context) {
       await saveSessionTags(payload.sessionIds, [defaultTagId]);
     });
   }
-  if (payload.osmEligible && payload.osmPreview) {
+  if (alpha) await endSessions();
+  // αは本番OSMに送信せず、公開候補の検証はα内のレコードに限定する。
+  if (!alpha && payload.osmEligible && payload.osmPreview) {
     try {
       await runStage("osm_draft_saved", () => saveOsmSplitDraft(payload.osmPreview, payload.sessionId));
     } catch (error) {
@@ -2916,6 +2939,7 @@ async function handleRecordStopWithConfirmation() {
       isPro: Boolean(isCurrentUserPro),
       memo: traceMemoInputEl ? traceMemoInputEl.value : "",
       tagIds: Array.from(selectedTraceTagIds),
+      publicationLevel: decision.publicationLevel,
       osmEligible: Boolean(decision.osmEligible) && osmPreview.stationary !== true,
     };
     try {

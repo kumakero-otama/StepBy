@@ -679,6 +679,7 @@
       <input id="photo-library-input" class="file-input-hidden" type="file" accept="image/*" multiple />
       <input id="camera-capture-input" class="file-input-hidden" type="file" accept="image/*" capture="environment" />
 
+      <div id="alpha-point-publication"></div>
       <div class="actions">
         <button type="button" class="submit not-ready" aria-disabled="true">投稿する</button>
       </div>
@@ -692,6 +693,7 @@
     <script src="../auth/token_client.js"></script>
     <script src="../map/async-record-queue.js?v=1.30.15"></script>
     <script src="../road-info-queue.js?v=1.30.15"></script>
+    <script src="../alpha-publication.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
       // 投稿画面の状態管理・画像処理・送信を扱うメインスクリプト。
@@ -1016,7 +1018,17 @@
           try {
             await refreshImageLimitFromConfig();
             const images = await buildImagePayloads();
+            let publication = {};
+            if (window.APP_CONFIG?.ENVIRONMENT === "alpha") {
+              try {
+                publication = await window.StepByAlphaPointPublication(images.length);
+              } catch (error) {
+                alert(error.message);
+                return;
+              }
+            }
             const body = JSON.stringify({
+              ...publication,
               lat: currentMapCenter.lat,
               lng: currentMapCenter.lng,
               tagIds: Array.from(selectedTagIds),
