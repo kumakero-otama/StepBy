@@ -1011,6 +1011,15 @@ function initGoogleSignIn() {
   if (!buttonContainer) {
     return;
   }
+  if (window.APP_CONFIG?.ENVIRONMENT === "alpha") {
+    const unavailable = document.createElement("button");
+    unavailable.type = "button";
+    unavailable.disabled = true;
+    unavailable.className = "login-guest-button";
+    unavailable.textContent = "Googleでログイン（α版では準備中）";
+    buttonContainer.replaceChildren(unavailable);
+    return;
+  }
 
   let attempts = 0;
   let initialized = false;

@@ -3,6 +3,13 @@
 const {createServer} = require("node:http");
 const {createReadStream, statSync, realpathSync} = require("node:fs");
 const {join} = require("node:path");
+const {randomUUID} = require("node:crypto");
+// αの画面確認専用。プロセス再起動で消え、本番認証・DBとは無関係。
+const guests = new Map();
+let guestId = 0;
+function json(res, status, value) {
+  res.writeHead(status, {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}).end(JSON.stringify(value));
+}
 const files = new Set(["/alpha.html", "/alpha.js", "/debug-list.html", "/publication-scope.html", "/alpha-icon.png"]);
 const uiRoot = realpathSync(join(__dirname, "UI0"));
 const mime = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8",
@@ -10,6 +17,36 @@ const mime = { html: "text/html; charset=utf-8", js: "text/javascript; charset=u
   jpg: "image/jpeg", webmanifest: "application/manifest+json" };
 createServer((req, res) => {
   const urlPath = new URL(req.url, "http://localhost").pathname;
+  if (urlPath === "/auth/guest" && req.method === "POST") {
+    if (req.headers["sec-fetch-site"] === "cross-site" || !/^application\/json\b/i.test(req.headers["content-type"] || "")) {
+      return json(res, 403, {error:"alpha_request_not_allowed"});
+    }
+    let body = "";
+    req.setEncoding("utf8");
+    req.on("data", chunk => {
+      body += chunk;
+      if (body.length > 4096) req.destroy();
+    });
+    req.on("end", () => {
+      let data;
+      try { data = JSON.parse(body); } catch { return json(res, 400, {error:"invalid_json"}); }
+      if (data?.terms_accepted !== true || data?.privacy_accepted !== true) return json(res, 400, {error:"consent_required"});
+      const token = randomUUID();
+      const user = {userId: ++guestId, username:"αテストゲスト", isGuest:true, provider:"guest", proMode:false};
+      if (guests.size >= 128) guests.delete(guests.keys().next().value);
+      guests.set(token, user);
+      json(res, 200, {authenticated:true, access_token:token, user});
+    });
+    return;
+  }
+  if (urlPath === "/auth/me" && req.method === "GET") {
+    const user = guests.get((req.headers.authorization || "").replace(/^Bearer /i, ""));
+    return json(res, user ? 200 : 401, user ? {authenticated:true,user} : {error:"unauthorized"});
+  }
+  if (urlPath === "/auth/google" && req.method === "POST") {
+    req.resume();
+    return json(res, 503, {error:"α版のGoogle認証は未接続です。ゲストをご利用ください。"});
+  }
   if (urlPath === "/") {
     res.writeHead(302, { Location: "/StepBy/UI0/auth/login.html", "Cache-Control": "no-store" }).end();
     return;
@@ -29,7 +66,7 @@ createServer((req, res) => {
     }
     res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self'; worker-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" });
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://unpkg.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://accounts.google.com; worker-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" });
     if (req.method === "HEAD") res.end();
     else if (relative === "config.js") res.end('window.APP_CONFIG = { APP_BASE_PATH: "/StepBy/UI0", API_BASE_URL: location.origin, ENVIRONMENT: "alpha" };');
     else createReadStream(target).pipe(res);
