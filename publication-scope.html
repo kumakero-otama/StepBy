@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StepBy 公開範囲の仕様案</title>
+<style>body{max-width:56rem;margin:auto;padding:1rem;font:1rem/1.7 system-ui,sans-serif;color:#203731;background:#f3f7f6}.table{overflow:auto}table{width:100%;border-collapse:collapse;background:white}th,td{border:1px solid #adc5bb;padding:.6rem;text-align:left}th{background:#e2efea}li{margin:.4em 0}</style>
+<p><a href="debug-list.html#publication-scope">タスクリスト 6-1 に戻る</a></p>
+<h1>StepBy 公開範囲の仕様案</h1>
+<p>設計段階・未実装。公開レベルは <strong>0：非公開、1：StepBy内公開、2：OSMマージ</strong>。レベル2の設定と実際の送信済み状態は区別する。指定ユーザーへの共有は別の閲覧許可で、レベル0の記録にも追加できる。</p>
+<div class="table" tabindex="0" role="region" aria-label="公開レベル初期値"><table>
+<thead><tr><th scope="col">情報</th><th scope="col">作成できるモード</th><th scope="col">通常の初期値</th><th scope="col">PRO切替後の既定値</th></tr></thead>
+<tbody>
+<tr><th scope="row">点字ブロック情報</th><td>通常・PRO</td><td>2</td><td>2</td></tr>
+<tr><th scope="row">柵・塀などの道情報</th><td>PROのみ</td><td>0（作成不可）</td><td>0</td></tr>
+<tr><th scope="row">地点情報</th><td>通常・PRO</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">経路情報</th><td>PROのみ</td><td>0（作成不可）</td><td>0</td></tr>
+</tbody></table></div>
+<h2>設定・切替・保存のルール</h2>
+<ul>
+<li>利用者ごとに新規記録の既定値を設定できるようにする。設定変更はそれ以降の新規記録にだけ適用し、各記録は保存時に選んだレベルを保持する。</li>
+<li>地点情報は記録時に0／1を選べ、保存後は作成者だけが変更できる。PROへ切り替えると既定値は0、通常に戻すと1。たとえばPRO中に非公開で保存した地点は、通常に戻しても非公開のまま。</li>
+<li>点字ブロック以外は絶対にレベル2にしない。点字ブロックと柵が同じ記録に含まれていても、OSMに送れるのは点字ブロック情報だけ。私的メモや経路名も送らない。</li>
+<li>指定ユーザーへの共有はレベルや所有者を変えない。経路の共有も元記録の権限を広げない。StepByで非公開に戻しても、公開済みのOSM情報や履歴は自動では消えない。</li>
+</ul>
+<h2>矛盾を避けるために実装前に確認すること</h2>
+<ol>
+<li><strong>点字ブロックのレベル1は途中段階か。</strong>公開した点字ブロックを必ずOSM公開の対象にするなら、「StepByだけに公開」は最終選択肢にせず、レベル1から管理者の確認待ちへ進める。レベル2を選んだ場合も、管理者確認・安全条件を維持し、送信成功までは「公開済み」と扱わない。StepBy内だけに留める選択肢を残すなら、「公開したら必ず2」の例外が必要。</li>
+<li><strong>トグルで変えられる範囲。</strong>地点情報の0／1は確定。点字ブロックを0にできるか、柵・塀や経路を1にできるか、地点情報以外も保存後に変更できるかは未確定。</li>
+<li><strong>手動設定とモード切替の優先順。</strong>現案は指定どおり、地点情報の既定値を切替のたびに0または1へ戻し、その後は手動変更できる形。モード別の手動設定を覚える設計にすると結果が異なるため、実装前に確認する。</li>
+</ol>
+</html>
