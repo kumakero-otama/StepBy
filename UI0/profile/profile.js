@@ -265,7 +265,7 @@ function applyProfileUser(user) {
     return;
   }
   const username = user.username || "username";
-  const iconUrl = user.iconUrl == null
+  const iconUrl = !String(user.iconUrl || "").trim()
     ? AppPath.toApp("/assets/account_default.png")
     : AppPath.toApiAsset(user.iconUrl);
   const totalTactile = user.totalTactileLength || 0;
@@ -334,6 +334,10 @@ function setOsmPublicationNotice(state = "connected") {
 
 async function loadOsmConnection() {
   if (!osmStatusEl) return;
+  if (window.APP_CONFIG?.ENVIRONMENT === "alpha") {
+    setOsmStatus("α版ではOSMへの書込みは無効です。", "idle");
+    return;
+  }
   const text = getProfileText();
   setOsmStatus(text.osmChecking, "checking");
   try {

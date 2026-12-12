@@ -8,7 +8,8 @@ const {randomUUID} = require("node:crypto");
 const guests = new Map();
 let guestId = 0;
 const alphaGoogleClientId = process.env.STEPBY_ALPHA_GOOGLE_CLIENT_ID || "";
-const alphaAuthRoutes = new Set(["/auth/google", "/auth/google/signup", "/auth/me", "/auth/logout", "/auth/guest"]);
+const alphaAuthRoutes = new Set(["/auth/google", "/auth/google/signup", "/auth/me", "/auth/logout", "/auth/guest", "/auth/profile", "/auth/profile/update"]);
+const alphaApiRoutes = new Set(["config","changelog-views","records","road-info","post-tags","pro-status","session","session-tags","tactile-tags","tactile-session-info","trace","osm-tactile-tiles","osm-tactile-ways","osm-walkable-network","tactile-ranking","stats","client-logs"]);
 function json(res, status, value) {
   res.writeHead(status, {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}).end(JSON.stringify(value));
 }
@@ -19,9 +20,11 @@ const mime = { html: "text/html; charset=utf-8", js: "text/javascript; charset=u
   jpg: "image/jpeg", webmanifest: "application/manifest+json" };
 createServer((req, res) => {
   const urlPath = new URL(req.url, "http://localhost").pathname;
-  if (alphaGoogleClientId && alphaAuthRoutes.has(urlPath)) {
+  const api = /^\/api\/([a-z-]+)(?:\/|$)/.exec(urlPath);
+  if (alphaGoogleClientId && (alphaAuthRoutes.has(urlPath) || (api && alphaApiRoutes.has(api[1])) ||
+      (req.method === "GET" && urlPath.startsWith("/uploads/")))) {
     const headers = {...req.headers, "x-forwarded-proto": "https"};
-    const upstream = request({hostname:"127.0.0.1", port:8796, path:urlPath, method:req.method, headers}, response => {
+    const upstream = request({hostname:"127.0.0.1", port:8796, path:urlPath + new URL(req.url, "http://localhost").search, method:req.method, headers}, response => {
       res.writeHead(response.statusCode, response.headers);
       response.pipe(res);
     });
