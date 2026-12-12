@@ -2,6 +2,10 @@
 // 各項目のidは閲覧記録の識別子になるため、公開後は変更・再利用しない。
 (function initializeStepByChangelog(globalScope) {
   const entries = [
+    { version: "1.30.16", date: "2026-12-12", items: [{ id: "1.30.16.feature-names", text: {
+      ja: "点字ブロックを記録する機能を「道情報共有機能」、場所を選んで投稿する機能を「地点情報共有機能」に改称しました。使い方は変わりません。",
+      en: "Renamed the two features to Path Information Sharing and Location Information Sharing. How they work is unchanged."
+    }}], labels: { ja: { title: "新バージョン v1.30.16", close: "閉じる" }, en: { title: "New version v1.30.16", close: "Close" } } },
     { version: "1.30.15", date: "2026-12-12", items: [{ id: "1.30.15.road-info-save", text: {
       ja: "写真付きの道情報が保存できない問題を修正しました。未送信の投稿は、地図のメニューから確認・再送できます。",
       en: "Fixed saving road information with photos. Check and retry unsent posts from the map menu.",

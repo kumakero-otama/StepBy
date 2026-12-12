@@ -1566,7 +1566,7 @@ window.addEventListener("pagehide", () => {
 
 // 地図タップ時の小さなポップアップに表示する文言（言語別）
 const MAP_TAP_POPUP_TEXT = {
-  ja: { lat: "緯度", lng: "経度", postRoad: "→ 道情報の投稿" },
+  ja: { lat: "緯度", lng: "経度", postRoad: "→ 地点情報の投稿" },
   en: { lat: "Lat", lng: "Lng", postRoad: "→ Post road info" },
   hi: { lat: "अक्षांश", lng: "देशांतर", postRoad: "→ सड़क जानकारी पोस्ट" },
 };
@@ -1576,7 +1576,7 @@ function getMapTapPopupText() {
   return MAP_TAP_POPUP_TEXT[language] || MAP_TAP_POPUP_TEXT.ja;
 }
 
-// 地図タップ時：直接画面遷移せず、緯度経度と「道情報の投稿」ボタンを持つ
+// 地図タップ時：直接画面遷移せず、緯度経度と「地点情報の投稿」ボタンを持つ
 // 小さなポップアップを開く。ボタン押下で /post_road/Index.html へ遷移する。
 map.on("click", (event) => {
   if (shouldIgnoreMapTap(event)) {
@@ -1612,7 +1612,7 @@ map.on("click", (event) => {
     .openOn(map);
 });
 
-// ポップアップ内の「道情報の投稿」ボタン押下を委譲で受け取る。
+// ポップアップ内の「地点情報の投稿」ボタン押下を委譲で受け取る。
 document.addEventListener("click", (e) => {
   const target = e && e.target && typeof e.target.closest === "function"
     ? e.target.closest("[data-map-tap-post-road]")
