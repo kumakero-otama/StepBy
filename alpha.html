@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StepBy α版 — 公開設定の操作プレビュー</title>
+<style>
+body{max-width:44rem;margin:auto;padding:1rem;font:1rem/1.6 system-ui,sans-serif;color:#123d35;background:#f3f8f6}fieldset,section{margin:1rem 0;border:1px solid #adc9c0;border-radius:1rem;padding:1rem;background:white}label{display:block;margin:.6rem 0}button,select,input{font:inherit}button,select{padding:.5rem}li{margin:.4rem 0}
+</style>
+<style>[hidden]{display:none!important}</style>
+<h1>StepBy α版</h1>
+<p>架空の記録だけで操作を試せます。実際のアカウント、地図データ、OSMには接続しません。再読み込みでリセットされます。</p>
+<nav><a href="debug-list.html">タスクリスト・進捗</a> ／ <a href="publication-scope.html">公開範囲の仕様</a></nav>
+<form id="preview">
+<fieldset><legend>記録の設定</legend>
+<label><input id="pro" type="checkbox"> PROモード</label>
+<label>種類 <select id="kind"><option value="tactile">点字ブロック</option><option value="location">地点情報</option><option value="proRoad">柵・塀（PRO）</option><option value="route">経路情報（PRO）</option></select></label>
+<label id="visibility"><input id="public" type="checkbox" role="switch" aria-describedby="hint"> StepByに公開するかどうか</label>
+<p id="hint"></p>
+<label>共有先（架空） <select id="recipient"><option value="">指定しない</option><option value="a">テスト利用者A</option><option value="b">テスト利用者B</option></select></label>
+<label><input id="blocked" type="checkbox"> Aが自分をブロック中（テスト用）</label>
+<button type="submit">テスト記録を保存</button>
+</fieldset>
+</form>
+<section><h2>保存したテスト記録</h2><p id="result" role="status"></p><ol id="records"></ol></section>
+<script src="alpha.js" defer></script>
+</html>
