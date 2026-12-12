@@ -1175,7 +1175,7 @@ function getVisibleTactilePaths(paths) {
   }
   return paths.filter((path) => {
     // αのAPIは閲覧権限を確認済み。共有先でも地図上で元記録を表示する。
-    if (window.APP_CONFIG?.ENVIRONMENT === "alpha" && path?.is_shared === true) return true;
+    if (globalThis.APP_CONFIG?.ENVIRONMENT === "alpha" && path?.is_shared === true) return true;
     // Older map-return caches may still contain private geometry from another user.
     if (path && path.record_class === "pro_private") {
       const ownerUserId = Number(path.user_id);
@@ -1201,7 +1201,7 @@ function getVisibleRoadInfoPoints(points) {
     if (String(point && point.status || "").toLowerCase() === "inactive") {
       return false;
     }
-    if (window.APP_CONFIG?.ENVIRONMENT === "alpha") return true; // APIの個別共有・絞り込みを優先
+    if (globalThis.APP_CONFIG?.ENVIRONMENT === "alpha") return true; // APIの個別共有・絞り込みを優先
     if (!shouldShowOnlyMyRoadInfo()) {
       return true;
     }
