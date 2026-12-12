@@ -597,10 +597,10 @@ function hideTactileSessionCard() {
     activeTactileSessionPolyline.setStyle({
       color: activeTactileSessionPolyline.options.stepByBaseColor || "#00b050",
       fillColor: activeTactileSessionPolyline.options.stepByBaseColor || "#00b050",
-      fillOpacity: 0.85,
+      fillOpacity: activeTactileSessionPolyline.options.stepByBaseOpacity ?? 0.85,
       radius: 2,
       weight: 4,
-      opacity: 0.85,
+      opacity: activeTactileSessionPolyline.options.stepByBaseOpacity ?? 0.85,
     });
   }
   activeTactileSessionPolyline = null;
@@ -625,10 +625,10 @@ function setActiveTactileSessionPolyline(polyline) {
     activeTactileSessionPolyline.setStyle({
       color: activeTactileSessionPolyline.options.stepByBaseColor || "#00b050",
       fillColor: activeTactileSessionPolyline.options.stepByBaseColor || "#00b050",
-      fillOpacity: 0.85,
+      fillOpacity: activeTactileSessionPolyline.options.stepByBaseOpacity ?? 0.85,
       radius: 2,
       weight: 4,
-      opacity: 0.85,
+      opacity: activeTactileSessionPolyline.options.stepByBaseOpacity ?? 0.85,
     });
   }
 
@@ -3306,7 +3306,7 @@ function loadAndShowAllRecords(centerOverride = null) {
         const visiblePaths = getVisibleTactilePaths(data.paths);
         cachedVisibleSessionPaths = cloneSerializable(visiblePaths) || [];
         saveMapReturnCache();
-        showAllSessionPathsOnMap(visiblePaths, { preFiltered: true });
+        showAllSessionPathsOnMap(visiblePaths, { preFiltered: true, publicOverlay:data.publicOverlay });
       }
     })
     .catch((err) => {
@@ -3324,10 +3324,18 @@ function loadAndShowAllRecords(centerOverride = null) {
 }
 
 // session_pathsの全軌跡を地図上に表示
-function showAllSessionPathsOnMap(paths, { preFiltered = false } = {}) {
+function showAllSessionPathsOnMap(paths, { preFiltered = false, publicOverlay } = {}) {
   clearAllRecordsFromMap();
   hideTactileSessionCard();
   const visiblePaths = preFiltered ? paths : getVisibleTactilePaths(paths);
+  const alphaOverlay = window.APP_CONFIG?.ENVIRONMENT === "alpha" ? publicOverlay : null;
+  const covered = new Set(alphaOverlay?.coveredSessionIds || []);
+  if ([...covered].every(id => visiblePaths.some(path => path.session_id === id))) {
+    for (const line of alphaOverlay?.lines || []) {
+      allRecordsMarkers.push(L.polyline(line.map(([lng,lat]) => [lat,lng]),
+        {color:"#00b050",weight:4,opacity:0.85,interactive:false}).addTo(map));
+    }
+  } else covered.clear();
 
   console.log(`[showAllSessionPathsOnMap] Showing ${visiblePaths.length}/${paths.length} paths`);
 
@@ -3356,10 +3364,11 @@ function showAllSessionPathsOnMap(paths, { preFiltered = false } = {}) {
     const polyline = createRecordedPathLayer(coordinates, {
       color: recordColor,
       weight: 4,
-      opacity: 0.85,
+      opacity: covered.has(path.session_id) ? 0 : 0.85,
       interactive: false,
     }).addTo(map);
     polyline.options.stepByBaseColor = recordColor;
+    polyline.options.stepByBaseOpacity = covered.has(path.session_id) ? 0 : 0.85;
     // OSM送信済みの記録はOSM表示レイヤーだけでクリックを受け、保存経路との
     // 二重判定（わずかな位置差）を避ける。
     const osmManaged = path.osm_status === "merged" || path.osm_status === "revert_draft";
@@ -4059,7 +4068,7 @@ function applyMapInfoVisibility() {
   // 他画面からマップ画面に戻ったときに毎回APIを叩かないようにする目的。
   // キャッシュが無い場合（初回起動・キャッシュ期限切れ等）のみAPIから読み込む。
   if (shouldShowAppTactile()) {
-    if (cachedVisibleSessionPaths.length > 0) {
+    if (globalThis.APP_CONFIG?.ENVIRONMENT !== "alpha" && cachedVisibleSessionPaths.length > 0) {
       showAllSessionPathsOnMap(cachedVisibleSessionPaths, { preFiltered: true });
     } else {
       loadAndShowAllRecords();
@@ -4089,7 +4098,7 @@ function applyMapInfoVisibility() {
   }
 
   if (shouldShowRoadInfo()) {
-    if (cachedVisibleRoadInfoPoints.length > 0) {
+    if (globalThis.APP_CONFIG?.ENVIRONMENT !== "alpha" && cachedVisibleRoadInfoPoints.length > 0) {
       showRoadInfoPointsOnMap(cachedVisibleRoadInfoPoints, { preFiltered: true });
     }
     // キャッシュは即時表示にだけ使い、現在の表示範囲を必ず再取得する。
