@@ -39,3 +39,11 @@ for test_file in test/*.test.js; do node "$test_file"; done
 ```
 
 テストではHTML参照、認証導線、GPS表示、記録キュー、マップマッチング、安全条件、PROモード、外観、多言語表示などを確認します。OSMへの実送信は行いません。
+
+## α版のAPI接続
+
+α版はMac上の静的配信から、ループバックの8796番を経由してクラウドのα専用APIへ接続します。画面が開けるのに複数機能で `alpha_auth_unavailable` が出る場合は、まずこのトンネルを確認してください。
+
+- Mac上の launchd ジョブ `local.stepby.alpha-tunnel` がSSH接続を維持します。切断後は自動再試行します。Macのスリープ・停止中は利用できません。
+- `launchctl print "gui/$(id -u)/local.stepby.alpha-tunnel"` で状態を確認できます。α版の `/auth/me` が未認証で401ならAPIに到達済み、`alpha_auth_unavailable` を伴う502なら未到達です。
+- 確認先はαのみ。本番プロセス・DB・OSMには接続しません。
