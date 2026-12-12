@@ -2,6 +2,12 @@
 // 各項目のidは閲覧記録の識別子になるため、公開後は変更・再利用しない。
 (function initializeStepByChangelog(globalScope) {
   const entries = [
+    ...(globalScope.APP_CONFIG?.ENVIRONMENT === "alpha" ? [{
+      version:"1.30.17-alpha",date:"2026-12-13",items:[{id:"1.30.17-alpha.sharing",text:{
+        ja:"α版に、記録の公開設定、ブックマークした相手との個別共有、PROモードでの経路の整理を追加しました。α版からOSMへの書き込みは行いません。",
+        en:"The alpha adds publication settings, sharing with bookmarked users, and private route organization in PRO mode. It cannot edit OSM."
+      }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
+    }] : []),
     { version: "1.30.16", date: "2026-12-12", items: [{ id: "1.30.16.feature-names", text: {
       ja: "点字ブロックを記録する機能を「道情報共有機能」、場所を選んで投稿する機能を「地点情報共有機能」に改称しました。使い方は変わりません。",
       en: "Renamed the two features to Path Information Sharing and Location Information Sharing. How they work is unchanged."

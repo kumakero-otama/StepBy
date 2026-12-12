@@ -927,7 +927,23 @@ function renderAlphaPointSharing(point) {
     } catch { status.textContent = "共有できませんでした。"; }
     finally { share.disabled = false; }
   };
-  section.append(title,change,pick,share,status);
+  const unshare = document.createElement("button");
+  unshare.type = "button";
+  unshare.textContent = "共有を解除する";
+  unshare.onclick = async () => {
+    if (!pick.value) return;
+    unshare.disabled = true;
+    try {
+      const response = await authFetch("/api/alpha-sharing/ungrant", {
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({peerId:pick.value,pointId:Number(point.id)}),
+      });
+      if (!response.ok) throw Error();
+      status.textContent = (await response.json()).removed ? "共有を解除しました。" : "指定した相手への共有はありません。";
+    } catch { status.textContent = "共有を解除できませんでした。"; }
+    finally { unshare.disabled = false; }
+  };
+  section.append(title,change,pick,share,unshare,status);
   (document.querySelector("main") || document.body).append(section);
   void authFetch("/api/alpha-sharing/users?q=").then(async response => {
     if (!response.ok) throw Error();

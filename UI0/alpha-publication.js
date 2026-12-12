@@ -108,11 +108,26 @@
     });
   }
 
+  function sharePicker() {
+    const share = document.createElement("select");
+    const shareLabel = document.createElement("label");
+    shareLabel.append(document.createTextNode(document.documentElement.lang === "ja" ? "共有先（任意） " : "Share with (optional) "), share);
+    share.add(new Option(document.documentElement.lang === "ja" ? "指定しない" : "None", ""));
+    void window.AuthToken.authFetch("/api/alpha-sharing/users?q=").then(async response => {
+      if (!response.ok) return;
+      for (const user of (await response.json()).users) if (user.bookmarked && !user.blocked) {
+        share.add(new Option(user.username, String(user.id)));
+      }
+    }).catch(() => {});
+    return {share,shareLabel};
+  }
+
   const pointMount = document.getElementById("alpha-point-publication");
   if (pointMount) {
     const point = toggle(copy.point);
     const feedback = status();
-    pointMount.append(point.row, feedback);
+    const {share,shareLabel} = sharePicker();
+    pointMount.append(point.row, shareLabel, feedback);
     let ready;
     function prepare() {
       if (!ready) {
@@ -138,7 +153,7 @@
       }
       const level = point.input.checked ? 1 : 0;
       if (level === 0 && imageCount) throw new Error(copy.media);
-      return {publicationLevel:level};
+      return {publicationLevel:level,...(share.value ? {sharePeerId:share.value} : {})};
     };
     void prepare();
   }
@@ -146,12 +161,18 @@
   const traceMount = document.getElementById("alpha-trace-publication");
   if (traceMount) {
     window.StepByAlphaTracePublication = isPro => {
-      if (!isPro) return Promise.resolve(() => 2);
+      const {share,shareLabel} = sharePicker();
+      share.id = "alpha-trace-share-peer";
+      if (!isPro) {
+        traceMount.replaceChildren(shareLabel);
+        return Promise.resolve(() => 2);
+      }
       // チェック欄は保存する記録ごとに初期化し、前回の選択を引き継がない。
       const selected = toggle(copy.point);
+      selected.row.dataset.alphaTracePublic = "true";
       const feedback = status();
       feedback.textContent = copy.loading;
-      traceMount.replaceChildren(selected.row, feedback);
+      traceMount.replaceChildren(selected.row, shareLabel, feedback);
       return getDefaults().then(data => {
         if (!data.is_pro) throw new Error(copy.failure);
         selected.input.checked = data.tactile_level === 2;

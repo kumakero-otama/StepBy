@@ -1174,6 +1174,8 @@ function getVisibleTactilePaths(paths) {
     return [];
   }
   return paths.filter((path) => {
+    // αのAPIは閲覧権限を確認済み。共有先でも地図上で元記録を表示する。
+    if (window.APP_CONFIG?.ENVIRONMENT === "alpha" && path?.is_shared === true) return true;
     // Older map-return caches may still contain private geometry from another user.
     if (path && path.record_class === "pro_private") {
       const ownerUserId = Number(path.user_id);
@@ -1199,6 +1201,7 @@ function getVisibleRoadInfoPoints(points) {
     if (String(point && point.status || "").toLowerCase() === "inactive") {
       return false;
     }
+    if (window.APP_CONFIG?.ENVIRONMENT === "alpha") return true; // APIの個別共有・絞り込みを優先
     if (!shouldShowOnlyMyRoadInfo()) {
       return true;
     }
@@ -1226,6 +1229,8 @@ function buildMapReturnCachePayload() {
 }
 
 function saveMapReturnCache() {
+  // αでは非公開化・共有解除後に、古い権限の地物を再描画しない。
+  if (window.APP_CONFIG?.ENVIRONMENT === "alpha") return;
   try {
     sessionStorage.setItem(MAP_RETURN_CACHE_KEY, JSON.stringify(buildMapReturnCachePayload()));
   } catch {
@@ -1234,6 +1239,7 @@ function saveMapReturnCache() {
 }
 
 function loadMapReturnCache() {
+  if (window.APP_CONFIG?.ENVIRONMENT === "alpha") return null;
   try {
     const raw = sessionStorage.getItem(MAP_RETURN_CACHE_KEY);
     if (!raw) {
@@ -2203,7 +2209,11 @@ function renderTraceTagUi() {
   renderTraceTagSelected();
   renderTraceTagList();
   const publication = document.getElementById("alpha-trace-publication");
-  if (publication) publication.hidden = !isCurrentUserPro || !isCurrentRecordingOsmEligible();
+  if (publication && window.APP_CONFIG?.ENVIRONMENT === "alpha") {
+    publication.hidden = false;
+    const choice = publication.querySelector("[data-alpha-trace-public]");
+    if (choice) choice.hidden = !isCurrentUserPro || !isCurrentRecordingOsmEligible();
+  }
 }
 
 async function fetchTactileTags() {
@@ -2542,7 +2552,8 @@ function openTraceConfirmModal(coordinates, osmPreview = null) {
           setTraceTagError("公開設定を取得できませんでした。キャンセルして、もう一度お試しください。");
           return;
         }
-        cleanupAndResolve({ action: "ok", osmEligible, publicationLevel });
+        const sharePeerId = alpha ? document.getElementById("alpha-trace-share-peer")?.value || undefined : undefined;
+        cleanupAndResolve({ action: "ok", osmEligible, publicationLevel, sharePeerId });
       };
       const onCancel = () => cleanupAndResolve({ action: "cancel" });
 
@@ -2739,7 +2750,9 @@ async function processQueuedRecording(payload, context) {
     for (const sessionId of sessionIds) {
       const response = await authFetch("/api/session/end", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId, endedAt: payload.endedAt, publicationLevel: alpha ? payload.publicationLevel : undefined }),
+        body: JSON.stringify({ sessionId, endedAt: payload.endedAt,
+          publicationLevel: alpha ? payload.publicationLevel : undefined,
+          sharePeerId: alpha ? payload.sharePeerId : undefined }),
       });
       if (!response.ok) await throwRecordingResponseError(response, `queued_session_end_failed:${response.status}`);
     }
@@ -2940,6 +2953,7 @@ async function handleRecordStopWithConfirmation() {
       memo: traceMemoInputEl ? traceMemoInputEl.value : "",
       tagIds: Array.from(selectedTraceTagIds),
       publicationLevel: decision.publicationLevel,
+      sharePeerId: decision.sharePeerId,
       osmEligible: Boolean(decision.osmEligible) && osmPreview.stationary !== true,
     };
     try {

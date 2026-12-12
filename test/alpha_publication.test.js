@@ -9,8 +9,10 @@ class Node {
     this.children = [];
     this.listeners = {};
     this.style = {};
+    this.dataset = {};
   }
   append(...children) { this.children.push(...children); }
+  add(option) { this.append(option); }
   replaceChildren(...children) { this.children = children; }
   setAttribute() {}
   addEventListener(event, callback) { this.listeners[event] = callback; }
@@ -25,14 +27,16 @@ function setup(environment = "alpha") {
     APP_CONFIG:{ENVIRONMENT:environment},
     AuthToken:{authFetch:async (path, options) => {
       calls.push({path,options});
-      return {ok:true, json:async () => defaults};
+      return {ok:true, json:async () => path.includes("/users") ? {users:[{id:"42",username:"Fixture",bookmarked:true}]} : defaults};
     }}
   };
   vm.runInNewContext(source, {
     window,
+    Option: class {constructor(text,value){this.text=text;this.value=value;}},
     document: {
       documentElement:{lang:"ja"},
       createElement:() => new Node(),
+      createTextNode:text => text,
       getElementById:id => mounts[id.replace(/^alpha-(?:publication-)?/,"")]
     }
   });
