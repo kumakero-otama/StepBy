@@ -6,21 +6,37 @@
 <style>
 body{max-width:44rem;margin:auto;padding:1rem;font:1rem/1.6 system-ui,sans-serif;color:#123d35;background:#f3f8f6}fieldset,section{margin:1rem 0;border:1px solid #adc9c0;border-radius:1rem;padding:1rem;background:white}label{display:block;margin:.6rem 0}button,select,input{font:inherit}button,select{padding:.5rem}li{margin:.4rem 0}
 </style>
-<style>[hidden]{display:none!important}</style>
-<h1>StepBy α版</h1>
+<style>
+[hidden]{display:none!important}
+.alpha-bar{background:linear-gradient(105deg,#194a48,#339a8b);color:white;border-radius:16px;padding:.8rem 1rem;display:flex;align-items:center;gap:.75rem}
+.alpha-bar h1{font-size:1.25rem;margin:0}.alpha-bar img{border-radius:10px}.map-stage{border:1px solid #adc9c0;border-radius:14px;overflow:hidden;margin-top:1rem;background:#e8e2d9}.map-stage svg{display:block;width:100%;height:200px}
+.action{background:#298f80;color:white;border:0;border-radius:12px;font-weight:bold}.controls{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}button{cursor:pointer}
+</style>
+<header class="alpha-bar"><img src="alpha-icon.png" width="40" height="40" alt=""><h1>StepBy</h1><span>α版・テスト</span></header>
 <p>架空の記録だけで操作を試せます。実際のアカウント、地図データ、OSMには接続しません。再読み込みでリセットされます。</p>
 <nav><a href="debug-list.html">タスクリスト・進捗</a> ／ <a href="publication-scope.html">公開範囲の仕様</a></nav>
+<div class="map-stage"><svg viewBox="0 0 440 200" role="img" aria-label="架空の地図">
+<path fill="#dce7d2" d="M0 0h135v68H0zm292 131h148v69H292z"/>
+<path stroke="#fff" stroke-width="25" fill="none" d="M-10 135L451 53M115 -5L172 205M319 -5L281 205"/>
+<path stroke="#bcb0a0" stroke-width="1" fill="none" d="M-10 135L451 53M115 -5L172 205M319 -5L281 205"/>
+<path id="demo-path" hidden stroke="#168854" stroke-width="6" stroke-linecap="round" d="M151 108L295 81"/>
+</svg></div>
+<div class="controls"><button type="button" id="record" class="action">● 記録</button><button type="button" id="point">地点情報を投稿</button></div>
 <form id="preview">
 <fieldset><legend>記録の設定</legend>
 <label><input id="pro" type="checkbox"> PROモード</label>
+<label>操作するテスト利用者 <select id="actor"><option value="me">自分</option><option value="a">テスト利用者A</option><option value="b">テスト利用者B</option></select></label>
 <label>種類 <select id="kind"><option value="tactile">点字ブロック</option><option value="location">地点情報</option><option value="proRoad">柵・塀（PRO）</option><option value="route">経路情報（PRO）</option></select></label>
 <label id="visibility"><input id="public" type="checkbox" role="switch" aria-describedby="hint"> StepByに公開するかどうか</label>
 <p id="hint"></p>
 <label>共有先（架空） <select id="recipient"><option value="">指定しない</option><option value="a">テスト利用者A</option><option value="b">テスト利用者B</option></select></label>
 <label><input id="blocked" type="checkbox"> Aが自分をブロック中（テスト用）</label>
+<label for="user-search">共有先を検索</label><input id="user-search" type="search" placeholder="利用者名">
+<div id="user-results"></div>
 <button type="submit">テスト記録を保存</button>
 </fieldset>
 </form>
 <section><h2>保存したテスト記録</h2><p id="result" role="status"></p><ol id="records"></ol></section>
+<section id="route-panel" hidden><h2>経路情報</h2><label>ルート名 <input id="route-name" maxlength="80"></label><button type="button" id="make-route">チェックした記録でルートを作る</button><ul id="routes"></ul></section>
 <script src="alpha.js" defer></script>
 </html>
