@@ -31,7 +31,10 @@
         return await new Promise((resolve, reject) => {
           const tx = db.transaction(storeName, mode);
           const request = operation(tx.objectStore(storeName));
-          request.onsuccess = () => resolve(request.result);
+          // request成功だけでは永続化は未確定。画面遷移はtransactionのcommit後に許可する。
+          tx.oncomplete = () => resolve(request.result);
+          tx.onabort = () => reject(tx.error || new Error("queue_transaction_aborted"));
+          tx.onerror = () => reject(tx.error || request.error || new Error("queue_transaction_failed"));
           request.onerror = () => reject(request.error || tx.error);
         });
       } finally {

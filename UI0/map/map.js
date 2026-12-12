@@ -4429,7 +4429,7 @@ function showMapToast(message, durationMs = 2800) {
 }
 
 // post_road からの遷移直後にトーストを表示する。
-// post_road 側で投稿リクエストを keepalive で送信し、sessionStorage にフラグを置く設計。
+// post_road 側で端末の永続キューに保存し、sessionStorage にフラグを置く。
 // 戻るで遷移したときはbfcacheから復元されるためIIFEは再実行されない。pageshow（persistedありなし両方）で毎回チェックする。
 function showRoadInfoPostToastIfNeeded() {
   let flag = null;
@@ -4446,9 +4446,69 @@ function showRoadInfoPostToastIfNeeded() {
 }
 
 window.addEventListener("stepby:road-info-queue", (event) => {
-  const status = event && event.detail && event.detail.status;
-  if (status === "completed") showMapToast("道情報の保存が完了しました。", 3000);
-  if (status === "retry") showMapToast("道情報は端末に保管中です。通信回復後に自動で再送します。", 4200);
+  const detail = event && event.detail || {};
+  if (detail.status === "completed") {
+    showMapToast("道情報を保存しました。", 3000);
+    if (typeof map !== "undefined" && map && shouldShowRoadInfo()) loadAndShowRoadInfoPoints();
+  }
+  if (detail.status === "retry") showMapToast("道情報は端末に保存されています。しばらくしてから自動で再送します。", 4200);
+  if (detail.status === "blocked") {
+    const message = detail.httpStatus === 413 ? "写真のサイズを確認してください。投稿は端末に残っています。"
+      : ["legacy_owner_confirmation_required", "owner_mismatch", "auth_required"].includes(detail.reason)
+        ? "未送信の道情報があります。地図のメニューから確認してください。"
+        : "投稿を保存できませんでした。道情報は端末に残っています。";
+    showMapToast(message, 5000);
+  }
+  void updateRoadInfoRecoveryButton();
+});
+
+async function updateRoadInfoRecoveryButton() {
+  const button = document.getElementById("road-info-recovery");
+  if (!button || !window.StepByRoadInfoQueue) return;
+  try {
+    const jobs = (await window.StepByRoadInfoQueue.pending()).filter(job => job.status === "blocked");
+    button.hidden = jobs.length === 0;
+    button.textContent = `未送信の道情報を確認（${jobs.length}件）`;
+  } catch (_) { /* 端末キューは消さず、次の画面復帰で再確認する。 */ }
+}
+
+async function recoverPendingRoadInfo() {
+  const button = document.getElementById("road-info-recovery");
+  if (!button || !window.StepByRoadInfoQueue) return;
+  button.disabled = true;
+  try {
+    const response = await authFetch("/auth/me", { cache: "no-store" });
+    if (!response.ok) throw new Error("auth_required");
+    const current = await response.json();
+    const user = current.user || {};
+    const jobs = (await window.StepByRoadInfoQueue.pending()).filter(job => job.status === "blocked");
+    for (const job of jobs) {
+      if (job.payload.ownerUserId && Number(job.payload.ownerUserId) !== Number(user.userId)) {
+        alert("別のアカウントの投稿が端末に残っています。記録したアカウントでログインし直してください。");
+        continue;
+      }
+      let original;
+      try { original = JSON.parse(job.payload.body); } catch (_) {
+        alert("投稿データを確認できませんでした。データは削除せず端末に保持しています。");
+        continue;
+      }
+      const preview = `日時: ${new Date(job.createdAt).toLocaleString()}\n場所: ${original.lat}, ${original.lng}\n内容: ${String(original.detail || "（説明なし）").slice(0, 200)}`;
+      const ownerCheck = job.payload.ownerUserId ? "" : "\nこの投稿がご自身のものであることを確認してください。";
+      if (!confirm(`${preview}\n\n現在のアカウント「${user.username || "ログイン中のユーザー"}」で再送しますか？${ownerCheck}`)) continue;
+      await window.StepByRoadInfoQueue.recover(job.id, { confirmLegacyOwner: true });
+    }
+  } catch (_) {
+    alert("再送できませんでした。ログイン状態を確認してから、もう一度お試しください。投稿は端末に残っています。");
+  } finally {
+    button.disabled = false;
+    void updateRoadInfoRecoveryButton();
+  }
+}
+document.getElementById("road-info-recovery")?.addEventListener("click", recoverPendingRoadInfo);
+void updateRoadInfoRecoveryButton();
+window.addEventListener("pageshow", () => {
+  void window.StepByRoadInfoQueue?.flush();
+  void updateRoadInfoRecoveryButton();
 });
 
 // 初回ロードと bfcache 復元の両方で動くよう、pageshow と DOMContentLoaded 両方にフックする。

@@ -690,8 +690,8 @@
     </main>
     <script src="../config.js"></script>
     <script src="../auth/token_client.js"></script>
-    <script src="../map/async-record-queue.js?v=1.24.0"></script>
-    <script src="../road-info-queue.js?v=1.24.0"></script>
+    <script src="../map/async-record-queue.js?v=1.30.15"></script>
+    <script src="../road-info-queue.js?v=1.30.15"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
       // 投稿画面の状態管理・画像処理・送信を扱うメインスクリプト。
@@ -1023,10 +1023,8 @@
               detail: detailInputEl ? detailInputEl.value : "",
               images,
             });
-            // keepalive: true には合計約64KBのボディ上限があるため、それを超える場合は
-            // 通常のfetchで投稿完了まで待ってから戻る。閾値は安全マージンを取って60KB。
-            const KEEPALIVE_BODY_LIMIT = 60 * 1024;
             const bodySize = new Blob([body]).size;
+            if (bodySize > 30 * 1024 * 1024) throw new Error("post_too_large");
 
             const clearInputsAndGoBack = () => {
               try { sessionStorage.setItem("roadInfoPostJustSubmitted.v1", "1"); } catch (e) {}
@@ -1045,83 +1043,21 @@
               window.history.back();
             };
 
-            if (window.StepByRoadInfoQueue) {
-              const submissionId = "road:" + (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
-              await window.StepByRoadInfoQueue.enqueue(body, submissionId);
-              clearInputsAndGoBack();
-              return;
-            }
-
-            if (bodySize <= KEEPALIVE_BODY_LIMIT) {
-              // 小さいリクエストは keepalive でバックグラウンド送信し、即座にマップ画面へ戻る。
-              try {
-                authFetch("/api/road-info", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body,
-                  keepalive: true,
-                }).catch(() => {});
-              } catch (e) { /* ignore fetch start errors */ }
-              clearInputsAndGoBack();
-            } else {
-              // 大きい（画像入りなど）リクエストは keepalive のサイズ制限を超えるので、
-              // サービスワーカーに postMessage で送信を委譲し、ページは即マップへ戻る。
-              // navigator.serviceWorker.controller は null になることがあるため、
-              // navigator.serviceWorker.ready から registration.active を取得する方式にする。
-              let activeSw = null;
-              try {
-                if (navigator.serviceWorker) {
-                  if (navigator.serviceWorker.controller) {
-                    activeSw = navigator.serviceWorker.controller;
-                  } else {
-                    const reg = await navigator.serviceWorker.ready.catch(() => null);
-                    if (reg && reg.active) {
-                      activeSw = reg.active;
-                    }
-                  }
-                }
-              } catch (e) {}
-
-              if (activeSw) {
-                const apiBase = (window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL) || "https://stepby-api-8-229-191-182.sslip.io";
-                const fullUrl = apiBase.replace(/\/+$/, "") + "/api/road-info";
-                const accessToken = (window.AuthToken && typeof window.AuthToken.getAccessToken === "function")
-                  ? window.AuthToken.getAccessToken()
-                  : "";
-                const headers = { "Content-Type": "application/json" };
-                if (accessToken) {
-                  headers["Authorization"] = "Bearer " + accessToken;
-                }
-                try {
-                  activeSw.postMessage({
-                    type: "background-fetch",
-                    id: "post-road-info-" + Date.now(),
-                    url: fullUrl,
-                    init: {
-                      method: "POST",
-                      headers,
-                      body,
-                      credentials: "include",
-                    },
-                  });
-                  console.log("[post_road] sent background-fetch to SW");
-                } catch (e) { console.warn("[post_road] SW postMessage failed:", e); }
-                clearInputsAndGoBack();
-              } else {
-                console.log("[post_road] no active SW, falling back to await fetch");
-                const res = await authFetch("/api/road-info", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body,
-                });
-                if (!res.ok) {
-                  throw new Error("submit_failed:" + res.status);
-                }
-                clearInputsAndGoBack();
-              }
-            }
+            // 端末への永続保存が完了するまで入力を消さない。未保存のfire-and-forget送信は使わない。
+            if (!window.StepByRoadInfoQueue) throw new Error("queue_unavailable");
+            const submissionId = "road:" + (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+            await window.StepByRoadInfoQueue.enqueue(body, submissionId);
+            clearInputsAndGoBack();
           } catch (err) {
             console.warn("[post_road] submit failed:", err);
+            if (err && err.message === "post_too_large") {
+              alert("写真の合計サイズが大きすぎます。写真を減らしてお試しください。入力はそのまま残っています。");
+              return;
+            }
+            if (err && err.message === "queue_unavailable") {
+              alert("投稿の準備ができていません。入力内容を控えてから、ページを開き直してください。");
+              return;
+            }
             if (err && err.message === "image_too_large") {
               alert("画像サイズが大きすぎます。より小さい画像で再度お試しください。");
               return;

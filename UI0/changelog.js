@@ -2,6 +2,11 @@
 // 各項目のidは閲覧記録の識別子になるため、公開後は変更・再利用しない。
 (function initializeStepByChangelog(globalScope) {
   const entries = [
+    { version: "1.30.15", date: "2026-12-12", items: [{ id: "1.30.15.road-info-save", text: {
+      ja: "写真付きの道情報が保存できない問題を修正しました。未送信の投稿は、地図のメニューから確認・再送できます。",
+      en: "Fixed saving road information with photos. Check and retry unsent posts from the map menu.",
+      hi: "फ़ोटो के साथ सड़क जानकारी सहेजने की समस्या सुधारी गई। मानचित्र मेनू से लंबित पोस्ट जाँचें और दोबारा भेजें।"
+    }}], labels: { ja: { title: "新バージョン v1.30.15", close: "閉じる" }, en: { title: "New version v1.30.15", close: "Close" }, hi: { title: "नया संस्करण v1.30.15", close: "बंद करें" } } },
     { version: "1.30.14", date: "2026-11-22", items: [{ id: "1.30.14.save-retry-public-tags", text: {
       ja: "混雑時の保存再試行はサーバーの待機時間に従うよう改善し、一時停止後の保存、通常モードの公開点字ブロック表示、長い通知の折り返しを修正しました。",
       en: "Saving now respects server retry delays. Saving after pauses, public tactile tags in normal mode and wrapping of long notifications were fixed.",
