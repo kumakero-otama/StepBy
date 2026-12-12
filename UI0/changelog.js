@@ -300,6 +300,9 @@
     }},{id:"1.30.17-alpha.map-loading",text:{
       ja:"α版の赤い現在地ピンを修正し、地点や軌跡が一時的な接続不良で取得できなかったときは自動で一度再取得します。",
       en:"Fixed the alpha's red location pin and added one automatic retry for temporary map data connection errors."
+    }},{id:"1.30.17-alpha.location-fallback",text:{
+      ja:"α版で高精度の現在地を取得できない場合は別の測位方法を試し、取得できなければ画面に理由を表示します。",
+      en:"The alpha now tries a fallback when high-accuracy location is unavailable, and shows a message if location cannot be obtained."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

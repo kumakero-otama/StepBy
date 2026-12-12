@@ -4162,6 +4162,32 @@ initOsmRevertQueue();
 
 if ("geolocation" in navigator) {
   const options = { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 };
+  const alphaLocation = window.APP_CONFIG?.ENVIRONMENT === "alpha";
+  const approximateOptions = { enableHighAccuracy: false, timeout: 8000, maximumAge: 0 };
+  let approximatePending = false;
+  let lastLocationNoticeAt = 0;
+
+  function reportAlphaLocationError(err) {
+    if (!alphaLocation || latestLocation || Date.now() - lastLocationNoticeAt < 30000) return;
+    lastLocationNoticeAt = Date.now();
+    showMapToast(err?.code === 1
+      ? "位置情報が拒否されました。ブラウザと端末の位置情報設定を確認してください。"
+      : "位置情報の許可はあっても、端末から現在地を取得できませんでした。「現在地中央」を入れ直して再試行できます。", 6500);
+  }
+
+  function requestApproximatePosition() {
+    if (!alphaLocation || latestLocation || approximatePending || document.visibilityState !== "visible") return;
+    approximatePending = true;
+    navigator.geolocation.getCurrentPosition(pos => {
+      approximatePending = false;
+      // 高精度の位置が先に届いていたら、精度の低い結果で上書きしない。
+      if (!latestLocation) handleNewLocation(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
+    }, err => {
+      approximatePending = false;
+      logMapEvent("gps_fallback_failed", {level:"warn",message:`geolocation_code_${err?.code}`});
+      reportAlphaLocationError(err);
+    }, approximateOptions);
+  }
 
   function requestPosition(force = false) {
     // 手動リクエスト用
@@ -4172,7 +4198,10 @@ if ("geolocation" in navigator) {
       (err) => {
         console.error("[Geolocation] getCurrentPosition error:", err);
         logMapEvent("gps_position_failed", { level: "warn", message: `geolocation_code_${err && err.code}` });
-        if (err && err.code === 1) showMapToast("位置情報を利用できません。iPhoneとSafariの位置情報の許可を確認してください。", 6500);
+        if (alphaLocation) {
+          if (err?.code === 1) reportAlphaLocationError(err);
+          else requestApproximatePosition();
+        } else if (err && err.code === 1) showMapToast("位置情報を利用できません。iPhoneとSafariの位置情報の許可を確認してください。", 6500);
         if (!latestLocation && coordsEl) {
           coordsEl.textContent = "Lat: unavailable, Lng: unavailable";
         }
@@ -4460,6 +4489,7 @@ if ("geolocation" in navigator) {
         saveCenterCurrentEnabled(toggleCenterCurrentBtn.checked);
         // ユーザーが明示的にトグルを切り替えたら、復帰直後の自動中央追従抑止を解除する。
         suppressAutoCenterAfterReturn = false;
+        if (alphaLocation && toggleCenterCurrentBtn.checked && !latestLocation) refreshLocationTracking("center_toggle");
         recenterToLatestLocation();
         saveMapReturnCache();
       });
