@@ -9,7 +9,7 @@ const guests = new Map();
 let guestId = 0;
 const alphaGoogleClientId = process.env.STEPBY_ALPHA_GOOGLE_CLIENT_ID || "";
 const alphaAuthRoutes = new Set(["/auth/google", "/auth/google/signup", "/auth/me", "/auth/logout", "/auth/guest", "/auth/profile", "/auth/profile/update"]);
-const alphaApiRoutes = new Set(["config","changelog-views","records","road-info","post-tags","pro-status","session","session-tags","tactile-tags","tactile-session-info","trace","osm-tactile-tiles","osm-tactile-ways","osm-walkable-network","tactile-ranking","stats","client-logs"]);
+const alphaApiRoutes = new Set(["config","changelog-views","records","road-info","post-tags","pro-status","session","session-tags","tactile-tags","tactile-session-info","trace","osm-tactile-tiles","osm-tactile-ways","osm-walkable-network","tactile-ranking","stats","client-logs","alpha-sharing"]);
 function json(res, status, value) {
   res.writeHead(status, {"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}).end(JSON.stringify(value));
 }
