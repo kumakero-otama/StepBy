@@ -878,6 +878,65 @@ function initActions() {
   }
 }
 
+// α版では地点の所有者だけが公開範囲と共有先を管理する。
+function renderAlphaPointSharing(point) {
+  if (window.APP_CONFIG?.ENVIRONMENT !== "alpha" || !point.canManagePublication) return;
+  document.getElementById("alpha-point-sharing")?.remove();
+  const section = document.createElement("section");
+  section.id = "alpha-point-sharing";
+  const title = document.createElement("h2");
+  title.textContent = "公開・共有";
+  const status = document.createElement("p");
+  status.setAttribute("role", "status");
+  const change = document.createElement("button");
+  change.type = "button";
+  const isPublic = point.publicationLevel === 1;
+  change.textContent = isPublic ? "非公開にする" : "StepByに公開する";
+  change.onclick = async () => {
+    change.disabled = true;
+    try {
+      const response = await authFetch("/api/road-info", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({pointId:Number(point.id),publicationLevel:isPublic ? 0 : 1}),
+      });
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        status.textContent = result.error === "private_media_not_available"
+          ? "写真付きの地点は現在、非公開に変更できません。"
+          : "公開範囲を変更できませんでした。";
+      } else loadRoadInfoDetail();
+    } catch { status.textContent = "公開範囲を変更できませんでした。"; }
+    finally { change.disabled = false; }
+  };
+  const pick = document.createElement("select");
+  pick.setAttribute("aria-label","共有先");
+  pick.add(new Option("ブックマークした共有先を選ぶ",""));
+  const share = document.createElement("button");
+  share.type = "button";
+  share.textContent = "共有する";
+  share.onclick = async () => {
+    if (!pick.value) return;
+    share.disabled = true;
+    try {
+      const response = await authFetch("/api/alpha-sharing/grant", {
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({peerId:pick.value,pointId:Number(point.id)}),
+      });
+      if (!response.ok) throw Error();
+      status.textContent = (await response.json()).shared ? "共有しました。" : "共有できませんでした。";
+    } catch { status.textContent = "共有できませんでした。"; }
+    finally { share.disabled = false; }
+  };
+  section.append(title,change,pick,share,status);
+  (document.querySelector("main") || document.body).append(section);
+  void authFetch("/api/alpha-sharing/users?q=").then(async response => {
+    if (!response.ok) throw Error();
+    for (const user of (await response.json()).users) {
+      if (user.bookmarked) pick.add(new Option(user.username || "名前未設定",String(user.id)));
+    }
+  }).catch(() => {status.textContent = "共有先を取得できませんでした。";});
+}
+
 // URLのpointIdを使って詳細APIを呼び出し、画面に反映する。
 function loadRoadInfoDetail() {
   const params = new URLSearchParams(window.location.search);
@@ -907,6 +966,7 @@ function loadRoadInfoDetail() {
       renderTags(data.point.tags);
       renderPosts(data.point.posts);
       showContent();
+      renderAlphaPointSharing(data.point);
     })
     .catch((err) => {
       if (err.message === "not_found") {
