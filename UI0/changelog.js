@@ -297,6 +297,9 @@
     version:"1.30.17-alpha",date:"2026-12-13",items:[{id:"1.30.17-alpha.sharing",text:{
       ja:"α版に、記録の公開設定、ブックマークした相手との個別共有、PROモードでの経路の整理を追加しました。α版からOSMへの書き込みは行いません。",
       en:"The alpha adds publication settings, sharing with bookmarked users, and private route organization in PRO mode. It cannot edit OSM."
+    }},{id:"1.30.17-alpha.map-loading",text:{
+      ja:"α版の赤い現在地ピンを修正し、地点や軌跡が一時的な接続不良で取得できなかったときは自動で一度再取得します。",
+      en:"Fixed the alpha's red location pin and added one automatic retry for temporary map data connection errors."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

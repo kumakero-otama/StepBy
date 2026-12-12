@@ -866,7 +866,9 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
 }).addTo(map);
 
 const redPinIcon = L.icon({
-  iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png",
+  iconUrl: window.APP_CONFIG?.ENVIRONMENT === "alpha"
+    ? AppPath.toApp("/assets/current-location-pin.svg")
+    : "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png",
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
   iconSize: [25, 41],
   iconAnchor: [12, 41],
@@ -3274,6 +3276,21 @@ function updateDisplay(rawLat, rawLng, snappedLat, snappedLng, skipMarker = fals
   console.log('[updateDisplay] Display update complete');
 }
 
+// αの読み取りだけ、接続復旧時の短い失敗から一度だけ自動回復する。
+async function fetchStepByMapLayer(path, isCurrent) {
+  if (window.APP_CONFIG?.ENVIRONMENT !== "alpha") return authFetch(path);
+  let response;
+  try {
+    response = await authFetch(path, {cache:"no-store"});
+    if (![502, 503, 504].includes(response.status) || response.headers.get("Retry-After")) return response;
+  } catch (error) {
+    if (!window.AuthToken?.isTemporaryError?.(error) || !isCurrent()) throw error;
+  }
+  if (!isCurrent()) return response;
+  await new Promise(resolve => setTimeout(resolve, 800));
+  return isCurrent() ? authFetch(path, {cache:"no-store"}) : response;
+}
+
 // session_pathsを取得して表示
 // 地図上に重ねる各種データレイヤーの取得と再描画を担当する。
 function loadAndShowAllRecords(centerOverride = null) {
@@ -3290,8 +3307,9 @@ function loadAndShowAllRecords(centerOverride = null) {
   if (shouldShowOnlyMyTactile()) {
     params.set("mine", "1");
   }
-  authFetch(`/api/records?${params.toString()}`)
+  fetchStepByMapLayer(`/api/records?${params.toString()}`, () => requestSeq === recordsLoadRequestSeq && shouldShowAppTactile())
     .then((res) => {
+      if (!res) return null;
       if (!res.ok) {
         throw new Error(`records fetch failed: ${res.status}`);
       }
@@ -3302,7 +3320,7 @@ function loadAndShowAllRecords(centerOverride = null) {
         return;
       }
       console.log(`[loadAndShowAllRecords] Loaded ${data.count} paths`);
-      if (data.success && Array.isArray(data.paths)) {
+      if (data && data.success && Array.isArray(data.paths)) {
         const visiblePaths = getVisibleTactilePaths(data.paths);
         cachedVisibleSessionPaths = cloneSerializable(visiblePaths) || [];
         saveMapReturnCache();
@@ -3314,7 +3332,9 @@ function loadAndShowAllRecords(centerOverride = null) {
         return;
       }
       console.error("[loadAndShowAllRecords] Error:", err);
-      alert("軌跡データの取得に失敗しました。");
+      if (window.APP_CONFIG?.ENVIRONMENT === "alpha") {
+        showMapToast("軌跡データを取得できませんでした。地図情報表示を入れ直すと再取得します。", 4500);
+      } else alert("軌跡データの取得に失敗しました。");
     })
     .finally(() => {
       if (requestSeq === recordsLoadRequestSeq) {
@@ -3977,8 +3997,9 @@ function loadAndShowRoadInfoPoints() {
   if (shouldShowOnlyMyRoadInfo()) {
     params.set("mine", "1");
   }
-  authFetch(`/api/road-info?${params.toString()}`)
+  fetchStepByMapLayer(`/api/road-info?${params.toString()}`, () => requestSeq === roadInfoLoadRequestSeq && shouldShowRoadInfo())
     .then((res) => {
+      if (!res) return null;
       if (!res.ok) {
         throw new Error(`road-info fetch failed: ${res.status}`);
       }
@@ -4001,8 +4022,12 @@ function loadAndShowRoadInfoPoints() {
         return;
       }
       console.error("[loadAndShowRoadInfoPoints] Error:", err);
-      alert("道情報データの取得に失敗しました。");
-      clearRoadInfoPointsFromMap();
+      if (window.APP_CONFIG?.ENVIRONMENT === "alpha") {
+        showMapToast("地点情報を取得できませんでした。地図情報表示を入れ直すと再取得します。", 4500);
+      } else {
+        alert("道情報データの取得に失敗しました。");
+        clearRoadInfoPointsFromMap();
+      }
     });
 }
 
