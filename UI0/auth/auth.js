@@ -1011,7 +1011,7 @@ function initGoogleSignIn() {
   if (!buttonContainer) {
     return;
   }
-  if (window.APP_CONFIG?.ENVIRONMENT === "alpha") {
+  if (window.APP_CONFIG?.ENVIRONMENT === "alpha" && !window.APP_CONFIG.GOOGLE_CLIENT_ID) {
     const unavailable = document.createElement("button");
     unavailable.type = "button";
     unavailable.disabled = true;
@@ -1032,7 +1032,7 @@ function initGoogleSignIn() {
       return;
     }
     window.google.accounts.id.initialize({
-      client_id: GOOGLE_CLIENT_ID,
+      client_id: window.APP_CONFIG?.ENVIRONMENT === "alpha" ? window.APP_CONFIG.GOOGLE_CLIENT_ID : GOOGLE_CLIENT_ID,
       callback: handleGoogleCredential,
       ux_mode: "popup",
       auto_select: false,
