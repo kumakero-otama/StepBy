@@ -56,7 +56,11 @@ function setup(environment = "alpha") {
   await assert.rejects(() => window.StepByAlphaPointPublication(0), /確認してから/);
   assert.equal((await window.StepByAlphaPointPublication(0)).publicationLevel, 0);
   await assert.rejects(() => window.StepByAlphaPointPublication(1), /写真を外す/);
-  mounts["point-publication"].children[0].children[0].checked = true;
+  const [pointToggle,,pointNotice] = mounts["point-publication"].children[0].children;
+  assert.equal(pointNotice.textContent,"");
+  pointToggle.checked = true;
+  pointToggle.listeners.change();
+  assert.equal(pointNotice.textContent,"この記録はStepByに公開されます。");
   assert.equal((await window.StepByAlphaPointPublication(1)).publicationLevel, 1);
   const [bookmarkLabel,searchBox] = mounts["point-publication"].children[1].children[0].children;
   const share = bookmarkLabel.children[1];
@@ -72,8 +76,14 @@ function setup(environment = "alpha") {
   assert.equal((await window.StepByAlphaTracePublication(false))(), 2);
   const trace = await window.StepByAlphaTracePublication(true);
   assert.equal(trace(), 0);
-  mounts["trace-publication"].children[0].children[0].checked = true;
+  const [traceToggle,,traceNotice] = mounts["trace-publication"].children[0].children;
+  traceToggle.checked = true;
+  traceToggle.listeners.change();
+  assert.equal(traceNotice.textContent,"この記録はStepByに公開されます。");
   assert.equal(trace(), 2);
+  traceToggle.checked = false;
+  traceToggle.listeners.change();
+  assert.equal(traceNotice.textContent,"");
 
   const panel = mounts.settings.children[0];
   panel.open = true;

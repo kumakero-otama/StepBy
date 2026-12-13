@@ -2278,7 +2278,10 @@ function renderTraceTagUi() {
   if (publication && window.APP_CONFIG?.ENVIRONMENT === "alpha") {
     publication.hidden = false;
     const choice = publication.querySelector("[data-alpha-trace-public]");
-    if (choice) choice.hidden = !isCurrentUserPro || !isCurrentRecordingOsmEligible();
+    if (choice) {
+      choice.hidden = !isCurrentUserPro || !isCurrentRecordingOsmEligible();
+      choice.style.display = choice.hidden ? "none" : "flex";
+    }
   }
 }
 

@@ -330,6 +330,9 @@
     }},{id:"1.30.17-alpha.map-switch-side-labels",text:{
       ja:"地図の切り替えスイッチを設定画面とそろえ、左にOFF・右にONを常に表示します。",
       en:"The map switch now matches Settings, with OFF on the left and ON on the right."
+    }},{id:"1.30.17-alpha.public-record-notice",text:{
+      ja:"PROモードで公開を選んだ道情報・地点情報は、保存や投稿の前に赤字で公開されることを表示します。",
+      en:"In PRO mode, a red notice appears before saving or posting a record that will be public in StepBy."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

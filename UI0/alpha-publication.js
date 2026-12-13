@@ -53,6 +53,22 @@
     node.setAttribute("role", "status");
     return node;
   }
+  function publicNotice({row,input}) {
+    const notice = document.createElement("span");
+    notice.style.cssText = "color:#b42318;font-weight:700;flex-basis:100%;";
+    notice.setAttribute("aria-live","polite");
+    row.style.flexWrap = "wrap";
+    row.append(notice);
+    const update = () => {
+      notice.textContent = !input.disabled && input.checked
+        ? ({en:"This record will be published in StepBy.",hi:"यह रिकॉर्ड StepBy में प्रकाशित होगा।"})[lang]
+          || "この記録はStepByに公開されます。"
+        : "";
+    };
+    input.addEventListener("change",update);
+    update();
+    return update;
+  }
   const settingsMount = document.getElementById("alpha-publication-settings");
   if (settingsMount) {
     settingsMount.hidden = true;
@@ -197,6 +213,7 @@
   const pointMount = document.getElementById("alpha-point-publication");
   if (pointMount) {
     const point = toggle(copy.point);
+    const updateNotice = publicNotice(point);
     const feedback = status();
     const {share,shareLabel,addUser} = sharePicker();
     const recipients = document.createElement("div");
@@ -220,6 +237,7 @@
           point.row.style.display = isPro ? "flex" : "none";
           point.input.checked = data.location_level === 1;
           point.input.disabled = false;
+          updateNotice();
           feedback.textContent = "";
           return true;
         }).catch(() => {
@@ -256,6 +274,7 @@
       }
       // チェック欄は保存する記録ごとに初期化し、前回の選択を引き継がない。
       const selected = toggle(copy.point);
+      const updateNotice = publicNotice(selected);
       selected.row.dataset.alphaTracePublic = "true";
       const feedback = status();
       feedback.textContent = copy.loading;
@@ -264,6 +283,7 @@
         if (!data.is_pro) throw new Error(copy.failure);
         selected.input.checked = data.tactile_level === 2;
         selected.input.disabled = false;
+        updateNotice();
         feedback.textContent = "";
         return () => selected.input.checked ? 2 : 0;
       }).catch(() => {
