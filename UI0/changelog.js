@@ -375,6 +375,9 @@
     }},{id:"1.30.17-alpha.draft-sharing-layout",text:{
       ja:"道情報と地点情報の記録時に、詳細と同じ公開・共有欄を使い、記録の保存・投稿と一緒に確定するようにそろえました。",
       en:"New path and place records use the same sharing controls, applied when the record is saved or posted."
+    }},{id:"1.30.17-alpha.place-posting-switch-style",text:{
+      ja:"地点情報の投稿画面でも、詳細画面と同じOFF／ONの公開スイッチが表示されるようにしました。",
+      en:"The place posting form now displays the same OFF/ON switch as place details."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
