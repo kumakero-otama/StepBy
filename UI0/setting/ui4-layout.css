@@ -50,6 +50,12 @@
   padding: 0 16px 14px !important;
   background: var(--ui0-raised) !important;
 }
+#alpha-publication-panel [role="status"] {
+  margin: .5rem 0 0;
+}
+#alpha-publication-panel [role="status"]:empty {
+  display: none;
+}
 
 /* 地図表示と同様に、選択肢は外側のカードで囲まず横線だけで区切る。 */
 .settings-card .setting-group,

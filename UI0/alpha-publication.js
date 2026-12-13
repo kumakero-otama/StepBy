@@ -98,29 +98,48 @@
   if (settingsMount) {
     settingsMount.hidden = true;
     void getDefaults().then(data => {settingsMount.hidden = !data.is_pro;}).catch(() => {});
-    const panel = document.createElement("details");
-    const title = document.createElement("summary");
-    title.className = "accordion-trigger";
-    title.textContent = copy.title;
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "accordion-trigger";
+    trigger.setAttribute("aria-expanded","false");
+    trigger.setAttribute("aria-controls","alpha-publication-panel");
+    const title = document.createElement("span");
+    title.className = "accordion-trigger-label";
+    const icon = document.createElement("span");
+    icon.className = "accordion-trigger-icon";
+    icon.setAttribute("aria-hidden","true");
+    title.append(icon,copy.title);
+    trigger.append(title);
+    const panel = document.createElement("div");
+    panel.id = "alpha-publication-panel";
+    panel.className = "accordion-panel";
+    panel.hidden = true;
     const hint = document.createElement("p");
     hint.textContent = copy.hint;
     const tactile = settingsSwitch(copy.tactile);
     const location = settingsSwitch(copy.location);
     const feedback = status();
-    const save = document.createElement("button");
-    save.type = "button";
-    save.textContent = ({en:"Save",hi:"सहेजें"})[lang] || "保存";
-    save.disabled = true;
-    panel.append(title, hint, tactile.row, location.row, save, feedback);
-    settingsMount.append(panel);
+    hint.className = "map-display-note";
+    const group = document.createElement("div");
+    group.className = "setting-group";
+    group.append(tactile.row,location.row,hint,feedback);
+    panel.append(group);
+    settingsMount.append(trigger,panel);
     let isPro = false;
     let busy = false;
+    let confirmed;
     const disable = value => {
       tactile.input.disabled = value || !isPro;
-      location.input.disabled = save.disabled = value;
+      location.input.disabled = value || !isPro;
     };
-    panel.addEventListener("toggle", async () => {
-      if (!panel.open || busy) return;
+    const showValues = data => {
+      tactile.input.checked = data.tactile_level === 2;
+      location.input.checked = data.location_level === 1;
+    };
+    trigger.addEventListener("click", async () => {
+      panel.hidden = !panel.hidden;
+      trigger.setAttribute("aria-expanded",String(!panel.hidden));
+      if (panel.hidden || busy) return;
       busy = true;
       disable(true);
       feedback.textContent = copy.loading;
@@ -128,29 +147,33 @@
         const data = await getDefaults();
         isPro = data.is_pro;
         settingsMount.hidden = !isPro;
-        tactile.input.checked = data.tactile_level === 2;
-        location.input.checked = data.location_level === 1;
+        confirmed = data;
+        showValues(data);
         disable(false);
         feedback.textContent = "";
       } catch { feedback.textContent = copy.failure; }
       finally { busy = false; }
     });
-    save.addEventListener("click", async () => {
+    const saveChange = async () => {
       if (busy || !isPro) return;
       busy = true;
+      const next = {tactileLevel:tactile.input.checked ? 2 : 0,locationLevel:location.input.checked ? 1 : 0};
       disable(true);
       try {
         const response = await window.AuthToken.authFetch("/api/alpha-sharing/defaults", {
-          method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({
-            tactileLevel: !isPro || tactile.input.checked ? 2 : 0,
-            locationLevel: location.input.checked ? 1 : 0
-          })
+          method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(next)
         });
         if (!response.ok) throw new Error(copy.failedSave);
+        confirmed = {tactile_level:next.tactileLevel,location_level:next.locationLevel};
         feedback.textContent = copy.saved;
-      } catch { feedback.textContent = copy.failedSave; }
+      } catch {
+        if (confirmed) showValues(confirmed);
+        feedback.textContent = copy.failedSave;
+      }
       finally { busy = false; disable(false); }
-    });
+    };
+    tactile.input.addEventListener("change",saveChange);
+    location.input.addEventListener("change",saveChange);
   }
 
   function sharePicker() {

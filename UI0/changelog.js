@@ -336,6 +336,9 @@
     }},{id:"1.30.17-alpha.publication-settings-location",text:{
       ja:"PROモードの既定の公開範囲を「設定 → 地図の公開範囲」に移し、OFF／ONのトグルで切り替えられるようにしました。",
       en:"Default visibility for PRO users moved to Settings under Map publication settings, with OFF/ON switches."
+    }},{id:"1.30.17-alpha.publication-settings-autosave",text:{
+      ja:"「地図の公開範囲」の見た目をほかの設定とそろえ、切り替えと同時に保存するようにしました。",
+      en:"Map publication settings now match the other sections and save when a switch is changed."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
