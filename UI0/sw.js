@@ -177,7 +177,7 @@ self.addEventListener("fetch", (event) => {
 // - SKIP_WAITING: 新サービスワーカーを即座にアクティブ化する。
 // - background-fetch: ページから渡された fetch リクエストをサービスワーカーで実行し、
 //   ページが遷移して unload してもリクエストの完了まで生き残らせる（event.waitUntil）。
-//   キープアライブの 64KB 制限を超えるリクエスト（画像入りの道情報投稿など）に使う。
+//   キープアライブの 64KB 制限を超えるリクエスト（画像入りの地点情報投稿など）に使う。
 //   結果はクライアントへ postMessage で通知し、必要があれば map 側でトーストを出す。
 self.addEventListener("message", (event) => {
   if (!event.data || typeof event.data !== "object") return;

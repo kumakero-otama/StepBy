@@ -7,7 +7,7 @@
       en: "Renamed the two features to Path Information Sharing and Location Information Sharing. How they work is unchanged."
     }}], labels: { ja: { title: "新バージョン v1.30.16", close: "閉じる" }, en: { title: "New version v1.30.16", close: "Close" } } },
     { version: "1.30.15", date: "2026-12-12", items: [{ id: "1.30.15.road-info-save", text: {
-      ja: "写真付きの道情報が保存できない問題を修正しました。未送信の投稿は、地図のメニューから確認・再送できます。",
+      ja: "写真付きの地点情報が保存できない問題を修正しました。未送信の投稿は、地図のメニューから確認・再送できます。",
       en: "Fixed saving road information with photos. Check and retry unsent posts from the map menu.",
       hi: "फ़ोटो के साथ सड़क जानकारी सहेजने की समस्या सुधारी गई। मानचित्र मेनू से लंबित पोस्ट जाँचें और दोबारा भेजें।"
     }}], labels: { ja: { title: "新バージョン v1.30.15", close: "閉じる" }, en: { title: "New version v1.30.15", close: "Close" }, hi: { title: "नया संस्करण v1.30.15", close: "बंद करें" } } },
@@ -44,7 +44,7 @@
     {
       version: "1.30.9", date: "2026-11-08",
       items: [{ id: "1.30.9.api-unblock", text: {
-        ja: "プロフィール保存・道情報のタグ取得や投稿が止まる問題と、現在地・広域の点字ブロック表示を修正しました。",
+        ja: "プロフィール保存・地点情報のタグ取得や投稿が止まる問題と、現在地・広域の点字ブロック表示を修正しました。",
         en: "Fixed stalled profile saves, road-information tags and submissions, and location and wider-area tactile paving display.",
         hi: "प्रोफ़ाइल保存、सड़क जानकारी और स्थान प्रदर्शन की समस्याएँ सुधारी गईं।"
       } }],
@@ -310,7 +310,7 @@
       ja:"経路情報と共有先を管理するメニューは、PROモードでのみ表示するようにしました。",
       en:"Route and sharing-contact menus are now shown only in PRO mode."
     }},{id:"1.30.17-alpha.trace-tags",text:{
-      ja:"PROモードの道情報タグを記録中から読み込み、失敗しても記録を取り消さずに再取得できるようにしました。",
+      ja:"PROモードの道情報共有機能のタグを記録中から読み込み、失敗しても記録を取り消さずに再取得できるようにしました。",
       en:"PRO path tags load during recording and can be retried without cancelling the recording."
     }},{id:"1.30.17-alpha.pro-visibility",text:{
       ja:"公開範囲を選べるのはPROモードだけになりました。通常モードで新しく投稿する地点情報はStepBy内で公開されます。",
@@ -318,6 +318,9 @@
     }},{id:"1.30.17-alpha.add-private-and-shared",text:{
       ja:"PROモードの地図で「非公開・共有情報も表示」をオンにすると、公開情報を残したまま、自分の非公開情報と受け取った共有情報も表示します。",
       en:"The PRO map switch now adds your private records and records shared with you without hiding public information."
+    }},{id:"1.30.17-alpha.place-labels",text:{
+      ja:"設定・投稿・詳細画面や通知に残っていた地点情報の旧称を「地点情報」に統一しました。",
+      en:"Place information is now named consistently across settings, posting, details, and notifications."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

@@ -1496,7 +1496,7 @@ function shouldShowOnlyMyTactile() {
 }
 
 function shouldShowOnlyMyRoadInfo() {
-  // 「全ての道情報」がONのときは「自分のみ」は無効化して常に全件表示する。
+  // 「全ての地点情報」がONのときは「自分のみ」は無効化して常に全件表示する。
   return Boolean(mapDisplaySettings.showOnlyMyRoadInfo) && !Boolean(mapDisplaySettings.showAllRoadInfo);
 }
 
@@ -1591,7 +1591,7 @@ map.on("move", () => {
   }
 });
 
-// 道情報はGPS位置ではなく、利用者が現在見ている地図範囲に合わせて更新する。
+// 地点情報はGPS位置ではなく、利用者が現在見ている地図範囲に合わせて更新する。
 // パン・ズーム中の連続リクエストを避けるため、操作終了後にまとめて取得する。
 map.on("moveend", () => {
   if (!shouldShowRoadInfo()) return;
@@ -4120,7 +4120,7 @@ function getRoadInfoViewportRadiusKm(center) {
 function loadAndShowRoadInfoPoints() {
   refreshMapDisplaySettings();
   const requestSeq = ++roadInfoLoadRequestSeq;
-  // 現在見えている地図範囲の道情報ポイントを取得する。
+  // 現在見えている地図範囲の地点情報ポイントを取得する。
   console.log("[loadAndShowRoadInfoPoints] Fetching road info points...");
   const center = map.getCenter();
   const params = new URLSearchParams({
@@ -4161,7 +4161,7 @@ function loadAndShowRoadInfoPoints() {
       if (window.APP_CONFIG?.ENVIRONMENT === "alpha") {
         showMapToast("地点情報を取得できませんでした。地図情報表示を入れ直すと再取得します。", 4500);
       } else {
-        alert("道情報データの取得に失敗しました。");
+        alert("地点情報データの取得に失敗しました。");
         clearRoadInfoPointsFromMap();
       }
     });
@@ -4197,7 +4197,7 @@ function showRoadInfoPointsOnMap(points, { preFiltered = false } = {}) {
 }
 
 function clearRoadInfoPointsFromMap() {
-  // 道情報ピンレイヤーをすべて破棄する。
+  // 地点情報ピンレイヤーをすべて破棄する。
   console.log(`[clearRoadInfoPointsFromMap] Removing ${roadInfoMarkers.length} points`);
   roadInfoMarkers.forEach((marker) => {
     map.removeLayer(marker);
@@ -4652,7 +4652,7 @@ if ("geolocation" in navigator) {
   }
 }
 
-// ===== 共通トーストと道情報投稿完了通知 =====
+// ===== 共通トーストと地点情報投稿完了通知 =====
 let mapToastTimer = null;
 function showMapToast(message, durationMs = 2800) {
   const toastEl = document.getElementById("map-toast");
@@ -4679,7 +4679,7 @@ function showRoadInfoPostToastIfNeeded() {
   try { sessionStorage.removeItem("roadInfoPostJustSubmitted.v1"); } catch (e) {}
   const lang = getCurrentLanguage();
   const messages = {
-    ja: "道情報を受け付けました。保存処理は裏で続けています。",
+    ja: "地点情報を受け付けました。保存処理は裏で続けています。",
     en: "Road information queued. Saving continues in the background.",
     hi: "सड़क की जानकारी कतार में है। सहेजना पृष्ठभूमि में जारी है।",
   };
@@ -4689,15 +4689,15 @@ function showRoadInfoPostToastIfNeeded() {
 window.addEventListener("stepby:road-info-queue", (event) => {
   const detail = event && event.detail || {};
   if (detail.status === "completed") {
-    showMapToast("道情報を保存しました。", 3000);
+    showMapToast("地点情報を保存しました。", 3000);
     if (typeof map !== "undefined" && map && shouldShowRoadInfo()) loadAndShowRoadInfoPoints();
   }
-  if (detail.status === "retry") showMapToast("道情報は端末に保存されています。しばらくしてから自動で再送します。", 4200);
+  if (detail.status === "retry") showMapToast("地点情報は端末に保存されています。しばらくしてから自動で再送します。", 4200);
   if (detail.status === "blocked") {
     const message = detail.httpStatus === 413 ? "写真のサイズを確認してください。投稿は端末に残っています。"
       : ["legacy_owner_confirmation_required", "owner_mismatch", "auth_required"].includes(detail.reason)
-        ? "未送信の道情報があります。地図のメニューから確認してください。"
-        : "投稿を保存できませんでした。道情報は端末に残っています。";
+        ? "未送信の地点情報があります。地図のメニューから確認してください。"
+        : "投稿を保存できませんでした。地点情報は端末に残っています。";
     showMapToast(message, 5000);
   }
   void updateRoadInfoRecoveryButton();
@@ -4709,7 +4709,7 @@ async function updateRoadInfoRecoveryButton() {
   try {
     const jobs = (await window.StepByRoadInfoQueue.pending()).filter(job => job.status === "blocked");
     button.hidden = jobs.length === 0;
-    button.textContent = `未送信の道情報を確認（${jobs.length}件）`;
+    button.textContent = `未送信の地点情報を確認（${jobs.length}件）`;
   } catch (_) { /* 端末キューは消さず、次の画面復帰で再確認する。 */ }
 }
 

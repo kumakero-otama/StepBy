@@ -1,4 +1,4 @@
-// このファイルは道情報詳細の取得、表示更新、編集関連 UI の制御を担当する。
+// このファイルは地点情報詳細の取得、表示更新、編集関連 UI の制御を担当する。
 const detailLoadingEl = document.getElementById("detail-loading");
 const detailContentEl = document.getElementById("detail-content");
 const detailErrorEl = document.getElementById("detail-error");
@@ -46,9 +46,9 @@ const COMPLETE_TAG_LABEL = "完了";
 const COMPLETE_TAG_CODE_ALIASES = new Set(["complete", "completed", "done", "resolved", "inactive"]);
 const ROAD_INFO_DETAIL_TEXT = {
   ja: {
-    deleteConfirm: "本当にこの道情報を削除してよろしいですか？",
-    deleteFailed: "道情報の削除に失敗しました。",
-    deleteSuccess: "道情報を削除しました。",
+    deleteConfirm: "本当にこの地点情報を削除してよろしいですか？",
+    deleteFailed: "地点情報の削除に失敗しました。",
+    deleteSuccess: "地点情報を削除しました。",
   },
   en: {
     deleteConfirm: "Are you sure you want to delete this road info?",
@@ -309,7 +309,7 @@ function confirmCompleteTagSelection() {
     return false;
   }
   const message = commentCompleteTagBtn.dataset.confirmMessage
-    || "このタグがついた道情報は非表示になります。よろしいですか";
+    || "このタグがついた地点情報は非表示になります。よろしいですか";
   return window.confirm(message);
 }
 
@@ -617,7 +617,7 @@ async function buildCommentImagePayloads() {
 // 既存ポイントへ note/media を追加保存する。
 async function submitComment() {
   if (!Number.isInteger(currentPointId) || currentPointId <= 0) {
-    alert("投稿先の道情報IDが不正です。");
+    alert("投稿先の地点情報IDが不正です。");
     return;
   }
   if (!commentSubmitBtn) {
@@ -958,7 +958,7 @@ function loadRoadInfoDetail() {
   const params = new URLSearchParams(window.location.search);
   const pointId = Number(params.get("pointId"));
   if (!Number.isInteger(pointId) || pointId <= 0) {
-    setError("道情報IDが不正です。");
+    setError("地点情報IDが不正です。");
     return;
   }
 
@@ -986,10 +986,10 @@ function loadRoadInfoDetail() {
     })
     .catch((err) => {
       if (err.message === "not_found") {
-        setError("対象の道情報が見つかりませんでした。");
+        setError("対象の地点情報が見つかりませんでした。");
         return;
       }
-      setError("道情報の読み込みに失敗しました。");
+      setError("地点情報の読み込みに失敗しました。");
     });
 }
 
