@@ -29,7 +29,7 @@
     row.append(caption,group);
     return {row,input};
   }
-  function recipientSearch({onSelect,exclude=()=>false,saved=false}) {
+  function recipientSearch({onSelect,onRemove,loadSelected, saved=false}) {
     const row=element("div");
     row.className="alpha-recipient-search";
     const input=element("input");
@@ -37,8 +37,40 @@
     input.placeholder=ja ? "共有先を選ぶ" : "Choose a recipient";
     input.setAttribute("aria-label",input.placeholder);
     const results=element("ul"), status=element("p");
+    const chips=element("div");
+    chips.className="alpha-recipient-chips";
     status.setAttribute("role","status");
+    const selected=new Map();
     let sequence=0,timer;
+    function renderSelected() {
+      chips.replaceChildren();
+      for (const [id,user] of selected) {
+        const chip=element("button",user.username+" ×");
+        chip.type="button";
+        chip.setAttribute("aria-label",user.username+(ja?"への共有を解除":" — remove recipient"));
+        chip.onclick=async()=>{
+          chip.disabled=true;
+          try {
+            await onRemove?.(user);
+            selected.delete(id);
+            renderSelected();
+            status.textContent="";
+          } catch {
+            status.textContent=ja?"共有を解除できませんでした。":"Could not remove this recipient.";
+            chip.disabled=false;
+          }
+        };
+        chips.append(chip);
+      }
+    }
+    if (loadSelected) {
+      input.disabled=true;
+      void loadSelected().then(users=>{
+        for (const user of users) selected.set(String(user.id),user);
+        renderSelected();
+      }).catch(()=>{status.textContent=ja?"共有先を取得できませんでした。":"Could not load recipients.";})
+        .finally(()=>{input.disabled=false;});
+    }
     async function search(version) {
       try {
         const response=await window.AuthToken.authFetch("/api/alpha-sharing/users?"+new URLSearchParams({q:input.value.trim()}));
@@ -46,17 +78,20 @@
         const {users}=await response.json();
         if(version!==sequence)return;
         for(const user of users) {
-          if(user.blocked || exclude(String(user.id)))continue;
+          if(user.blocked || selected.has(String(user.id)))continue;
           const li=element("li"),button=element("button",user.username);
           button.type="button";
           button.onclick=async()=>{
             button.disabled=true;
             try {
               await onSelect(user);
+              if(!saved)selected.clear();
+              selected.set(String(user.id),user);
+              renderSelected();
               ++sequence;
               input.value="";
               results.replaceChildren();
-              status.textContent=saved ? (ja?"共有しました。":"Shared.") : (ja?"共有先を選択しました。":"Recipient selected.");
+              status.textContent="";
             } catch {status.textContent=ja?"共有先を設定できませんでした。":"Could not set this recipient.";}
             finally{button.disabled=false;}
           };
@@ -76,7 +111,7 @@
     input.addEventListener("keydown",event=>{
       if(event.key==="Enter"&&!event.isComposing){event.preventDefault();clearTimeout(timer);results.replaceChildren();void search(++sequence);}
     });
-    row.append(input,element("p",saved ? (ja?"名前を選ぶと、その人に共有します。":"Select a name to share.") : ""),status,results);
+    row.append(input,chips,status,results);
     return row;
   }
   window.StepBySharingControls={publicationSwitch,recipientSearch};

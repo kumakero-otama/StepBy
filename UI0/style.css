@@ -115,3 +115,15 @@ textarea {
 .alpha-recipient-search ul { list-style:none;padding:0; }
 .alpha-recipient-search p { margin:.4rem 0; }
 .alpha-recipient-search p:empty { display:none; }
+.alpha-recipient-chips { display:flex;flex-wrap:wrap;gap:.4rem; }
+.alpha-recipient-chips:not(:empty) { margin-top:.45rem; }
+.alpha-recipient-chips button,
+.alpha-recipient-search li button {
+  border:1px solid #a6cfca;
+  border-radius:999px;
+  background:#e4f5f2;
+  color:#17483f;
+  padding:.4rem .75rem;
+  cursor:pointer;
+}
+.alpha-recipient-search li { display:inline-block;margin:.15rem .35rem .15rem 0; }

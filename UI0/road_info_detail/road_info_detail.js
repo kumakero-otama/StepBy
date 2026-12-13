@@ -911,11 +911,6 @@ function renderAlphaPointSharing(point) {
     } catch { status.textContent = "公開範囲を変更できませんでした。"; }
     finally { change.checked = isPublic; change.disabled = false; }
   };
-  const heading = document.createElement("h3");
-  heading.textContent = "現在の共有先";
-  const recipients = document.createElement("ul");
-  recipients.className = "point-share-list";
-  const names = new Set();
   const api = "/api/alpha-sharing/";
   async function changeGrant(peerId,remove) {
     const response = await authFetch(api + (remove ? "ungrant" : "grant"), {
@@ -926,46 +921,17 @@ function renderAlphaPointSharing(point) {
     const data = await response.json();
     if (!remove && !data.shared) throw Error();
   }
-  async function refreshRecipients() {
-    try {
-      const response = await authFetch(api+"point-recipients?"+new URLSearchParams({pointId:point.id}));
-      if (!response.ok) throw Error();
-      const {users} = await response.json();
-      names.clear();
-      recipients.replaceChildren();
-      if (!users.length) {
-        const empty = document.createElement("li");
-        empty.textContent = "共有している人はいません。";
-        recipients.append(empty);
-      }
-      for (const user of users) {
-        names.add(String(user.id));
-        const row = document.createElement("li");
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.textContent = "削除";
-        remove.setAttribute("aria-label", user.username + "への共有を解除");
-        remove.onclick = async () => {
-          remove.disabled = true;
-          try {
-            await changeGrant(user.id,true);
-            status.textContent = "共有を解除しました。";
-            await refreshRecipients();
-          } catch { status.textContent = "共有を解除できませんでした。"; }
-          finally { remove.disabled = false; }
-        };
-        row.append(user.username,remove);
-        recipients.append(row);
-      }
-    } catch { status.textContent = "共有先一覧を取得できませんでした。"; }
-  }
-  const search = window.StepBySharingControls.recipientSearch({saved:true,exclude:id=>names.has(id),onSelect:async user=>{
-    await changeGrant(user.id,false);
-    await refreshRecipients();
-  }});
-  section.append(title,publicRow,search,heading,recipients,status);
+  const search = window.StepBySharingControls.recipientSearch({
+    saved:true,
+    loadSelected:async()=>{
+      const response=await authFetch(api+"point-recipients?"+new URLSearchParams({pointId:point.id}));
+      if(!response.ok)throw Error();
+      return (await response.json()).users;
+    },
+    onSelect:user=>changeGrant(user.id,false),onRemove:user=>changeGrant(user.id,true)
+  });
+  section.append(title,publicRow,search,status);
   (document.querySelector("main") || document.body).append(section);
-  void refreshRecipients();
 }
 
 // URLのpointIdを使って詳細APIを呼び出し、画面に反映する。

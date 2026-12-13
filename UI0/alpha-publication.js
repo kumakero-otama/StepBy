@@ -171,43 +171,15 @@
     location.input.addEventListener("change",saveChange);
   }
 
-  function sharePicker() {
-    const share = document.createElement("select");
-    const shareLabel = document.createElement("label");
-    shareLabel.append(document.createTextNode(document.documentElement.lang === "ja" ? "共有先（任意） " : "Share with (optional) "), share);
-    share.add(new Option(document.documentElement.lang === "ja" ? "指定しない" : "None", ""));
-    const addedIds = new Set();
-    function addUser(user) {
-      const id = String(user.id);
-      if (!addedIds.has(id)) {
-        share.add(new Option(user.username, id));
-        addedIds.add(id);
-      }
-      return id;
-    }
-    void window.AuthToken.authFetch("/api/alpha-sharing/users?q=").then(async response => {
-      if (!response.ok) return;
-      for (const user of (await response.json()).users) if (user.bookmarked && !user.blocked) {
-        addUser(user);
-      }
-    }).catch(() => {});
-    return {share,shareLabel,addUser};
-  }
-
   const pointMount = document.getElementById("alpha-point-publication");
   if (pointMount) {
     const point = toggle(copy.point);
     const updateNotice = publicNotice(point);
     const feedback = status();
-    const {share,shareLabel,addUser} = sharePicker();
-    const recipients = document.createElement("div");
-    const fields = document.createElement("div");
-    fields.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.75rem;align-items:start;";
-    share.style.cssText = "display:block;width:100%;min-width:0;";
-    fields.append(shareLabel,window.StepBySharingControls.recipientSearch({
-      onSelect:user => {share.value=addUser(user);}
-    }));
-    recipients.append(fields);
+    let sharePeerId = "";
+    const recipients = window.StepBySharingControls.recipientSearch({
+      onSelect:user=>{sharePeerId=String(user.id);},onRemove:()=>{sharePeerId="";}
+    });
     pointMount.append(point.row, recipients, feedback);
     point.row.hidden = recipients.hidden = true;
     // Inline flex would override the hidden UA stylesheet.
@@ -244,7 +216,7 @@
       }
       const level = point.input.checked ? 1 : 0;
       if (level === 0 && imageCount) throw new Error(copy.media);
-      return {publicationLevel:level,...(share.value ? {sharePeerId:share.value} : {})};
+      return {publicationLevel:level,...(sharePeerId ? {sharePeerId} : {})};
     };
     void prepare();
   }
@@ -252,7 +224,8 @@
   const traceMount = document.getElementById("alpha-trace-publication");
   if (traceMount) {
     window.StepByAlphaTracePublication = isPro => {
-      const {share,shareLabel,addUser} = sharePicker();
+      const share = document.createElement("input");
+      share.type = "hidden";
       share.id = "alpha-trace-share-peer";
       if (!isPro) {
         traceMount.replaceChildren();
@@ -264,8 +237,8 @@
       selected.row.dataset.alphaTracePublic = "true";
       const feedback = status();
       feedback.textContent = copy.loading;
-      traceMount.replaceChildren(selected.row,shareLabel,window.StepBySharingControls.recipientSearch({
-        onSelect:user => {share.value=addUser(user);}
+      traceMount.replaceChildren(selected.row,share,window.StepBySharingControls.recipientSearch({
+        onSelect:user=>{share.value=String(user.id);},onRemove:()=>{share.value="";}
       }),feedback);
       return getDefaults().then(data => {
         if (!data.is_pro) throw new Error(copy.failure);

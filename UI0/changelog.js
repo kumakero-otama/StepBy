@@ -357,6 +357,9 @@
     }},{id:"1.30.17-alpha.common-sharing-ui",text:{
       ja:"道情報・地点情報の記録時と詳細画面で、共通の公開スイッチと名前検索を使えるようにしました。",
       en:"Path and place forms and detail views now use the same visibility switch and recipient search."
+    }},{id:"1.30.17-alpha.recipient-chips",text:{
+      ja:"共有先の選択をタグと同じ形式に整理し、選んだ名前の「×」から外せるようにしました。",
+      en:"Sharing recipients now use tag-style selection, with an × to remove a selected name."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

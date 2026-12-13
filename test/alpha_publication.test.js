@@ -65,16 +65,21 @@ function setup(environment = "alpha") {
   pointToggle.listeners.change();
   assert.equal(pointNotice.textContent,"この記録はStepByに公開されます。");
   assert.equal((await window.StepByAlphaPointPublication(1)).publicationLevel, 1);
-  const [bookmarkLabel,searchBox] = mounts["point-publication"].children[1].children[0].children;
-  const share = bookmarkLabel.children[1];
-  assert.deepEqual(share.children.map(option=>option.value),["","42"]);
+  const searchBox = mounts["point-publication"].children[1];
   const input = searchBox.children[0];
+  input.value="";
+  input.listeners.focus();
+  await new Promise(setImmediate);
+  assert.equal(searchBox.children[3].children[0].children[0].textContent,"Fixture");
   input.value="Test search";
   await input.listeners.input();
   await new Promise(setImmediate);
   assert.ok(calls.some(call=>call.path.endsWith("q=Test+search")));
   await searchBox.children[3].children[0].children[0].onclick();
   assert.equal((await window.StepByAlphaPointPublication(0)).sharePeerId,"43");
+  assert.equal(searchBox.children[1].children[0].textContent,"Test search ×");
+  await searchBox.children[1].children[0].onclick();
+  assert.equal((await window.StepByAlphaPointPublication(0)).sharePeerId,undefined);
 
   assert.equal((await window.StepByAlphaTracePublication(false))(), 2);
   const trace = await window.StepByAlphaTracePublication(true);
@@ -93,7 +98,7 @@ function setup(environment = "alpha") {
   traceSearch.children[0].listeners.input();
   await new Promise(setImmediate);
   await traceSearch.children[3].children[0].children[0].onclick();
-  assert.equal(mounts["trace-publication"].children[1].children[1].value,"43");
+  assert.equal(mounts["trace-publication"].children[1].value,"43");
 
   const [trigger,panel] = mounts.settings.children;
   assert.equal(panel.hidden,true);
