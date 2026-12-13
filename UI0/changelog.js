@@ -312,6 +312,9 @@
     }},{id:"1.30.17-alpha.trace-tags",text:{
       ja:"PROモードの道情報タグを記録中から読み込み、失敗しても記録を取り消さずに再取得できるようにしました。",
       en:"PRO path tags load during recording and can be retried without cancelling the recording."
+    }},{id:"1.30.17-alpha.pro-visibility",text:{
+      ja:"公開範囲を選べるのはPROモードだけになりました。通常モードで新しく投稿する地点情報はStepBy内で公開されます。",
+      en:"Visibility choices are now available only in PRO mode. New place reports in standard mode are published within StepBy."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

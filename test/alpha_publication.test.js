@@ -71,10 +71,18 @@ function setup(environment = "alpha") {
   assert.deepEqual(JSON.parse(calls.at(-1).options.body), {tactileLevel:0,locationLevel:0});
   setDefaults({is_pro:false,tactile_level:2,location_level:1});
   await panel.listeners.toggle();
+  assert.equal(mounts.settings.hidden,true);
   assert.equal(tactile.disabled, true);
   assert.equal(location.checked, true);
+  const before = calls.length;
   await save.listeners.click();
-  assert.deepEqual(JSON.parse(calls.at(-1).options.body), {tactileLevel:2,locationLevel:1});
+  assert.equal(calls.length,before);
+  const standard = setup();
+  standard.setDefaults({is_pro:false,tactile_level:2,location_level:1});
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.deepEqual(Object.keys(await standard.window.StepByAlphaPointPublication(1)),[]);
+  assert.equal(standard.mounts["point-publication"].children[0].hidden,true);
 
   const mapSource = fs.readFileSync("UI0/map/map.js", "utf8");
   const processSource = mapSource.slice(mapSource.indexOf("async function processQueuedRecording("),

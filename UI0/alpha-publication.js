@@ -55,6 +55,8 @@
   }
   const settingsMount = document.getElementById("alpha-publication-settings");
   if (settingsMount) {
+    settingsMount.hidden = true;
+    void getDefaults().then(data => {settingsMount.hidden = !data.is_pro;}).catch(() => {});
     const panel = document.createElement("details");
     const title = document.createElement("summary");
     title.textContent = copy.title;
@@ -83,6 +85,7 @@
       try {
         const data = await getDefaults();
         isPro = data.is_pro;
+        settingsMount.hidden = !isPro;
         tactile.input.checked = data.tactile_level === 2;
         location.input.checked = data.location_level === 1;
         disable(false);
@@ -91,7 +94,7 @@
       finally { busy = false; }
     });
     save.addEventListener("click", async () => {
-      if (busy) return;
+      if (busy || !isPro) return;
       busy = true;
       disable(true);
       try {
@@ -128,11 +131,18 @@
     const feedback = status();
     const {share,shareLabel} = sharePicker();
     pointMount.append(point.row, shareLabel, feedback);
+    point.row.hidden = shareLabel.hidden = true;
+    // Inline flex would override the hidden UA stylesheet.
+    point.row.style.display = "none";
+    let isPro = null;
     let ready;
     function prepare() {
       if (!ready) {
         feedback.textContent = copy.loading;
         ready = getDefaults().then(data => {
+          isPro = data.is_pro;
+          point.row.hidden = shareLabel.hidden = !isPro;
+          point.row.style.display = isPro ? "flex" : "none";
           point.input.checked = data.location_level === 1;
           point.input.disabled = false;
           feedback.textContent = "";
@@ -146,8 +156,10 @@
       return ready;
     }
     window.StepByAlphaPointPublication = async imageCount => {
+      if (isPro === false) return {};
       if (point.input.disabled) {
         const loaded = await prepare();
+        if (isPro === false) return {};
         // 読み込み待ちの押下で、まだ画面で確認していない公開設定を確定しない。
         throw new Error(loaded ? copy.review : copy.failure);
       }
