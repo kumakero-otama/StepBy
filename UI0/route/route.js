@@ -12,7 +12,7 @@
   const libraryPreviews=[];
   const sources=new Map();
   const routeOnlyLayers=new Set();
-  let mainMap, activeRoute=null, itemsLocked=false, switching=false;
+  let mainMap, activeRoute=null, itemsLocked=false, switching=false, deleting=false;
   if(typeof ResizeObserver==="function"){
     new ResizeObserver(()=>{
       if(!actions.hidden)document.documentElement.style.setProperty("--route-footer-height",actions.offsetHeight+"px");
@@ -233,7 +233,7 @@
       title:kind==="path"?"道情報":"地点情報",createdAt:item.createdAt,mine:item.mine,routeOnly:true};
   }
   async function switchRoute(route) {
-    if(switching)return;
+    if(switching||deleting)return;
     switching=true;
     libraryList.inert=true;
     byId("route-new").disabled=true;
@@ -243,6 +243,11 @@
         if(!await saveRoute()){libraryStatus.textContent="今の経路を保存してから切り替えてください。";return;}
       } else if(dirty&&(draft.name||draft.items.length||routeId)&&
           !window.confirm("保存されていない入力を取り消して切り替えますか？"))return;
+      loadRoute(route);
+      library.close();
+    } finally {switching=libraryList.inert=byId("route-new").disabled=false;}
+  }
+  function loadRoute(route) {
       clearTimeout(timer);
       const old=[...selected.values()];
       selected.clear();
@@ -268,8 +273,34 @@
         :route&&!route.canManage?"共有された経路を編集しています。共有先は作成者が変更できます。":"";
       saveStatus.textContent=route?"保存済みの経路を編集中です。変更は自動保存されます。":"経路名を入力し、地図情報を選ぶと自動保存されます。";
       if(records.length)mainMap.fitBounds(records.flatMap(record=>record.coords),{padding:[22,22],maxZoom:17});
-      library.close();
-    } finally {switching=libraryList.inert=byId("route-new").disabled=false;}
+  }
+  async function deleteRoute(route,row,preview) {
+    if(!route.canManage||deleting||switching)return;
+    if(!window.confirm(`「${route.name}」を削除しますか？共有相手からも見えなくなります。元の道情報・地点情報は削除されません。`))return;
+    const close=byId("route-library-close"),create=byId("route-new");
+    deleting=libraryList.inert=close.disabled=create.disabled=true;
+    const editing=()=>String(routeId)===String(route.id);
+    if(editing())clearTimeout(timer);
+    libraryStatus.textContent="経路を削除しています…";
+    try {
+      if(editing())await pending;
+      await request(api+"routes",{action:"delete",routeId:route.id});
+      if(editing())loadRoute(null);
+      if(preview){
+        preview.remove();
+        const index=libraryPreviews.indexOf(preview);
+        if(index>=0)libraryPreviews.splice(index,1);
+      }
+      row.remove();
+      byId("route-library-attribution").hidden=!libraryPreviews.length;
+      libraryStatus.textContent=libraryList.children.length?"経路を削除しました。":"経路を削除しました。表示できる経路はありません。";
+    } catch {
+      libraryStatus.textContent="経路を削除できませんでした。もう一度お試しください。";
+      if(editing()&&JSON.stringify(snapshot())!==lastSaved)scheduleSave();
+    } finally {
+      deleting=libraryList.inert=close.disabled=create.disabled=false;
+      if(!row.isConnected)close.focus();
+    }
   }
   edit.onclick=async()=>{
     libraryList.replaceChildren();
@@ -282,10 +313,12 @@
       libraryStatus.textContent=routes.length?"":"作成・共有された経路はまだありません。";
       for(const route of routes){
         const row=document.createElement("li"),button=document.createElement("button");
+        row.className="route-library-entry";
         button.type="button";button.className="route-library-row";button.onclick=()=>void switchRoute(route);
         const segments=route.items.map(recordFor).filter(Boolean);
+        let small;
         if(segments.length){
-          const small=makeMapThumbnail({kind:"path",coords:segments.flatMap(record=>record.coords),segments});
+          small=makeMapThumbnail({kind:"path",coords:segments.flatMap(record=>record.coords),segments});
           libraryPreviews.push(small);button.append(small.preview);
           byId("route-library-attribution").hidden=false;
         }
@@ -299,7 +332,17 @@
           icon.onerror=()=>icon.remove();owner.append(icon);
         }
         owner.append(route.ownerName||(route.canManage?"自分":"共有元のユーザー"));
-        copy.append(title,date,owner);button.append(copy);row.append(button);libraryList.append(row);
+        copy.append(title,date,owner);button.append(copy);row.append(button);
+        if(route.canManage){
+          const remove=document.createElement("button");
+          remove.type="button";remove.className="route-library-delete";
+          remove.setAttribute("aria-label",`「${route.name}」を削除`);
+          remove.title="経路を削除";
+          remove.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16m-10 0V4h4v3m4 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';
+          remove.onclick=()=>void deleteRoute(route,row,small);
+          row.append(remove);
+        }
+        libraryList.append(row);
       }
       libraryPreviews.forEach(preview=>preview.start());
     } catch {libraryStatus.textContent="経路を読み込めませんでした。";}
@@ -307,6 +350,7 @@
   byId("route-library-close").onclick=()=>library.close();
   byId("route-new").onclick=()=>void switchRoute(null);
   library.addEventListener("close",()=>{libraryPreviews.splice(0).forEach(preview=>preview.remove());});
+  library.addEventListener("cancel",event=>{if(deleting)event.preventDefault();});
   let recipients=new Map();
   share.onclick=()=>{
     if(!name.value.trim()){name.value="";name.reportValidity();return;}

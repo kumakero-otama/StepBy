@@ -24,7 +24,9 @@ body { margin:0;background:var(--ui0-surface,#f2f5f6);color:var(--ui0-text-stron
 .route-save-feedback { grid-column:1 / -1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.4rem .8rem;text-align:center; }
 .route-save-feedback p { margin:0;font-size:.875rem;line-height:1.4; }
 .route-save-feedback button { min-height:32px;padding:.25rem .65rem;background:#e7f2ec;color:#195d55;font-size:.875rem; }
-.route-edit { background:#dde5e8;color:#586871; }
+.route-actions .route-edit { background:#e5f5f2;color:#146359;border:1px solid #368a7e;cursor:pointer; }
+.route-edit:hover { background:#caeae4; }
+.route-edit:active { transform:translateY(1px); }
 .route-share { display:flex;align-items:center;justify-content:center;gap:.3rem;background:#238a7f;color:#fff;cursor:pointer; }
 .route-share[hidden] { display:none; }
 .route-share img { width:22px;height:22px;object-fit:contain; }
@@ -32,6 +34,11 @@ body { margin:0;background:var(--ui0-surface,#f2f5f6);color:var(--ui0-text-stron
 #route-share-dialog::backdrop,#route-library::backdrop { background:#0006; }
 #route-share-dialog h2,#route-library h2 { margin-top:0; }
 #route-library-list { list-style:none; padding:0; display:grid; gap:.5rem; }
+.route-library-entry { display:flex;align-items:center;gap:.35rem; }
+.route-library-entry .route-library-row { flex:1;min-width:0; }
+.route-library-delete { flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;color:#9f2431;background:#fff1f2;border:1px solid #e9c2c7;border-radius:.55rem;cursor:pointer; }
+.route-library-delete:hover { background:#f9dce0; }
+.route-library-delete svg { width:22px;height:22px; }
 .route-library-row { width:100%;display:flex;align-items:center;gap:.65rem;text-align:left;font:inherit;color:inherit;background:#f4f7f7;border:1px solid #d3e0e1;border-radius:.75rem;padding:.55rem;cursor:pointer; }
 .route-library-owner { display:flex;align-items:center;gap:.35rem;margin-top:.25rem; }
 .route-library-owner img { width:22px;height:22px;border-radius:50%;object-fit:cover; }

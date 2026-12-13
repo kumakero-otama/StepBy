@@ -408,6 +408,9 @@
     }},{id:"1.30.17-alpha.route-library-editor",text:{
       ja:"既存の経路を一覧から開いて編集できるようにし、マップ画面で経路ボタンが表示されない不具合を修正しました。",
       en:"Edit existing routes from the route list. Fixed the missing route button on the map."
+    }},{id:"1.30.17-alpha.route-library-delete",text:{
+      ja:"「既存経路の編集」ボタンを見やすくし、一覧から自分が作成した経路を削除できるようにしました。",
+      en:"Made the route library button clearer and added deletion for your own routes."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
