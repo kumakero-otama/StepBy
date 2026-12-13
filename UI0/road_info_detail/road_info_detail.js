@@ -884,54 +884,35 @@ function renderAlphaPointSharing(point) {
   document.getElementById("alpha-point-sharing")?.remove();
   const section = document.createElement("section");
   section.id = "alpha-point-sharing";
-  const title = document.createElement("h2");
-  title.textContent = "公開・共有";
-  const status = document.createElement("p");
-  status.setAttribute("role", "status");
-  let isPublic = point.publicationLevel === 1;
-  const {row:publicRow,input:change} = window.StepBySharingControls.publicationSwitch("StepBy内に公開");
-  change.checked = isPublic;
-  change.onchange = async () => {
-    change.disabled = true;
-    try {
+  section.className = "detail-section";
+  const api = "/api/alpha-sharing/";
+  window.StepBySharingControls.sharingEditor(section,{
+    isPublic:point.publicationLevel===1,canPublish:true,
+    setPublication:async isPublic=>{
       const response = await authFetch("/api/road-info", {
         method: "POST", headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({pointId:Number(point.id),publicationLevel:isPublic ? 0 : 1}),
+        body: JSON.stringify({pointId:Number(point.id),publicationLevel:isPublic ? 1 : 0}),
       });
       if (!response.ok) {
         const result = await response.json().catch(() => ({}));
-        status.textContent = result.error === "private_media_not_available"
+        throw new Error(result.error === "private_media_not_available"
           ? "写真付きの地点は現在、非公開に変更できません。"
-          : "公開範囲を変更できませんでした。";
-      } else {
-        isPublic = !isPublic;
-        change.checked = isPublic;
-        status.textContent = "公開範囲を保存しました。";
+          : "公開範囲を変更できませんでした。");
       }
-    } catch { status.textContent = "公開範囲を変更できませんでした。"; }
-    finally { change.checked = isPublic; change.disabled = false; }
-  };
-  const api = "/api/alpha-sharing/";
-  async function changeGrant(peerId,remove) {
-    const response = await authFetch(api + (remove ? "ungrant" : "grant"), {
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({peerId,pointId:point.id}),
-    });
-    if (!response.ok) throw Error();
-    const data = await response.json();
-    if (!remove && !data.shared) throw Error();
-  }
-  const search = window.StepBySharingControls.recipientSearch({
-    saved:true,
+    },
+    changeGrant:async(peerId,remove)=>{
+      const response=await authFetch(api+(remove?"ungrant":"grant"),{
+        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({peerId,pointId:point.id})
+      });
+      if(!response.ok || (!remove && !(await response.json()).shared))throw Error();
+    },
     loadSelected:async()=>{
       const response=await authFetch(api+"point-recipients?"+new URLSearchParams({pointId:point.id}));
       if(!response.ok)throw Error();
       return (await response.json()).users;
-    },
-    onSelect:user=>changeGrant(user.id,false),onRemove:user=>changeGrant(user.id,true)
+    }
   });
-  section.append(title,publicRow,search,status);
-  (document.querySelector("main") || document.body).append(section);
+  (detailContentEl || document.querySelector("main") || document.body).append(section);
 }
 
 // URLのpointIdを使って詳細APIを呼び出し、画面に反映する。

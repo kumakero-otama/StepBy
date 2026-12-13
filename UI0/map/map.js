@@ -561,7 +561,8 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
     </div>
     ${window.APP_CONFIG?.ENVIRONMENT === "alpha" && isCurrentUserPro && canEditOwnSession && sessionInfo
       ? `<section class="alpha-session-sharing" data-session-id="${escapeHtml(sessionId)}"
-          data-can-publish="${!osmPublished && sessionInfo.canSetPublication === true}" data-public="${sessionInfo.isPublic === true}">
+          data-can-publish="${!osmPublished && sessionInfo.canSetPublication === true}" data-public="${sessionInfo.isPublic === true}"
+          data-public-scope="${escapeHtml(publicationLabel)}">
         ${!osmPublished && sessionInfo.canSetPublication ? "" : publicationBadge}
         </section>`
       : publicationBadge}

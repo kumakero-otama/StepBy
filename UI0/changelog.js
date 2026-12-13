@@ -360,6 +360,9 @@
     }},{id:"1.30.17-alpha.recipient-chips",text:{
       ja:"共有先の選択をタグと同じ形式に整理し、選んだ名前の「×」から外せるようにしました。",
       en:"Sharing recipients now use tag-style selection, with an × to remove a selected name."
+    }},{id:"1.30.17-alpha.sharing-confirmation",text:{
+      ja:"道情報と地点情報の詳細に「公開・共有」セクションを設け、公開範囲と共有先を確認してから保存するようにしました。",
+      en:"Path and place details now confirm visibility and sharing recipients before applying changes."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

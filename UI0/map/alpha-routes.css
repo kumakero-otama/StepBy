@@ -95,3 +95,17 @@
 .alpha-session-sharing ul { list-style:none; padding:0; }
 .alpha-session-sharing h3, .alpha-session-sharing p { margin:.4rem 0; }
 .alpha-session-sharing input[type="search"] { width:100%; box-sizing:border-box; margin-top:.5rem; }
+.alpha-session-sharing .section-label {
+  display:flex;
+  align-items:center;
+  gap:.45rem;
+  margin:.55rem 0;
+  font-size:1rem;
+}
+.alpha-session-sharing .section-label-icon {
+  display:inline-block;
+  width:1rem;
+  height:1rem;
+  flex:0 0 auto;
+}
+.alpha-session-sharing .section-card { border:0; padding:0; margin:0; }

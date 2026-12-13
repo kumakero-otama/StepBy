@@ -127,3 +127,24 @@ textarea {
   cursor:pointer;
 }
 .alpha-recipient-search li { display:inline-block;margin:.15rem .35rem .15rem 0; }
+.alpha-sharing-editor-fields { min-width:0; }
+.alpha-sharing-editor-fields [role="status"]:empty { display:none; }
+.alpha-sharing-actions { display:flex;justify-content:flex-end;gap:.55rem;margin-top:.7rem; }
+.alpha-sharing-actions button {
+  border:1px solid #258b80;
+  border-radius:.65rem;
+  padding:.5rem .9rem;
+  background:#258b80;
+  color:#fff;
+  cursor:pointer;
+}
+.alpha-sharing-actions button:disabled { opacity:.55;cursor:default; }
+.alpha-sharing-confirm {
+  max-width:min(28rem,calc(100% - 2rem));
+  border:0;
+  border-radius:1rem;
+  padding:1rem;
+}
+.alpha-sharing-confirm::backdrop { background:rgba(0,0,0,.4); }
+.alpha-sharing-confirm p { white-space:pre-line;overflow-wrap:anywhere; }
+.alpha-sharing-confirm button[value="cancel"] { background:#fff;color:#23544f; }

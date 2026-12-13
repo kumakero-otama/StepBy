@@ -114,5 +114,96 @@
     row.append(input,chips,status,results);
     return row;
   }
-  window.StepBySharingControls={publicationSwitch,recipientSearch};
+  function confirmSharing(summary) {
+    const dialog=element("dialog");
+    if(typeof dialog.showModal!=="function")return Promise.resolve(window.confirm(summary));
+    dialog.className="alpha-sharing-confirm";
+    dialog.setAttribute("aria-label","公開・共有の確認");
+    const form=element("form");
+    form.method="dialog";
+    const actions=element("div");
+    actions.className="alpha-sharing-actions";
+    const cancel=element("button","キャンセル"),accept=element("button","決定");
+    cancel.value="cancel";
+    cancel.autofocus=true;
+    accept.value="confirm";
+    actions.append(cancel,accept);
+    form.append(element("p",summary),actions);
+    dialog.append(form);
+    document.body.append(dialog);
+    return new Promise(resolve=>{
+      dialog.addEventListener("close",()=>{
+        const confirmed=dialog.returnValue==="confirm";
+        dialog.remove();
+        resolve(confirmed);
+      },{once:true});
+      dialog.showModal();
+    });
+  }
+  function sharingEditor(host,{isPublic,scope,canPublish,loadSelected,setPublication,changeGrant}) {
+    const heading=element("div");
+    heading.className="section-heading";
+    const title=element("h2"),icon=element("span");
+    title.className="section-label";
+    icon.className="section-label-icon";
+    icon.setAttribute("aria-hidden","true");
+    title.append(icon,element("span","公開・共有"));
+    heading.append(title);
+    const fields=element("fieldset");
+    fields.className="alpha-sharing-editor-fields section-card";
+    const status=element("p");
+    status.setAttribute("role","status");
+    const {row,input}=publicationSwitch("StepBy内に公開");
+    input.checked=isPublic;
+    if(canPublish)fields.append(row);
+    let committedPublic=isPublic;
+    let committed=new Map(), draft=new Map();
+    const actions=element("div");
+    actions.className="alpha-sharing-actions";
+    const save=element("button","決定");
+    save.type="button";
+    save.disabled=true;
+    const picker=recipientSearch({
+      saved:true,
+      loadSelected:async()=>{
+        const users=await loadSelected();
+        committed=new Map(users.map(user=>[String(user.id),user]));
+        draft=new Map(committed);
+        save.disabled=false;
+        return users;
+      },
+      onSelect:user=>{draft.set(String(user.id),user);status.textContent="";},
+      onRemove:user=>{draft.delete(String(user.id));status.textContent="";}
+    });
+    actions.append(save);
+    fields.append(picker,status,actions);
+    host.append(heading,fields);
+    save.onclick=async()=>{
+      fields.disabled=true;
+      const nextPublic=input.checked;
+      const visibleScope=canPublish?(nextPublic?"StepBy内に公開":"非公開"):scope;
+      const users=[...draft.values()].map(user=>user.username).join("、")||"なし";
+      try {
+        if(!await confirmSharing(`公開範囲：${visibleScope}\n共有するユーザ：${users}\n\nでよろしいですか？`))return;
+        if(canPublish&&nextPublic!==committedPublic) {
+          await setPublication(nextPublic);
+          committedPublic=nextPublic;
+        }
+        for(const [id] of committed) {
+          if(draft.has(id))continue;
+          await changeGrant(id,true);
+          committed.delete(id);
+        }
+        for(const [id,user] of draft) {
+          if(committed.has(id))continue;
+          await changeGrant(id,false);
+          committed.set(id,user);
+        }
+        status.textContent="公開・共有設定を保存しました。";
+      } catch(error) {
+        status.textContent=error.message || "一部またはすべての変更を保存できませんでした。もう一度お試しください。";
+      } finally {fields.disabled=false;}
+    };
+  }
+  window.StepBySharingControls={publicationSwitch,recipientSearch,sharingEditor};
 })();

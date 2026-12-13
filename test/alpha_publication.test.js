@@ -131,6 +131,28 @@ function setup(environment = "alpha") {
   assert.deepEqual(Object.keys(await standard.window.StepByAlphaPointPublication(1)),[]);
   assert.equal(standard.mounts["point-publication"].children[0].hidden,true);
 
+  const changes=[];
+  const editor=new Node();
+  let accept=false, summary="";
+  window.confirm=message=>{summary=message;return accept;};
+  window.StepBySharingControls.sharingEditor(editor,{
+    isPublic:false,canPublish:true,loadSelected:async()=>[{id:"42",username:"Fixture"}],
+    setPublication:async enabled=>changes.push(["visibility",enabled]),
+    changeGrant:async(id,remove)=>changes.push([id,remove])
+  });
+  await new Promise(setImmediate);
+  const [,fields]=editor.children;
+  const [visibility,picker,,actions]=fields.children;
+  visibility.children[1].children[1].children[0].checked=true;
+  await picker.children[1].children[0].onclick();
+  assert.equal(changes.length,0,"draft changes must not write to the server");
+  await actions.children[0].onclick();
+  assert.match(summary,/公開範囲：StepBy内に公開\n共有するユーザ：なし/);
+  assert.equal(changes.length,0,"cancelling confirmation must not save");
+  accept=true;
+  await actions.children[0].onclick();
+  assert.deepEqual(changes,[["visibility",true],["42",true]]);
+
   const mapSource = fs.readFileSync("UI0/map/map.js", "utf8");
   const processSource = mapSource.slice(mapSource.indexOf("async function processQueuedRecording("),
     mapSource.indexOf("function refreshVisibleMapDataAfterOsmChange("));
