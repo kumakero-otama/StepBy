@@ -1011,9 +1011,12 @@ function updateAlphaPrivateMapControl() {
   toggle.onchange = () => {
     alphaPrivateMapEnabled = toggle.checked;
     updateCaption();
-    clearAllRecordsFromMap();
-    clearRoadInfoPointsFromMap();
-    hideTactileSessionCard();
+    if (!toggle.checked) {
+      // OFFでは非公開の描画を即時に消す。ONなら公開表示を取得完了まで維持。
+      clearAllRecordsFromMap();
+      clearRoadInfoPointsFromMap();
+      hideTactileSessionCard();
+    }
     applyMapInfoVisibility();
   };
   row.append(toggle,caption);
