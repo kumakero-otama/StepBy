@@ -27,11 +27,16 @@ function setup(environment = "alpha") {
     APP_CONFIG:{ENVIRONMENT:environment},
     AuthToken:{authFetch:async (path, options) => {
       calls.push({path,options});
-      return {ok:true, json:async () => path.includes("/users") ? {users:[{id:"42",username:"Fixture",bookmarked:true}]} : defaults};
+      return {ok:true, json:async () => path.includes("/users") ? {users:path.endsWith("q=")
+        ? [{id:"42",username:"Fixture",bookmarked:true}]
+        : [{id:"43",username:"Test search",bookmarked:false}]} : defaults};
     }}
   };
   vm.runInNewContext(source, {
     window,
+    URLSearchParams,
+    setTimeout:callback=>callback(),
+    clearTimeout(){},
     Option: class {constructor(text,value){this.text=text;this.value=value;}},
     document: {
       documentElement:{lang:"ja"},
@@ -53,6 +58,16 @@ function setup(environment = "alpha") {
   await assert.rejects(() => window.StepByAlphaPointPublication(1), /写真を外す/);
   mounts["point-publication"].children[0].children[0].checked = true;
   assert.equal((await window.StepByAlphaPointPublication(1)).publicationLevel, 1);
+  const [bookmarkLabel,searchBox] = mounts["point-publication"].children[1].children[0].children;
+  const share = bookmarkLabel.children[1];
+  assert.deepEqual(share.children.map(option=>option.value),["","42"]);
+  const input = searchBox.children[0].children[1];
+  input.value="Test search";
+  await input.listeners.input();
+  await new Promise(setImmediate);
+  assert.ok(calls.some(call=>call.path.endsWith("q=Test+search")));
+  searchBox.children[2].children[0].onclick();
+  assert.equal((await window.StepByAlphaPointPublication(0)).sharePeerId,"43");
 
   assert.equal((await window.StepByAlphaTracePublication(false))(), 2);
   const trace = await window.StepByAlphaTracePublication(true);

@@ -116,22 +116,97 @@
     const shareLabel = document.createElement("label");
     shareLabel.append(document.createTextNode(document.documentElement.lang === "ja" ? "共有先（任意） " : "Share with (optional) "), share);
     share.add(new Option(document.documentElement.lang === "ja" ? "指定しない" : "None", ""));
+    const addedIds = new Set();
+    function addUser(user) {
+      const id = String(user.id);
+      if (!addedIds.has(id)) {
+        share.add(new Option(user.username, id));
+        addedIds.add(id);
+      }
+      return id;
+    }
     void window.AuthToken.authFetch("/api/alpha-sharing/users?q=").then(async response => {
       if (!response.ok) return;
       for (const user of (await response.json()).users) if (user.bookmarked && !user.blocked) {
-        share.add(new Option(user.username, String(user.id)));
+        addUser(user);
       }
     }).catch(() => {});
-    return {share,shareLabel};
+    return {share,shareLabel,addUser};
+  }
+
+  function pointShareSearch(share, addUser) {
+    const ja = lang === "ja";
+    const box = document.createElement("div");
+    const input = document.createElement("input");
+    input.type = "search";
+    input.placeholder = ja ? "ユーザー名で検索" : "Search by username";
+    input.setAttribute("aria-label",input.placeholder);
+    input.style.cssText = "width:100%;min-width:0;box-sizing:border-box;";
+    const feedback = status();
+    const results = document.createElement("div");
+    let version = 0;
+    let timer;
+    async function search() {
+      const request = ++version;
+      const q = input.value.trim();
+      results.replaceChildren();
+      if (!q) { feedback.textContent = ""; return; }
+      feedback.textContent = ja ? "検索中…" : "Searching…";
+      try {
+        const response = await window.AuthToken.authFetch("/api/alpha-sharing/users?" + new URLSearchParams({q}));
+        if (!response.ok) throw Error();
+        const {users} = await response.json();
+        if (request !== version) return;
+        for (const user of users.filter(item => !item.blocked)) {
+          const choose = document.createElement("button");
+          choose.type = "button";
+          choose.textContent = user.username;
+          choose.onclick = () => {
+            share.value = addUser(user);
+            results.replaceChildren();
+            input.value = "";
+            feedback.textContent = ja ? "共有先に選択しました。" : "Recipient selected.";
+          };
+          results.append(choose);
+        }
+        feedback.textContent = results.children.length ? (ja ? "名前を選ぶと共有先に設定されます。" : "Choose a name to select the recipient.")
+          : (ja ? "該当するユーザーはいません。" : "No users found.");
+      } catch {
+        if (request === version) feedback.textContent = ja ? "検索できませんでした。もう一度お試しください。" : "Search failed. Try again.";
+      }
+    }
+    input.addEventListener("input", () => {
+      ++version;
+      results.replaceChildren();
+      feedback.textContent = "";
+      clearTimeout(timer);
+      if (input.value.trim()) timer = setTimeout(search,300);
+    });
+    input.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || event.isComposing) return;
+      event.preventDefault();
+      clearTimeout(timer);
+      void search();
+    });
+    const label = document.createElement("label");
+    label.append(ja ? "ユーザー検索" : "Find users",input);
+    box.append(label,feedback,results);
+    return box;
   }
 
   const pointMount = document.getElementById("alpha-point-publication");
   if (pointMount) {
     const point = toggle(copy.point);
     const feedback = status();
-    const {share,shareLabel} = sharePicker();
-    pointMount.append(point.row, shareLabel, feedback);
-    point.row.hidden = shareLabel.hidden = true;
+    const {share,shareLabel,addUser} = sharePicker();
+    const recipients = document.createElement("div");
+    const fields = document.createElement("div");
+    fields.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.75rem;align-items:start;";
+    share.style.cssText = "display:block;width:100%;min-width:0;";
+    fields.append(shareLabel,pointShareSearch(share,addUser));
+    recipients.append(fields);
+    pointMount.append(point.row, recipients, feedback);
+    point.row.hidden = recipients.hidden = true;
     // Inline flex would override the hidden UA stylesheet.
     point.row.style.display = "none";
     let isPro = null;
@@ -141,7 +216,7 @@
         feedback.textContent = copy.loading;
         ready = getDefaults().then(data => {
           isPro = data.is_pro;
-          point.row.hidden = shareLabel.hidden = !isPro;
+          point.row.hidden = recipients.hidden = !isPro;
           point.row.style.display = isPro ? "flex" : "none";
           point.input.checked = data.location_level === 1;
           point.input.disabled = false;
