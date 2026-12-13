@@ -1712,6 +1712,12 @@ body {
 .map-tap-popup-btn:hover {
   background: #348f82;
 }
+.map-route-popup {
+  max-height:min(16rem,42vh);
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.map-route-popup .map-tap-popup-btn { flex:none;overflow-wrap:anywhere;text-align:start; }
 :root[data-theme="dark"] .map-tap-popup-coords {
   color: #e8edf2;
 }

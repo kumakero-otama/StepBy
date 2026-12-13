@@ -1,0 +1,114 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
+const {test}=require("node:test");
+const source=fs.readFileSync("UI0/map/alpha-route-overlay.js","utf8");
+
+function setup({mode="alpha",isPro=true}={}) {
+  const model={checked:[],userId:17,isPro,status:200,routes:[],calls:[],layers:[],actions:[]};
+  const window={
+    APP_CONFIG:{ENVIRONMENT:mode},
+    StepByRouteDisplay:{
+      get:userId=>userId===17?model.checked:[],
+      color:id=>({"1":"#880044","2":"#004d98"})[id]||"#277766",
+    }
+  };
+  const layer=(coords,options)=>({coords,options,on(type,handler){this[type]=handler;return this;}});
+  const L={
+    layerGroup:()=>({addTo(){return this;},clearLayers(){model.layers.length=0;},addLayer(item){model.layers.push(item);}}),
+    circleMarker:layer,polyline:layer,
+    DomEvent:{stop(){}},
+    popup:()=>({setLatLng(){return this;},setContent(value){model.content=value;return this;},openOn(){return this;}})
+  };
+  const document={createElement:tag=>({tag,style:{},children:[],append(child){this.children.push(child);}})};
+  vm.runInNewContext(source,{window,L,document});
+  const overlay=window.StepByAlphaRouteOverlay?.create({
+    map:{createPane:()=>({style:{}}),closePopup(){}},
+    fetcher:async(path,options)=>{
+      model.calls.push({path,options});
+      return {ok:model.status===200,json:async()=>({routes:model.routes})};
+    },
+    getUserId:()=>model.userId,
+    isPro:()=>model.isPro,
+    shouldIgnoreTap:()=>false,
+    openTap:(event,exact)=>model.actions.push([exact.kind,exact.id]),
+  });
+  return {overlay,model};
+}
+
+test("alpha map fetches no routes without checked preferences, verified PRO, or user",async()=>{
+  assert.equal(setup({mode:"production"}).overlay,undefined);
+  const {overlay,model}=setup();
+  await overlay.refresh();
+  assert.equal(model.calls.length,0);
+  model.checked=["1"];model.isPro=false;
+  await overlay.refresh();
+  assert.equal(model.calls.length,0);
+  model.userId=null;model.isPro=true;
+  await overlay.refresh();
+  assert.equal(model.calls.length,0);
+});
+
+test("checked routes color authorized items and yield one record with both matching routes",async()=>{
+  const {overlay,model}=setup();
+  const sharedPoint={pointId:"32",geometry:{type:"Point",coordinates:[133,34]}};
+  const path={sessionId:"c8d9e806-1fdf-4b43-a0f4-2d41f28e756f",geometry:{type:"LineString",coordinates:[[133,34],[133.01,34]]}};
+  model.checked=["1","2","404"];
+  model.routes=[
+    {id:"1",name:"経路A",items:[sharedPoint,path,{pointId:"33",geometry:null}]},
+    {id:"2",name:"経路B",items:[sharedPoint,sharedPoint]},
+    {id:"3",name:"未チェック",items:[{pointId:"34",geometry:sharedPoint.geometry}]},
+  ];
+  await overlay.refresh();
+  assert.equal(model.calls[0].path,"/api/alpha-sharing/routes");
+  assert.equal(model.calls[0].options.cache,"no-store");
+  assert.equal(model.layers.length,5);
+  assert.deepEqual(model.layers.filter(layer=>layer.options.interactive===false).map(layer=>layer.options.color),["#880044","#004d98","#880044"]);
+  const records=overlay.getRecords();
+  assert.deepEqual(Array.from(records,record=>record.id),["32",path.sessionId]);
+  assert.deepEqual(Array.from(records[0].routes,route=>route.id),["1","2"]);
+  model.layers.find(layer=>layer.click).click({latlng:{lat:34,lng:133}});
+  assert.deepEqual(model.actions,[["place","32"]]);
+  model.status=401;
+  await overlay.refresh();
+  assert.equal(model.layers.length,0);
+  assert.equal(overlay.getRecords().length,0);
+});
+
+test("nearby map tap offers each original and each checked route once, plus posting",()=>{
+  const mapCode=fs.readFileSync("UI0/map/map.js","utf8");
+  const start=mapCode.indexOf("const ALPHA_TAP_ACTIONS");
+  const end=mapCode.indexOf("// 地図タップ時：",start);
+  const helper=fs.readFileSync("UI0/route-display.js","utf8");
+  const clicks=[],ordinaryPath={kind:"path",id:"path",coords:[[0,-50],[0,50]],open:()=>clicks.push("path")};
+  const ordinaryPlace={kind:"place",id:"1",coords:[[17,0]],open:()=>clicks.push("place")};
+  const farPlace={kind:"place",id:"2",coords:[[25,0]],open:()=>clicks.push("far")};
+  const route={id:"9",name:"近くの経路",color:"#880044"};
+  let popupContent;
+  const window={APP_CONFIG:{ENVIRONMENT:"alpha"},location:{assign:url=>clicks.push(url)}};
+  const project=value=>Array.isArray(value)?{x:value[1],y:value[0]}:{x:value.lng,y:value.lat};
+  const context={window,URLSearchParams,
+    shouldIgnoreMapTap:()=>false,
+    map:{latLngToContainerPoint:project,closePopup(){}},
+    getCurrentLanguage:()=>"ja",
+    getMapTapPopupText:()=>({lat:"緯度",lng:"経度",postRoad:"→ 地点情報の投稿"}),
+    alphaRouteOverlay:{getRecords:()=>[{...ordinaryPath,routes:[route]},{...ordinaryPlace,routes:[route]}]},
+    osmTactileMarkers:[],allRecordsMarkers:[{stepByTapRecord:ordinaryPath}],
+    roadInfoMarkers:[{stepByTapRecord:ordinaryPlace},{stepByTapRecord:farPlace}],
+    alphaMapTapPopup:null,AppPath:{toApp:path=>path},saveMapReturnCache(){},
+    document:{createElement:()=>({children:[],style:{},append(child){this.children.push(child);},
+      addEventListener(_type,click){this.click=click;}})},
+    L:{DomEvent:{disableScrollPropagation(){}},popup:()=>({
+      setLatLng(){return this;},setContent(value){popupContent=value;return this;},openOn(){return this;}
+    })}
+  };
+  vm.runInNewContext(helper,context);
+  vm.runInNewContext(mapCode.slice(start,end),context);
+  assert.equal(vm.runInNewContext("openAlphaMapTap({latlng:{lat:0,lng:0}})",context),true);
+  assert.deepEqual(popupContent.children.map(child=>child.textContent),[
+    "表示する内容を選ぶ","経路を編集: 近くの経路","道情報の詳細を見る","地点情報の詳細を見る","→ 地点情報の投稿",
+  ]);
+  popupContent.children.slice(1).forEach(child=>child.click());
+  assert.deepEqual(clicks,["/route/Index.html?routeId=9","path","place","/post_road/Index.html?lat=0&lng=0"]);
+});

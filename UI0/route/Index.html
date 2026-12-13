@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="../ui4-theme.css">
   <link rel="stylesheet" href="../alpha-sharing-controls.css">
-  <link rel="stylesheet" href="route.css">
+  <link rel="stylesheet" href="route.css?v=alpha-route-display">
 </head>
 <body>
   <header class="app-bar">
@@ -45,11 +45,12 @@
       <p id="route-save-status" role="status">経路名を入力し、地図情報を選ぶと自動保存されます。</p>
       <button id="route-save-retry" type="button" hidden>保存を再試行</button>
     </div>
-    <button id="route-edit" class="route-edit" type="button">既存経路の編集</button>
+    <button id="route-edit" class="route-edit" type="button">既存経路の編集・表示設定</button>
     <button id="route-share" class="route-share" type="button"><img src="../assets/buttons/share_white.png" alt="">共有</button>
   </footer>
   <dialog id="route-library" aria-labelledby="route-library-title">
-    <h2 id="route-library-title">既存経路の編集</h2>
+    <h2 id="route-library-title">既存経路の編集・表示設定</h2>
+    <p>チェックした経路だけを、この端末のマップに表示します。</p>
     <p id="route-library-status" role="status"></p>
     <ul id="route-library-list"></ul>
     <p id="route-library-attribution" hidden><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p>
@@ -72,7 +73,8 @@
   <script src="../auth/token_client.js"></script>
   <script src="../alpha-sharing-controls.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="route.js"></script>
+  <script src="../route-display.js?v=alpha-route-display"></script>
+  <script src="route.js?v=alpha-route-display"></script>
   <script src="../pwa.js"></script>
 </body>
 </html>

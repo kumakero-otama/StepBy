@@ -10,6 +10,7 @@
   const library=byId("route-library"),libraryList=byId("route-library-list");
   const libraryStatus=byId("route-library-status"),edit=byId("route-edit");
   const libraryPreviews=[];
+  let currentUserId;
   const sources=new Map();
   const routeOnlyLayers=new Set();
   let mainMap, activeRoute=null, itemsLocked=false, switching=false, deleting=false;
@@ -285,6 +286,7 @@
     try {
       if(editing())await pending;
       await request(api+"routes",{action:"delete",routeId:route.id});
+      window.StepByRouteDisplay?.set(currentUserId,route.id,false);
       if(editing())loadRoute(null);
       if(preview){
         preview.remove();
@@ -292,6 +294,7 @@
         if(index>=0)libraryPreviews.splice(index,1);
       }
       row.remove();
+      updateDisplayChecks();
       byId("route-library-attribution").hidden=!libraryPreviews.length;
       libraryStatus.textContent=libraryList.children.length?"経路を削除しました。":"経路を削除しました。表示できる経路はありません。";
     } catch {
@@ -300,6 +303,16 @@
     } finally {
       deleting=libraryList.inert=close.disabled=create.disabled=false;
       if(!row.isConnected)close.focus();
+    }
+  }
+  function updateDisplayChecks(){
+    const display=window.StepByRouteDisplay;
+    const ids=display?.get(currentUserId)||[];
+    for(const control of libraryList.querySelectorAll(".route-library-display")){
+      const id=control.dataset.routeId,checked=ids.includes(id);
+      control.querySelector("input").checked=checked;
+      control.querySelector(".route-library-display-swatch").hidden=!checked;
+      if(checked)control.style.setProperty("--route-display-color",display.color(id,ids));
     }
   }
   edit.onclick=async()=>{
@@ -333,6 +346,22 @@
         }
         owner.append(route.ownerName||(route.canManage?"自分":"共有元のユーザー"));
         copy.append(title,date,owner);button.append(copy);row.append(button);
+        const display=window.StepByRouteDisplay;
+        if(display&&currentUserId){
+          const label=document.createElement("label"),check=document.createElement("input"),caption=document.createElement("span");
+          const swatch=document.createElement("span");
+          label.className="route-library-display";label.dataset.routeId=String(route.id);
+          check.type="checkbox";check.setAttribute("aria-label",`「${route.name}」をマップに表示`);
+          caption.textContent="マップに表示";
+          swatch.className="route-library-display-swatch";swatch.setAttribute("aria-hidden","true");swatch.hidden=true;
+          label.append(check,caption,swatch);
+          check.onchange=()=>{
+            if(!display.set(currentUserId,route.id,check.checked))libraryStatus.textContent="表示設定を保存できませんでした。";
+            else libraryStatus.textContent="";
+            updateDisplayChecks();
+          };
+          row.append(label);
+        }
         if(route.canManage){
           const remove=document.createElement("button");
           remove.type="button";remove.className="route-library-delete";
@@ -344,6 +373,7 @@
         }
         libraryList.append(row);
       }
+      updateDisplayChecks();
       libraryPreviews.forEach(preview=>preview.start());
     } catch {libraryStatus.textContent="経路を読み込めませんでした。";}
   };
@@ -397,6 +427,7 @@
         request("/auth/me")
       ]);
       const owned=id=>String(id)===String(me.user?.userId);
+      currentUserId=me.user?.userId;
       const records=[
         ...paths.paths.map(row=>({key:"path:"+row.session_id,kind:"path",ref:{sessionId:row.session_id},
           coords:pathCoordinates(row),title:row.tags?.join("・")||"道情報",createdAt:row.created_at,mine:owned(row.user_id)})),
@@ -414,6 +445,15 @@
       if(bounds.isValid())mainMap.fitBounds(bounds,{padding:[22,22],maxZoom:17});
       status.textContent=sources.size?"":"経路に追加できる道情報・地点情報はまだありません。";
       lastSaved=JSON.stringify(snapshot());
+      const requestedId=new URLSearchParams(location.search).get("routeId");
+      if(requestedId&&/^[1-9]\d{0,17}$/.test(requestedId)){
+        try {
+          const {routes}=await request(api+"routes");
+          const route=routes.find(item=>String(item.id)===requestedId);
+          if(route&&!routeId&&!name.value&&!selected.size)loadRoute(route);
+          else if(!route)status.textContent="この経路は見つからないか、閲覧できません。";
+        } catch {status.textContent="指定された経路を読み込めませんでした。";}
+      }
     } catch {status.textContent="地図情報を取得できませんでした。画面を再読み込みしてください。";}
   }
   function addSourceLayer(record) {

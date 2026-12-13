@@ -420,6 +420,12 @@
     }},{id:"1.30.17-alpha.trace-close-icon",text:{
       ja:"道情報の保存確認で、右上の閉じるボタンを「×」だけにしました。",
       en:"The path save confirmation now displays only a close icon."
+    }},{id:"1.30.17-alpha.checked-routes-on-map",text:{
+      ja:"選んだ経路だけをマップに色分けして表示し、元の記録と経路の編集を選べるようにしました。",
+      en:"Show selected routes in different colors and choose to edit a route or open the original record."
+    }},{id:"1.30.17-alpha.map-nearby-tap-choices",text:{
+      ja:"地図を指でタップしたとき、近くにある記録や経路も候補から開けるようにしました。",
+      en:"Tapping the map now offers nearby records and routes as options."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

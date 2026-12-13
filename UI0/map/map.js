@@ -995,6 +995,24 @@ const TRACE_PREVIEW_WAIT_MS = IS_MAC_DESKTOP_BROWSER ? 5000 : 1500;
 let lastGpsUpdateStamp = "";
 let isCurrentUserPro = false;
 let alphaPrivateMapEnabled = false;
+let alphaMapTapPopup = null;
+const alphaRouteOverlay = window.StepByAlphaRouteOverlay?.create({
+  map, fetcher:authFetch, getUserId:()=>currentUserId, isPro:()=>isCurrentUserPro,
+  shouldIgnoreTap:shouldIgnoreMapTap,openTap:openAlphaMapTap,
+  onClear:()=>{
+    if(alphaMapTapPopup)map.closePopup(alphaMapTapPopup);
+    alphaMapTapPopup=null;
+  },
+});
+
+window.addEventListener("pageshow",event=>{
+  if(event.persisted)void alphaRouteOverlay?.refresh();
+});
+window.addEventListener("storage",event=>{
+  if(event.key===null||event.key===window.StepByRouteDisplay?.storageKey?.(currentUserId)){
+    void alphaRouteOverlay?.refresh();
+  }
+});
 
 function alphaMapVisibility() {
   if (window.APP_CONFIG?.ENVIRONMENT !== "alpha" || !isCurrentUserPro) return null;
@@ -1655,10 +1673,89 @@ function getMapTapPopupText() {
   const language = getCurrentLanguage();
   return MAP_TAP_POPUP_TEXT[language] || MAP_TAP_POPUP_TEXT.ja;
 }
+const ALPHA_TAP_ACTIONS = {
+  ja:{title:"表示する内容を選ぶ",edit:"経路を編集",place:"地点情報の詳細を見る",path:"道情報の詳細を見る"},
+  en:{title:"Choose what to open",edit:"Edit route",place:"View place details",path:"View path details"},
+  hi:{title:"क्या खोलना है चुनें",edit:"मार्ग संपादित करें",place:"स्थान का विवरण देखें",path:"पथ का विवरण देखें"},
+};
+
+function openAlphaMapTap(event, exact=null) {
+  if(window.APP_CONFIG?.ENVIRONMENT!=="alpha"||!window.StepByRouteDisplay?.distanceToRecord)return false;
+  if(shouldIgnoreMapTap(event))return true;
+  const {lat,lng}=event?.latlng||{};
+  if(!Number.isFinite(lat)||!Number.isFinite(lng))return true;
+  const point=map.latLngToContainerPoint(event.latlng);
+  const project=latlng=>map.latLngToContainerPoint(latlng);
+  const matchKey=entry=>entry.kind+":"+entry.id;
+  const records=new Map();
+  const collect=(record,original)=>{
+    const key=matchKey(record);
+    const hit=exact && key===matchKey(exact);
+    const distance=hit?-1:window.StepByRouteDisplay.distanceToRecord(point,record.coords,project);
+    if(!Number.isFinite(distance)||distance>24)return;
+    const entry=records.get(key)||{...record,distance,routes:[]};
+    entry.distance=Math.min(entry.distance,distance);
+    if(original&&(!entry.open||entry.readOnly||entry.open===record.open)){
+      entry.open=record.open;entry.label=record.label;entry.readOnly=record.readOnly;
+    }
+    else entry.routes=record.routes;
+    records.set(key,entry);
+  };
+  const ordinaryLayers=[...osmTactileMarkers,...allRecordsMarkers,...roadInfoMarkers];
+  for(const layer of ordinaryLayers) {
+    if(layer.stepByTapRecord)collect(layer.stepByTapRecord,true);
+  }
+  for(const record of alphaRouteOverlay?.getRecords()||[])collect(record,false);
+  const nearby=[...records.values()].sort((a,b)=>a.distance-b.distance);
+  const routes=new Map();
+  for(const record of nearby)for(const route of record.routes)routes.set(route.id,route);
+  const popupText=getMapTapPopupText(),actions=ALPHA_TAP_ACTIONS[getCurrentLanguage()]||ALPHA_TAP_ACTIONS.ja;
+  const content=document.createElement("div");
+  content.className="map-tap-popup map-route-popup";
+  L.DomEvent.disableScrollPropagation(content);
+  const heading=document.createElement("div");
+  heading.className="map-tap-popup-coords";
+  heading.textContent=nearby.length?actions.title:`${popupText.lat}: ${lat.toFixed(6)} / ${popupText.lng}: ${lng.toFixed(6)}`;
+  content.append(heading);
+  let popup;
+  const appendButton=(text,action,color)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="map-tap-popup-btn";
+    button.textContent=text;
+    if(color)button.style.borderInlineStart="6px solid "+color;
+    button.addEventListener("click",()=>{
+      map.closePopup(popup);
+      action();
+    });
+    content.append(button);
+  };
+  for(const route of routes.values())appendButton(actions.edit+": "+route.name,()=>{
+    saveMapReturnCache();
+    const params=new URLSearchParams({routeId:route.id});
+    window.location.assign(AppPath.toApp(`/route/Index.html?${params}`));
+  },route.color);
+  for(const record of nearby)appendButton(actions[record.kind]+(record.label?"："+record.label:""),()=>{
+    if(record.open)return record.open(event.latlng);
+    if(record.kind==="place")return openMapPointDetails(record.id);
+    // OSM管理状態が確定できない経路専用レイヤーからは詳細だけを閲覧する。
+    openMapPathDetails(record.id,event.latlng);
+  });
+  appendButton(popupText.postRoad,()=>{
+    const params=new URLSearchParams({lat,lng});
+    saveMapReturnCache();
+    window.location.assign(AppPath.toApp(`/post_road/Index.html?${params}`));
+  });
+  popup=L.popup({closeOnClick:true,autoClose:true,autoPan:false,maxWidth:280})
+    .setLatLng([lat,lng]).setContent(content).openOn(map);
+  alphaMapTapPopup=popup;
+  return true;
+}
 
 // 地図タップ時：直接画面遷移せず、緯度経度と「地点情報の投稿」ボタンを持つ
 // 小さなポップアップを開く。ボタン押下で /post_road/Index.html へ遷移する。
 map.on("click", (event) => {
+  if(openAlphaMapTap(event))return;
   if (shouldIgnoreMapTap(event)) {
     return;
   }
@@ -3537,33 +3634,20 @@ function showAllSessionPathsOnMap(paths, { preFiltered = false, publicOverlay } 
       bubblingMouseEvents: false,
     }).addTo(map);
     const sessionId = typeof path.session_id === "string" ? path.session_id : "";
+    if(sessionId&&osmManaged&&!covered.has(sessionId)){
+      polyline.stepByTapRecord={kind:"path",id:sessionId,coords:coordinates,label:path.tags?.join?.("・"),
+        readOnly:true,open:latlng=>openMapPathDetails(sessionId,latlng,{osmPublished:true,readOnly:true})};
+    }
     if (sessionId && hitPolyline) {
+      const openOriginal = latlng => {
+        setActiveTactileSessionPolyline(polyline);
+        openMapPathDetails(sessionId,latlng,{ownerUserId:Number(path?.user_id)});
+      };
+      hitPolyline.stepByTapRecord={kind:"path",id:sessionId,coords:coordinates,open:openOriginal,label:path.tags?.join?.("・")};
       hitPolyline.on("click", (event) => {
         L.DomEvent.stop(event);
-        setActiveTactileSessionPolyline(polyline);
-        const ownerUserId = Number(path && path.user_id);
-        renderTactileSessionCard(
-          buildTactileSessionCardHtml(sessionId, null, { loading: true, ownerUserId }),
-          event.latlng
-        );
-
-        fetchTactileSessionInfo(sessionId)
-          .then((sessionInfo) => {
-            renderTactileSessionCard(
-              buildTactileSessionCardHtml(sessionId, sessionInfo, { ownerUserId }),
-              event.latlng
-            );
-          })
-          .catch((err) => {
-            const text = getTactileSessionText();
-            const message = err && err.message === "session_not_found"
-              ? text.notFound
-              : text.fetchFailed;
-            renderTactileSessionCard(
-              buildTactileSessionCardHtml(sessionId, null, { error: message, ownerUserId }),
-              event.latlng
-            );
-          });
+        if(openAlphaMapTap(event,{kind:"path",id:sessionId}))return;
+        openOriginal(event.latlng);
       });
     }
     allRecordsMarkers.push(polyline);
@@ -3987,34 +4071,33 @@ function bindStepByOsmRecordCard(layer, feature, displayPolyline) {
   const recordId = String(properties.stepby_record_id || properties.stepby_owned_record_id || "");
   const ownerUserId = Number(properties.stepby_owner_user_id);
   if (!properties.stepby_recorded || !recordId) return;
+  const openOriginal = latlng=>{
+    setActiveTactileSessionPolyline(displayPolyline);
+    openMapPathDetails(recordId,latlng,{ownerUserId,osmPublished:true,
+      osmRecordId: properties.stepby_can_revert ? recordId : ""});
+  };
+  layer.stepByTapRecord={kind:"path",id:recordId,coords:displayPolyline.getLatLngs?.()||[displayPolyline.getLatLng()],
+    open:openOriginal};
   layer.on("click", (event) => {
     if (event.originalEvent) L.DomEvent.stop(event.originalEvent);
-    setActiveTactileSessionPolyline(displayPolyline);
-    renderTactileSessionCard(
-      buildTactileSessionCardHtml(recordId, null, { loading: true, ownerUserId }),
-      event.latlng
-    );
-    fetchTactileSessionInfo(recordId)
-      .then((sessionInfo) => {
-        renderTactileSessionCard(
-          buildTactileSessionCardHtml(recordId, sessionInfo, {
-            ownerUserId: Number.isFinite(ownerUserId) ? ownerUserId : sessionInfo.ownerUserId,
-            osmPublished: true,
-            osmRecordId: properties.stepby_can_revert ? recordId : "",
-          }),
-          event.latlng
-        );
-      })
-      .catch((error) => {
-        const text = getTactileSessionText();
-        renderTactileSessionCard(
-          buildTactileSessionCardHtml(recordId, null, {
-            error: error && error.message === "session_not_found" ? text.notFound : text.fetchFailed,
-            ownerUserId,
-          }),
-          event.latlng
-        );
-      });
+    if(openAlphaMapTap(event,{kind:"path",id:recordId}))return;
+    openOriginal(event.latlng);
+  });
+}
+
+function openMapPathDetails(recordId,latlng,{ownerUserId=null,osmPublished=false,osmRecordId="",readOnly=false}={}) {
+  renderTactileSessionCard(buildTactileSessionCardHtml(recordId,null,{loading:true,ownerUserId}),latlng);
+  fetchTactileSessionInfo(recordId).then(sessionInfo=>{
+    renderTactileSessionCard(buildTactileSessionCardHtml(recordId,sessionInfo,{
+      ownerUserId:readOnly?null:osmPublished&&!Number.isFinite(ownerUserId)?sessionInfo.ownerUserId:ownerUserId,
+      osmPublished,osmRecordId,
+    }),latlng);
+  }).catch(error=>{
+    const text=getTactileSessionText();
+    renderTactileSessionCard(buildTactileSessionCardHtml(recordId,null,{
+      error:error?.message==="session_not_found"?text.notFound:text.fetchFailed,
+      ownerUserId,
+    }),latlng);
   });
 }
 
@@ -4209,18 +4292,27 @@ function showRoadInfoPointsOnMap(points, { preFiltered = false } = {}) {
     const pin = L.marker([lat, lng], {
       icon: bluePinIcon,
     }).addTo(map);
-    pin.on("click", () => {
-      const pointId = Number(point.id);
-      if (!Number.isInteger(pointId) || pointId <= 0) {
-        return;
-      }
-      saveMapReturnCache();
-      window.location.assign(AppPath.toApp(`/road_info_detail/Index.html?pointId=${pointId}`));
+    const pointId=String(point.id);
+    if(!/^[1-9]\d{0,17}$/.test(pointId)){
+      pin.remove();
+      return;
+    }
+    pin.stepByTapRecord={kind:"place",id:pointId,coords:[[lat,lng]],
+      open:()=>openMapPointDetails(pointId),label:point.tags?.join?.("・")};
+    pin.on("click", event => {
+      if(openAlphaMapTap(event,{kind:"place",id:pointId}))return;
+      openMapPointDetails(pointId);
     });
     roadInfoMarkers.push(pin);
   });
 
   console.log(`[showRoadInfoPointsOnMap] Displayed ${roadInfoMarkers.length}/${points.length} points`);
+}
+
+function openMapPointDetails(pointId) {
+  if(!/^[1-9]\d{0,17}$/.test(String(pointId)))return;
+  saveMapReturnCache();
+  window.location.assign(AppPath.toApp(`/road_info_detail/Index.html?pointId=${pointId}`));
 }
 
 function clearRoadInfoPointsFromMap() {
@@ -4459,6 +4551,7 @@ if ("geolocation" in navigator) {
       await loadCurrentUserId();
       await requireOsmConnectionBeforeMapUse();
       await loadCurrentUserProStatus();
+      void alphaRouteOverlay?.refresh();
       if (latestLocation) void requestSnappedLocation(latestLocation.lat, latestLocation.lng,
         latestLocation.accuracy, latestLocation.fixSequence);
       applyMapInfoVisibility();
