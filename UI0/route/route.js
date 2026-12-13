@@ -8,7 +8,12 @@
   const dialogStatus=byId("route-share-status");
   const saveStatus=byId("route-save-status"),retry=byId("route-save-retry");
   const selected=new Map();
-  const palette={inactive:"#62727c",path:"#00864b",place:"#ba383d"};
+  const palette={inactive:"#647078",active:"#c52232"};
+  const pinIcon=()=>L.divIcon({
+    className:"route-place-icon",
+    html:'<span class="route-place-pin" aria-hidden="true"></span>',
+    iconSize:[30,36],iconAnchor:[15,34]
+  });
   const api="/api/alpha-sharing/";
   async function request(path,body) {
     const response=await window.AuthToken.authFetch(path,body ? {
@@ -39,28 +44,32 @@
     svg.setAttribute("aria-hidden","true");
     svg.classList.add("route-thumb");
     const coords=record.coords;
-    if(record.kind==="place" || coords.every(p=>p[0]===coords[0][0]&&p[1]===coords[0][1])) {
+    if(record.kind==="place") {
+      const pin=document.createElementNS(ns,"path");
+      pin.setAttribute("d","M32 39C28 34 21 27 21 20a11 11 0 0 1 22 0c0 7-7 14-11 19Z");
+      pin.setAttribute("fill",palette.active);svg.append(pin);
+    } else if(coords.every(p=>p[0]===coords[0][0]&&p[1]===coords[0][1])) {
       const dot=document.createElementNS(ns,"circle");
-      dot.setAttribute("cx","32");dot.setAttribute("cy","24");dot.setAttribute("r","7");
-      dot.setAttribute("fill",palette[record.kind]);svg.append(dot);
+      dot.setAttribute("cx","32");dot.setAttribute("cy","24");dot.setAttribute("r","3");
+      dot.setAttribute("fill",palette.active);svg.append(dot);
     } else {
       const lats=coords.map(p=>p[0]), lons=coords.map(p=>p[1]);
       const minLat=Math.min(...lats),minLon=Math.min(...lons);
       const w=(Math.max(...lons)-minLon)||1,h=(Math.max(...lats)-minLat)||1;
       const line=document.createElementNS(ns,"polyline");
       line.setAttribute("points",coords.map(([lat,lon])=>`${8+48*(lon-minLon)/w},${40-32*(lat-minLat)/h}`).join(" "));
-      line.setAttribute("fill","none");line.setAttribute("stroke",palette.path);line.setAttribute("stroke-width","4");
+      line.setAttribute("fill","none");line.setAttribute("stroke",palette.active);line.setAttribute("stroke-width","4");
       line.setAttribute("stroke-linecap","round");line.setAttribute("stroke-linejoin","round");svg.append(line);
     }
     return svg;
   }
   function paint(record) {
     const active=selected.has(record.key);
-    const color=active?palette[record.kind]:palette.inactive;
-    record.layer.setStyle({color,fillColor:color,opacity:active?1:.75,fillOpacity:active?.9:.5,
-      weight:record.kind==="path"&&record.coords.length>1?(active?7:5):2});
+    const color=active?palette.active:palette.inactive;
     const node=record.layer.getElement();
-    if(node)node.setAttribute("aria-pressed",String(active));
+    if(record.kind==="place") node?.style.setProperty("--route-pin-color",color);
+    else record.layer.setStyle({color,fillColor:color});
+    node?.setAttribute("aria-pressed",String(active));
   }
   function updateSelection() {
     const list=byId("route-items");
@@ -192,7 +201,10 @@
       for(const record of unique.values()) {
         const isLine=record.kind==="path"&&record.coords.some(([lat,lng])=>lat!==record.coords[0][0]||lng!==record.coords[0][1]);
         const options={color:palette.inactive,fillColor:palette.inactive,bubblingMouseEvents:false};
-        record.layer=(isLine?L.polyline(record.coords,options):L.circleMarker(record.coords[0],{...options,radius:8})).addTo(map);
+        record.layer=(record.kind==="place"
+          ? L.marker(record.coords[0],{icon:pinIcon(),keyboard:false,bubblingMouseEvents:false})
+          : isLine ? L.polyline(record.coords,{...options,weight:5})
+          : L.circleMarker(record.coords[0],{...options,radius:3,weight:0,fillOpacity:1})).addTo(map);
         record.layer.on("click",()=>toggle(record));
         const node=record.layer.getElement();
         if(node) {

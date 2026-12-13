@@ -396,6 +396,9 @@
     }},{id:"1.30.17-alpha.route-nav-stability",text:{
       ja:"経路情報作成を開いているときのアイコン表示を他の画面とそろえ、画面切り替え時にアイコンが消える問題を改善しました。",
       en:"The route icon now uses the standard selected style and stays visible during navigation."
+    }},{id:"1.30.17-alpha.route-map-symbols",text:{
+      ja:"経路作成の地図で地点はピン、道は線の形で表示し、選択するとどちらも赤くなるようにしました。",
+      en:"Route creation shows places as pins and paths as lines, both turning red when selected."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
