@@ -549,6 +549,8 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
     : "";
 
   return `
+    ${sessionInfo?.sharedFromUsername && window.StepBySharingControls?.sharedFromText
+      ? `<p class="alpha-shared-from">${escapeHtml(window.StepBySharingControls.sharedFromText(sessionInfo.sharedFromUsername))}</p>` : ""}
     <div class="tactile-session-card-header">
       <img class="tactile-session-card-avatar" src="${iconSrc}" alt="${username}" onerror="this.onerror=null;this.src='${fallbackIconUrl}'">
       <div class="tactile-session-card-meta">

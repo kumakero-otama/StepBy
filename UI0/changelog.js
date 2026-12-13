@@ -363,6 +363,9 @@
     }},{id:"1.30.17-alpha.sharing-confirmation",text:{
       ja:"道情報と地点情報の詳細に「公開・共有」セクションを設け、公開範囲と共有先を確認してから保存するようにしました。",
       en:"Path and place details now confirm visibility and sharing recipients before applying changes."
+    }},{id:"1.30.17-alpha.shared-from-notice",text:{
+      ja:"共有された道情報・地点情報を開くと、詳細の一番上に共有元の名前を表示します。",
+      en:"Shared path and place details now show who shared the record."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

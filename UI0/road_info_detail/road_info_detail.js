@@ -943,6 +943,14 @@ function loadRoadInfoDetail() {
       updateDeletePointButton();
       renderTags(data.point.tags);
       renderPosts(data.point.posts);
+      document.getElementById("point-shared-from")?.remove();
+      if (window.APP_CONFIG?.ENVIRONMENT === "alpha" && detailContentEl && data.point.sharedFromUsername) {
+        const notice = document.createElement("p");
+        notice.id = "point-shared-from";
+        notice.className = "alpha-shared-from";
+        notice.textContent = window.StepBySharingControls.sharedFromText(data.point.sharedFromUsername);
+        detailContentEl.prepend(notice);
+      }
       showContent();
       renderAlphaPointSharing(data.point);
     })

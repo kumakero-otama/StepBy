@@ -127,6 +127,15 @@ textarea {
   cursor:pointer;
 }
 .alpha-recipient-search li { display:inline-block;margin:.15rem .35rem .15rem 0; }
+.alpha-shared-from {
+  margin:0 0 .75rem;
+  padding:.55rem .75rem;
+  border-radius:.65rem;
+  background:#e4f5f2;
+  color:#17483f;
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
 .alpha-sharing-editor-fields { min-width:0; }
 .alpha-sharing-editor-fields [role="status"]:empty { display:none; }
 .alpha-sharing-actions { display:flex;justify-content:flex-end;gap:.55rem;margin-top:.7rem; }

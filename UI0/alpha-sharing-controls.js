@@ -205,5 +205,9 @@
       } finally {fields.disabled=false;}
     };
   }
-  window.StepBySharingControls={publicationSwitch,recipientSearch,sharingEditor};
+  const sharedFromText = name => ({
+    en:`This information was shared by ${name}.`,
+    hi:`यह जानकारी ${name} ने साझा की है।`,
+  })[lang] || `これは${name}さんから共有された情報です。`;
+  window.StepBySharingControls={publicationSwitch,recipientSearch,sharingEditor,sharedFromText};
 })();
