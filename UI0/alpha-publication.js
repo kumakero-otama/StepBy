@@ -191,6 +191,8 @@
         feedback.textContent = copy.loading;
         ready = getDefaults().then(data => {
           isPro = data.is_pro;
+          const pointSection = document.getElementById("alpha-point-publication-section");
+          if (pointSection) pointSection.hidden = !isPro;
           point.row.hidden = recipients.hidden = !isPro;
           point.row.style.display = isPro ? "flex" : "none";
           point.input.checked = data.location_level === 1;

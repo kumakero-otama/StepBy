@@ -156,4 +156,5 @@ textarea {
 }
 .alpha-sharing-confirm::backdrop { background:rgba(0,0,0,.4); }
 .alpha-sharing-confirm p { white-space:pre-line;overflow-wrap:anywhere; }
+.alpha-sharing-public-warning { color:#b42318;font-weight:700; }
 .alpha-sharing-confirm button[value="cancel"] { background:#fff;color:#23544f; }

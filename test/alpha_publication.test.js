@@ -4,6 +4,10 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 
 const source = fs.readFileSync("UI0/alpha-publication.js", "utf8");
+for (const suffix of ["","_en","_hi"]) {
+  const page=fs.readFileSync(`UI0/post_road/Index${suffix}.html`,"utf8");
+  assert.match(page,/<section id="alpha-point-publication-section" hidden>[\s\S]*?class="section-title"[\s\S]*?id="alpha-point-publication" class="tag-panel"/);
+}
 class Node {
   constructor() {
     this.children = [];
@@ -148,6 +152,7 @@ function setup(environment = "alpha") {
   assert.equal(changes.length,0,"draft changes must not write to the server");
   await actions.children[0].onclick();
   assert.match(summary,/公開範囲：StepBy内に公開\n共有するユーザ：なし/);
+  assert.match(summary,/公開すると、この記録はStepByの利用者に表示されます/);
   assert.equal(changes.length,0,"cancelling confirmation must not save");
   accept=true;
   await actions.children[0].onclick();

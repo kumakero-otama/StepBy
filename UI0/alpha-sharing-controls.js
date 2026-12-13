@@ -114,9 +114,10 @@
     row.append(input,chips,status,results);
     return row;
   }
-  function confirmSharing(summary) {
+  function confirmSharing(summary, warnPublic) {
     const dialog=element("dialog");
-    if(typeof dialog.showModal!=="function")return Promise.resolve(window.confirm(summary));
+    const warning="公開すると、この記録はStepByの利用者に表示されます。";
+    if(typeof dialog.showModal!=="function")return Promise.resolve(window.confirm(warnPublic?summary+"\n\n"+warning:summary));
     dialog.className="alpha-sharing-confirm";
     dialog.setAttribute("aria-label","公開・共有の確認");
     const form=element("form");
@@ -128,7 +129,13 @@
     cancel.autofocus=true;
     accept.value="confirm";
     actions.append(cancel,accept);
-    form.append(element("p",summary),actions);
+    form.append(element("p",summary));
+    if(warnPublic) {
+      const notice=element("p",warning);
+      notice.className="alpha-sharing-public-warning";
+      form.append(notice);
+    }
+    form.append(actions);
     dialog.append(form);
     document.body.append(dialog);
     return new Promise(resolve=>{
@@ -184,7 +191,7 @@
       const visibleScope=canPublish?(nextPublic?"StepBy内に公開":"非公開"):scope;
       const users=[...draft.values()].map(user=>user.username).join("、")||"なし";
       try {
-        if(!await confirmSharing(`公開範囲：${visibleScope}\n共有するユーザ：${users}\n\nでよろしいですか？`))return;
+        if(!await confirmSharing(`公開範囲：${visibleScope}\n共有するユーザ：${users}\n\nでよろしいですか？`,canPublish&&nextPublic))return;
         if(canPublish&&nextPublic!==committedPublic) {
           await setPublication(nextPublic);
           committedPublic=nextPublic;

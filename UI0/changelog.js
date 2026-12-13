@@ -366,6 +366,9 @@
     }},{id:"1.30.17-alpha.shared-from-notice",text:{
       ja:"共有された道情報・地点情報を開くと、詳細の一番上に共有元の名前を表示します。",
       en:"Shared path and place details now show who shared the record."
+    }},{id:"1.30.17-alpha.place-sharing-layout",text:{
+      ja:"地点情報の投稿・詳細画面で「公開・共有」を独立したカードにそろえ、詳細画面では確認してから保存します。",
+      en:"Place posting and detail views use matching sharing sections, with confirmation before saving detail edits."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
