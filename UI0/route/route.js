@@ -13,7 +13,18 @@
     }).observe(actions);
   }
   const selected=new Map();
+  const selectionRows=new Map();
+  const thumbnailMounts=new WeakMap();
   const palette={inactive:"#647078",active:"#c52232"};
+  const tileUrl="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const thumbnailObserver=typeof IntersectionObserver==="function"?new IntersectionObserver(entries=>{
+    for(const entry of entries) {
+      if(!entry.isIntersecting)continue;
+      thumbnailObserver.unobserve(entry.target);
+      thumbnailMounts.get(entry.target)?.();
+      thumbnailMounts.delete(entry.target);
+    }
+  }):null;
   const pinIcon=()=>L.divIcon({
     className:"route-place-icon",
     html:'<span class="route-place-pin" aria-hidden="true"></span>',
@@ -47,7 +58,7 @@
     const svg=document.createElementNS(ns,"svg");
     svg.setAttribute("viewBox","0 0 64 48");
     svg.setAttribute("aria-hidden","true");
-    svg.classList.add("route-thumb");
+    svg.classList.add("route-thumb-fallback");
     const coords=record.coords;
     if(record.kind==="place") {
       const pin=document.createElementNS(ns,"path");
@@ -68,6 +79,39 @@
     }
     return svg;
   }
+  function makeMapThumbnail(record) {
+    const preview=document.createElement("div"),container=document.createElement("div");
+    preview.className="route-thumb";
+    preview.setAttribute("aria-hidden","true");
+    container.className="route-thumb-map";
+    preview.append(thumbnail(record),container);
+    let map;
+    const mount=()=>{
+      const options={zoomControl:false,attributionControl:false,dragging:false,keyboard:false,
+        scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,touchZoom:false,zoomAnimation:false};
+      map=L.map(container,options);
+      const stationary=record.coords.every(([lat,lng])=>lat===record.coords[0][0]&&lng===record.coords[0][1]);
+      if(stationary)map.setView(record.coords[0],18);
+      else map.fitBounds(record.coords,{padding:[10,10],maxZoom:18});
+      const tiles=L.tileLayer(tileUrl,{maxZoom:19,keepBuffer:0});
+      tiles.once("tileload",()=>preview.classList.add("has-map"));
+      tiles.addTo(map);
+      const style={color:palette.active,interactive:false};
+      const layer=record.kind==="place"?L.marker(record.coords[0],{icon:pinIcon(),interactive:false,keyboard:false})
+        : stationary?L.circleMarker(record.coords[0],{...style,radius:3,fillOpacity:1})
+        : L.polyline(record.coords,{...style,weight:4});
+      layer.addTo(map);
+      if(record.kind==="place")layer.getElement()?.style.setProperty("--route-pin-color",palette.active);
+    };
+    return {preview,start(){
+      if(thumbnailObserver){thumbnailMounts.set(preview,mount);thumbnailObserver.observe(preview);}
+      else mount();
+    },remove(){
+      thumbnailObserver?.unobserve(preview);
+      thumbnailMounts.delete(preview);
+      map?.remove();
+    }};
+  }
   function paint(record) {
     const active=selected.has(record.key);
     const color=active?palette.active:palette.inactive;
@@ -78,10 +122,17 @@
   }
   function updateSelection() {
     const list=byId("route-items");
-    list.replaceChildren();
     byId("route-items-empty").hidden=selected.size>0;
+    byId("route-thumb-attribution").hidden=!selected.size;
     byId("route-item-count").textContent=selected.size?`（${selected.size}件）`:"";
+    for(const [key,{row,preview}] of selectionRows) {
+      if(selected.has(key))continue;
+      preview.remove();
+      row.remove();
+      selectionRows.delete(key);
+    }
     for(const record of selected.values()) {
+      if(selectionRows.has(record.key))continue;
       const row=document.createElement("li"),copy=document.createElement("div");
       copy.className="route-item-copy";
       const title=document.createElement("strong"),detail=document.createElement("small");
@@ -92,8 +143,11 @@
       remove.type="button";remove.className="route-remove";remove.textContent="外す";
       remove.setAttribute("aria-label",record.title+"を外す");
       remove.onclick=()=>toggle(record);
-      row.append(thumbnail(record),copy,remove);
+      const preview=makeMapThumbnail(record);
+      row.append(preview.preview,copy,remove);
       list.append(row);
+      selectionRows.set(record.key,{row,preview});
+      preview.start();
     }
   }
   function toggle(record) {
@@ -201,7 +255,7 @@
       const unique=new Map(records.map(record=>[record.key,record]));
       form.hidden=actions.hidden=false;
       const map=L.map("route-map",{preferCanvas:false}).setView([34.665,133.918],15);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+      L.tileLayer(tileUrl,{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
       const bounds=L.latLngBounds([]);
       for(const record of unique.values()) {
         const isLine=record.kind==="path"&&record.coords.some(([lat,lng])=>lat!==record.coords[0][0]||lng!==record.coords[0][1]);

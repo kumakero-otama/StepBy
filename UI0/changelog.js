@@ -402,6 +402,9 @@
     }},{id:"1.30.17-alpha.route-footer-save-status",text:{
       ja:"経路の自動保存状況を画面下の固定バーに表示するようにしました。",
       en:"Route autosave status is now visible in the fixed bottom bar."
+    }},{id:"1.30.17-alpha.route-map-thumbnails",text:{
+      ja:"経路に選んだ道・地点のサムネイルに周辺の地図を表示するようにしました。",
+      en:"Route item thumbnails now show the surrounding map."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
