@@ -387,6 +387,9 @@
     }},{id:"1.30.17-alpha.publication-sharing-icons",text:{
       ja:"「地図の公開範囲」と地点情報の「公開・共有」にアイコンを追加しました。",
       en:"Added icons to map publication settings and the place sharing sections."
+    }},{id:"1.30.17-alpha.bookmark-recipient-candidates",text:{
+      ja:"共有欄にフルモードのユーザー候補を最初から表示し、星でブックマークした人を上に並べます。設定の見出しを「地図情報の公開範囲」に変更しました。",
+      en:"Sharing lists eligible users by default and places starred users first. Map visibility settings were renamed."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

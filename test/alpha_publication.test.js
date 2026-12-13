@@ -17,6 +17,7 @@ class Node {
     this.listeners = {};
     this.style = {};
     this.dataset = {};
+    this.value = "";
   }
   append(...children) { this.children.push(...children); }
   add(option) { this.append(option); }
@@ -35,7 +36,7 @@ function setup(environment = "alpha") {
     AuthToken:{authFetch:async (path, options) => {
       calls.push({path,options});
       return {ok:true, json:async () => path.includes("/users") ? {users:path.endsWith("q=")
-        ? [{id:"42",username:"Fixture",bookmarked:true}]
+        ? [{id:"42",username:"Fixture",bookmarked:true},{id:"44",username:"Aaron",bookmarked:false}]
         : [{id:"43",username:"Test search",bookmarked:false}]} : defaults};
     }}
   };
@@ -75,10 +76,19 @@ function setup(environment = "alpha") {
   const searchBox = mounts["point-publication"].children[1];
   const input = searchBox.children[0];
   assert.equal(input.placeholder,"共有先ユーザーを選ぶ");
+  await new Promise(setImmediate);
+  assert.ok(calls.some(call=>call.path.includes("mode=pro&q=")),"must fetch candidates without typing");
   input.value="";
   input.listeners.focus();
   await new Promise(setImmediate);
   assert.equal(searchBox.children[3].children[0].children[0].textContent,"Fixture");
+  const candidateList=searchBox.children[3];
+  const star=candidateList.children[1].children[1];
+  assert.match(star.children[0].src,/outline\.png$/);
+  await star.onclick();
+  assert.equal(candidateList.children[0].children[0].textContent,"Aaron");
+  assert.match(candidateList.children[0].children[1].children[0].src,/filled\.png$/);
+  assert.equal((await window.StepByAlphaPointPublication(0)).sharePeerId,undefined);
   input.value="Test search";
   await input.listeners.input();
   await new Promise(setImmediate);
@@ -120,7 +130,7 @@ function setup(environment = "alpha") {
   assert.equal(panel.hidden,true);
   await trigger.listeners.click();
   assert.equal(panel.hidden,false);
-  assert.equal(trigger.children[0].children[1],"地図の公開範囲");
+  assert.equal(trigger.children[0].children[1],"地図情報の公開範囲");
   assert.equal(trigger.children[0].children[0].className,"accordion-trigger-icon");
   const [tactileRow,locationRow] = panel.children[0].children;
   assert.equal(tactileRow.children[1].textContent,"OFF");

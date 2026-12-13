@@ -1,7 +1,8 @@
 "use strict";
 (() => {
   if (window.APP_CONFIG?.ENVIRONMENT !== "alpha") return;
-  const ja = document.documentElement.lang === "ja";
+  const lang = document.documentElement.lang || "ja";
+  const ja = lang === "ja";
   const element = (name,text) => {
     const el = document.createElement(name);
     if (text) el.textContent = text;
@@ -29,7 +30,7 @@
     row.append(caption,group);
     return {row,input};
   }
-  function recipientSearch({onSelect,onRemove,loadSelected, saved=false}) {
+  function recipientSearch({onSelect,onRemove,loadSelected,saved=false,deferInitial=false}) {
     const row=element("div");
     row.className="alpha-recipient-search";
     const input=element("input");
@@ -41,7 +42,7 @@
     chips.className="alpha-recipient-chips";
     status.setAttribute("role","status");
     const selected=new Map();
-    let sequence=0,timer;
+    let sequence=0,timer,candidates=[];
     function renderSelected() {
       chips.replaceChildren();
       for (const [id,user] of selected) {
@@ -54,6 +55,7 @@
             await onRemove?.(user);
             selected.delete(id);
             renderSelected();
+            renderCandidates();
             status.textContent="";
           } catch {
             status.textContent=ja?"共有を解除できませんでした。":"Could not remove this recipient.";
@@ -69,14 +71,11 @@
         for (const user of users) selected.set(String(user.id),user);
         renderSelected();
       }).catch(()=>{status.textContent=ja?"共有先を取得できませんでした。":"Could not load recipients.";})
-        .finally(()=>{input.disabled=false;});
+      .finally(()=>{input.disabled=false;queue();});
     }
-    async function search(version) {
-      try {
-        const response=await window.AuthToken.authFetch("/api/alpha-sharing/users?"+new URLSearchParams({q:input.value.trim()}));
-        if (!response.ok) throw Error();
-        const {users}=await response.json();
-        if(version!==sequence)return;
+    function renderCandidates() {
+        results.replaceChildren();
+        const users=[...candidates].sort((a,b)=>Number(b.bookmarked)-Number(a.bookmarked)||a.username.localeCompare(b.username,lang));
         for(const user of users) {
           if(user.blocked || selected.has(String(user.id)))continue;
           const li=element("li"),button=element("button",user.username);
@@ -88,16 +87,50 @@
               if(!saved)selected.clear();
               selected.set(String(user.id),user);
               renderSelected();
-              ++sequence;
               input.value="";
-              results.replaceChildren();
+              queue();
               status.textContent="";
             } catch {status.textContent=ja?"共有先を設定できませんでした。":"Could not set this recipient.";}
             finally{button.disabled=false;}
           };
-          li.append(button);results.append(li);
+          const star=element("button");
+          star.type="button";
+          star.className="alpha-recipient-bookmark";
+          star.setAttribute("aria-pressed",String(!!user.bookmarked));
+          star.setAttribute("aria-label",ja?`${user.username}をブックマーク`:`Bookmark ${user.username}`);
+          const image=element("img");
+          image.src=`../assets/displays/share_bookmark_${user.bookmarked?"filled":"outline"}.png`;
+          image.alt="";
+          star.append(image);
+          star.onclick=async()=>{
+            star.disabled=true;
+            try {
+              const response=await window.AuthToken.authFetch("/api/alpha-sharing/contact",{
+                method:"POST",headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({peerId:String(user.id),kind:"bookmarked",enabled:!user.bookmarked})
+              });
+              if(!response.ok)throw Error();
+              user.bookmarked=!user.bookmarked;
+              const current=candidates.find(item=>String(item.id)===String(user.id));
+              if(current)current.bookmarked=user.bookmarked;
+              renderCandidates();
+            } catch {
+              status.textContent=ja?"ブックマークを保存できませんでした。":"Could not save the bookmark.";
+              star.disabled=false;
+            }
+          };
+          li.append(button,star);results.append(li);
         }
         status.textContent=results.children.length ? "" : (ja?"該当する共有先ユーザーはいません。":"No recipients found.");
+    }
+    async function search(version) {
+      try {
+        const response=await window.AuthToken.authFetch("/api/alpha-sharing/users?"+new URLSearchParams({mode:"pro",q:input.value.trim()}));
+        if (!response.ok) throw Error();
+        const {users}=await response.json();
+        if(version!==sequence)return;
+        candidates=users;
+        renderCandidates();
       } catch {if(version===sequence)status.textContent=ja?"ユーザーを検索できませんでした。":"User search failed.";}
     }
     const queue=()=>{
@@ -112,6 +145,8 @@
       if(event.key==="Enter"&&!event.isComposing){event.preventDefault();clearTimeout(timer);results.replaceChildren();void search(++sequence);}
     });
     row.append(input,chips,status,results);
+    row.loadCandidates=queue;
+    if(!deferInitial&&!loadSelected)queue();
     return row;
   }
   function confirmSharing(summary, warnPublic) {

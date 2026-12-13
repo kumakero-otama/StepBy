@@ -51,8 +51,7 @@
 .alpha-recipient-search p:empty { display:none; }
 .alpha-recipient-chips { display:flex;flex-wrap:wrap;gap:.4rem; }
 .alpha-recipient-chips:not(:empty) { margin-top:.45rem; }
-.alpha-recipient-chips button,
-.alpha-recipient-search li button {
+.alpha-recipient-chips button {
   border:1px solid #a6cfca;
   border-radius:999px;
   background:#e4f5f2;
@@ -60,7 +59,28 @@
   padding:.4rem .75rem;
   cursor:pointer;
 }
-.alpha-recipient-search li { display:inline-block;margin:.15rem .35rem .15rem 0; }
+.alpha-recipient-search ul { max-height:12rem;overflow:auto; }
+.alpha-recipient-search li {
+  display:flex;
+  align-items:center;
+  gap:.35rem;
+  margin:.3rem 0;
+  border:1px solid #a6cfca;
+  border-radius:.55rem;
+  background:#f3faf8;
+  color:#17483f;
+}
+.alpha-recipient-search li button {
+  background:transparent;
+  border:0;
+  color:inherit;
+  min-height:44px;
+  padding:.35rem .65rem;
+  cursor:pointer;
+}
+.alpha-recipient-search li button:first-child { flex:1;min-width:0;text-align:left;overflow-wrap:anywhere; }
+.alpha-recipient-bookmark { flex:0 0 44px; }
+.alpha-recipient-bookmark img { display:block;width:26px;height:26px; }
 .alpha-shared-from {
   margin:0 0 .75rem;
   padding:.55rem .75rem;

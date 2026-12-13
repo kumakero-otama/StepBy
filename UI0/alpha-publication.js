@@ -22,7 +22,7 @@
       media:"फ़ोटो हटाएँ या प्रकाशित करें। निजी फ़ोटो अभी उपलब्ध नहीं हैं।"
     }
   })[lang] || {
-    title:"地図の公開範囲", tactile:"点字ブロックをStepByに公開する",
+    title:"地図情報の公開範囲", tactile:"点字ブロックをStepByに公開する",
     location:"地点情報をStepByに公開する", point:"StepBy内に公開",
     hint:"変更はこれから保存する記録にだけ適用されます。", loading:"公開設定を読み込み中…",
     failure:"公開設定を取得できませんでした。もう一度お試しください。",
@@ -180,6 +180,7 @@
     const feedback = status();
     let sharePeerId = "";
     const recipients = window.StepBySharingControls.recipientSearch({
+      deferInitial:true,
       onSelect:user=>{sharePeerId=String(user.id);},onRemove:()=>{sharePeerId="";}
     });
     pointMount.append(point.row, recipients, feedback);
@@ -199,6 +200,7 @@
           point.row.style.display = isPro ? "flex" : "none";
           point.input.checked = data.location_level === 1;
           point.input.disabled = false;
+          if (isPro) recipients.loadCandidates();
           updateNotice();
           feedback.textContent = "";
           return true;
