@@ -1680,9 +1680,8 @@ body {
 .has-alpha-trace-actions .trace-confirm-ok-btn { flex:1;min-width:0; }
 .has-alpha-trace-actions .trace-confirm-cancel-btn {
   position:absolute;top:8px;inset-inline-end:8px;width:44px;height:44px;
-  min-width:0;min-height:0;padding:0;font-size:0;z-index:1;
+  min-width:0;min-height:0;padding:0;font-size:26px;line-height:1;z-index:1;
 }
-.has-alpha-trace-actions .trace-confirm-cancel-btn::before { content:"×";font-size:26px; }
 .has-alpha-trace-actions.is-preparing #trace-confirm-title { padding-inline-end:0; }
 
 /* ====== 地図タップ時の小さなポップアップ（緯度経度＋道情報投稿ボタン） ====== */

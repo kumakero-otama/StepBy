@@ -246,7 +246,10 @@
       const actions=modal?.querySelector(".trace-confirm-actions");
       const cancel=document.getElementById("trace-confirm-cancel");
       modal?.classList.add("has-alpha-trace-actions");
-      if(cancel)cancel.setAttribute("aria-label",cancel.textContent.trim());
+      if(cancel && cancel.textContent.trim()!=="×"){
+        cancel.setAttribute("aria-label",cancel.textContent.trim());
+        cancel.textContent="×";
+      }
       actions?.querySelector(".alpha-trace-share-button")?.remove();
       traceSection?.classList.toggle("hidden",!isPro);
       traceMount.hidden=!isPro;

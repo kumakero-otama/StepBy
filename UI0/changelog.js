@@ -417,6 +417,9 @@
     }},{id:"1.30.17-alpha.publication-lock-icon",text:{
       ja:"道情報・地点情報の「公開設定」に鍵付きの目のアイコンを追加しました。",
       en:"Added a visibility lock icon to path and place publication settings."
+    }},{id:"1.30.17-alpha.trace-close-icon",text:{
+      ja:"道情報の保存確認で、右上の閉じるボタンを「×」だけにしました。",
+      en:"The path save confirmation now displays only a close icon."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
