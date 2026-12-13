@@ -315,6 +315,9 @@
     }},{id:"1.30.17-alpha.pro-visibility",text:{
       ja:"公開範囲を選べるのはPROモードだけになりました。通常モードで新しく投稿する地点情報はStepBy内で公開されます。",
       en:"Visibility choices are now available only in PRO mode. New place reports in standard mode are published within StepBy."
+    }},{id:"1.30.17-alpha.private-map-filter",text:{
+      ja:"PROモードの地図に、公開情報と自分の非公開情報だけの表示を切り替えるスイッチを追加しました。",
+      en:"The PRO map now has a switch between public information and only your own private records."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

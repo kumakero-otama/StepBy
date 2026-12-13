@@ -976,6 +976,50 @@ const GPS_BLINK_DURATION_MS = 80;
 const TRACE_PREVIEW_WAIT_MS = IS_MAC_DESKTOP_BROWSER ? 5000 : 1500;
 let lastGpsUpdateStamp = "";
 let isCurrentUserPro = false;
+let alphaPrivateMapEnabled = false;
+
+function alphaMapVisibility() {
+  if (window.APP_CONFIG?.ENVIRONMENT !== "alpha" || !isCurrentUserPro) return null;
+  return alphaPrivateMapEnabled ? "my-private" : "public";
+}
+
+function updateAlphaPrivateMapControl() {
+  const mount = document.querySelector(".map-controls-content");
+  if (!mount) return;
+  let row = document.getElementById("alpha-private-map-filter");
+  if (!isCurrentUserPro) {
+    alphaPrivateMapEnabled = false;
+    row?.remove();
+    return;
+  }
+  if (row) return;
+  const english = document.documentElement.lang !== "ja";
+  row = document.createElement("label");
+  row.id = "alpha-private-map-filter";
+  row.style.cssText = "display:flex;align-items:center;gap:.55rem;padding:.65rem .75rem;";
+  const toggle = document.createElement("input");
+  toggle.type = "checkbox";
+  toggle.setAttribute("role", "switch");
+  toggle.setAttribute("aria-label", english ? "My private map information" : "自分の非公開情報");
+  const caption = document.createElement("span");
+  const updateCaption = () => {
+    caption.textContent = toggle.checked
+      ? (english ? "Showing: my private information" : "表示中：自分の非公開情報のみ")
+      : (english ? "Showing: public information" : "表示中：公開情報のみ");
+  };
+  updateCaption();
+  toggle.onchange = () => {
+    alphaPrivateMapEnabled = toggle.checked;
+    updateCaption();
+    clearAllRecordsFromMap();
+    clearRoadInfoPointsFromMap();
+    clearOsmTactileWaysFromMap();
+    hideTactileSessionCard();
+    applyMapInfoVisibility();
+  };
+  row.append(toggle,caption);
+  mount.prepend(row);
+}
 let traceTagOptions = [];
 const selectedTraceTagIds = new Set();
 
@@ -1437,7 +1481,7 @@ function shouldShowAppTactile() {
 }
 
 function shouldShowOsmTactile() {
-  return isMapInfoEnabled() && mapDisplaySettings.showOsmTactile;
+  return isMapInfoEnabled() && mapDisplaySettings.showOsmTactile && alphaMapVisibility() !== "my-private";
 }
 
 function shouldShowRoadInfo() {
@@ -2149,6 +2193,7 @@ async function loadCurrentUserProStatus() {
   }
   document.documentElement.classList.toggle("is-pro-mode", isCurrentUserPro);
   if (window.APP_CONFIG?.ENVIRONMENT === "alpha") {
+    updateAlphaPrivateMapControl();
     for (const id of ["alpha-route-panel", "alpha-sharing-panel"]) {
       const panel = document.getElementById(id);
       if (panel) {
@@ -3368,6 +3413,8 @@ function loadAndShowAllRecords(centerOverride = null) {
   if (shouldShowOnlyMyTactile()) {
     params.set("mine", "1");
   }
+  const visibility = alphaMapVisibility();
+  if (visibility) params.set("visibility", visibility);
   fetchStepByMapLayer(`/api/records?${params.toString()}`, () => requestSeq === recordsLoadRequestSeq && shouldShowAppTactile())
     .then((res) => {
       if (!res) return null;
@@ -4082,6 +4129,8 @@ function loadAndShowRoadInfoPoints() {
   if (shouldShowOnlyMyRoadInfo()) {
     params.set("mine", "1");
   }
+  const visibility = alphaMapVisibility();
+  if (visibility) params.set("visibility", visibility);
   fetchStepByMapLayer(`/api/road-info?${params.toString()}`, () => requestSeq === roadInfoLoadRequestSeq && shouldShowRoadInfo())
     .then((res) => {
       if (!res) return null;
