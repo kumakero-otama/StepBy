@@ -178,13 +178,23 @@
     const point = toggle(copy.point);
     const updateNotice = publicNotice(point);
     const feedback = status();
-    let sharePeerId = "";
-    const recipients = window.StepBySharingControls.recipientSearch({
-      deferInitial:true,
-      onSelect:user=>{sharePeerId=String(user.id);},onRemove:()=>{sharePeerId="";}
+    let selectedRecipients = [];
+    const actionBar = document.getElementById("post-point-actions");
+    const share = window.StepBySharingControls.shareButton(() => {
+      window.StepBySharingControls.openRecipients({
+        selected:selectedRecipients,
+        multiple:false,
+        onApply:users=>{
+          selectedRecipients=users.slice(0,1);
+          share.setAttribute("aria-pressed",String(selectedRecipients.length>0));
+        }
+      });
     });
-    pointMount.append(point.row, recipients, feedback);
-    point.row.hidden = recipients.hidden = true;
+    share.hidden = true;
+    share.setAttribute("aria-pressed","false");
+    actionBar?.append(share);
+    pointMount.append(point.row, feedback);
+    point.row.hidden = true;
     // Inline flex would override the hidden UA stylesheet.
     point.row.style.display = "none";
     let isPro = null;
@@ -196,11 +206,11 @@
           isPro = data.is_pro;
           const pointSection = document.getElementById("alpha-point-publication-section");
           if (pointSection) pointSection.hidden = !isPro;
-          point.row.hidden = recipients.hidden = !isPro;
+          point.row.hidden = share.hidden = !isPro;
+          actionBar?.classList.toggle("post-point-actions-with-share",isPro);
           point.row.style.display = isPro ? "flex" : "none";
           point.input.checked = data.location_level === 1;
           point.input.disabled = false;
-          if (isPro) recipients.loadCandidates();
           updateNotice();
           feedback.textContent = "";
           return true;
@@ -222,7 +232,8 @@
       }
       const level = point.input.checked ? 1 : 0;
       if (level === 0 && imageCount) throw new Error(copy.media);
-      return {publicationLevel:level,...(sharePeerId ? {sharePeerId} : {})};
+      const sharePeerId = selectedRecipients[0]?.id;
+      return {publicationLevel:level,...(sharePeerId ? {sharePeerId:String(sharePeerId)} : {})};
     };
     void prepare();
   }
@@ -231,7 +242,14 @@
   const traceSection = document.getElementById("alpha-trace-publication-section");
   if (traceMount) {
     window.StepByAlphaTracePublication = (isPro,canPublish=()=>true) => {
+      const modal=document.getElementById("trace-confirm-modal");
+      const actions=modal?.querySelector(".trace-confirm-actions");
+      const cancel=document.getElementById("trace-confirm-cancel");
+      modal?.classList.add("has-alpha-trace-actions");
+      if(cancel)cancel.setAttribute("aria-label",cancel.textContent.trim());
+      actions?.querySelector(".alpha-trace-share-button")?.remove();
       traceSection?.classList.toggle("hidden",!isPro);
+      traceMount.hidden=!isPro;
       window.StepByRefreshAlphaTracePublication = null;
       const share = document.createElement("input");
       share.type = "hidden";
@@ -261,9 +279,16 @@
       };
       selected.input.addEventListener("change",()=>{if(ready&&canPublish())preferred=selected.input.checked;sync();});
       window.StepByRefreshAlphaTracePublication = sync;
-      traceMount.replaceChildren(selected.row,share,window.StepBySharingControls.recipientSearch({
-        onSelect:user=>{share.value=String(user.id);},onRemove:()=>{share.value="";}
-      }),restriction,feedback);
+      let recipients=[];
+      const shareButton=window.StepBySharingControls.shareButton(()=>window.StepBySharingControls.openRecipients({
+        selected:recipients,multiple:false,onApply:async users=>{
+          recipients=users;
+          share.value=users[0]?.id==null?"":String(users[0].id);
+        }
+      }));
+      shareButton.classList.add("alpha-trace-share-button");
+      actions?.append(shareButton);
+      traceMount.replaceChildren(selected.row,share,restriction,feedback);
       sync();
       return getDefaults().then(data => {
         if (!data.is_pro) throw new Error(copy.failure);

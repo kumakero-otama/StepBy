@@ -1,5 +1,5 @@
 "use strict";
-window.StepByMountAlphaSessionSharing = host => {
+window.StepByMountAlphaSessionSharing = (host, actions) => {
   const sessionId = host.dataset.sessionId;
   const api = "/api/alpha-sharing/";
   async function request(path, body) {
@@ -9,15 +9,15 @@ window.StepByMountAlphaSessionSharing = host => {
     if (!response.ok) throw Error();
     return response.json();
   }
-  window.StepBySharingControls.sharingEditor(host,{
+  const {shareButton}=window.StepBySharingControls.sharingEditor(host,{
     isPublic:host.dataset.public==="true",
     canPublish:host.dataset.canPublish==="true",
-    scope:host.dataset.publicScope,
-    setPublication:enabled=>request("session-publication",{publicationLevel:enabled?2:0}),
     loadSelected:async()=> (await request("session-recipients?"+new URLSearchParams({sessionId}))).users,
+    setPublication:enabled=>request("session-publication",{publicationLevel:enabled?2:0}),
     changeGrant:async(peerId,remove)=>{
       const data=await request(remove?"ungrant":"grant",{peerId});
       if(!remove&&!data.shared)throw Error();
     }
   });
+  actions?.append(shareButton);
 };

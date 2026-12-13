@@ -411,6 +411,9 @@
     }},{id:"1.30.17-alpha.route-library-delete",text:{
       ja:"「既存経路の編集」ボタンを見やすくし、一覧から自分が作成した経路を削除できるようにしました。",
       en:"Made the route library button clearer and added deletion for your own routes."
+    }},{id:"1.30.17-alpha.split-publication-and-sharing",text:{
+      ja:"道情報・地点情報の公開設定とユーザーへの共有を分け、共有ボタンから相手を選べるようにしました。",
+      en:"Separated public visibility from sharing with individual users on path and place screens."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

@@ -8,9 +8,9 @@
     <title>地点情報の詳細</title>
     <link rel="stylesheet" href="../appbar.css" />
     <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="road_info_detail.css" />
+    <link rel="stylesheet" href="road_info_detail.css?v=alpha-share-dialog" />
     <link rel="stylesheet" href="../ui4-theme.css" />
-    <link rel="stylesheet" href="../alpha-sharing-controls.css" />
+    <link rel="stylesheet" href="../alpha-sharing-controls.css?v=alpha-share-dialog" />
   </head>
   <body>
     <header class="app-bar">
@@ -58,6 +58,7 @@
                   <span id="post-count" class="post-count">(全0件)</span>
                 </h2>
               </div>
+              <button id="post-self-btn" class="btn btn-primary post-comment-compact" type="button">コメント追加</button>
             </div>
             <div id="posts-list" class="posts-list"></div>
           </div>
@@ -67,7 +68,6 @@
 
       <!-- 画面下部の固定操作ボタン -->
       <div class="bottom-actions">
-        <button id="post-self-btn" class="btn btn-primary" type="button">コメント追加</button>
         <button id="delete-point-btn" class="btn btn-danger hidden" type="button">
           <img class="bottom-action-icon" src="../assets/buttons/delete_white.png" alt="" />
           <span>削除</span>
@@ -154,8 +154,8 @@
     </div>
     <script src="../config.js"></script>
     <script src="../auth/token_client.js"></script>
-    <script src="../alpha-sharing-controls.js"></script>
-    <script src="road_info_detail.js"></script>
+    <script src="../alpha-sharing-controls.js?v=alpha-share-dialog"></script>
+    <script src="road_info_detail.js?v=alpha-share-dialog"></script>
     <script src="../pwa.js"></script>
   </body>
 </html>

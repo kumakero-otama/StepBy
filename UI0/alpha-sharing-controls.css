@@ -112,3 +112,15 @@
 .alpha-sharing-confirm p { white-space:pre-line;overflow-wrap:anywhere; }
 .alpha-sharing-public-warning { color:#b42318;font-weight:700; }
 .alpha-sharing-confirm button[value="cancel"] { background:#fff;color:#23544f; }
+.alpha-share-button {
+  display:inline-flex;align-items:center;justify-content:center;gap:.35rem;
+  min-height:44px;padding:.55rem .8rem;border:1px solid #207c72;border-radius:.65rem;
+  background:#238a7f;color:#fff;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer;
+}
+.alpha-share-button img { width:20px;height:20px;object-fit:contain; }
+.alpha-share-button[hidden] { display:none; }
+.alpha-share-button:hover { background:#19756b; }
+.alpha-recipient-dialog { box-sizing:border-box;width:min(30rem,calc(100% - 2rem));max-height:85vh;overflow:auto; }
+.alpha-recipient-dialog h2 { font-size:1.1rem;margin:0 0 .75rem; }
+.alpha-recipient-dialog [role="status"]:empty { display:none; }
+.alpha-recipient-dialog-fallback { position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:100000;box-shadow:0 0 0 100vmax #0006; }

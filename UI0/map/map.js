@@ -523,22 +523,25 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
     : (sessionInfo?.isPublic === false || sessionInfo?.publicationLevel === 0) ? text.privateRecord : text.stepByOnly;
   const publicationBadge = `<div class="tactile-session-publication-status ${osmPublished ? "is-osm" : "is-stepby"}">${escapeHtml(publicationLabel)}</div>`;
   const canEditOwnSession = isOwnTactileSession(ownerUserId);
-  const memoHtml = memoValue
+  const separateShare = window.APP_CONFIG?.ENVIRONMENT === "alpha" && isCurrentUserPro && canEditOwnSession && sessionInfo;
+  const memoEditButton = `<button class="tactile-session-card-edit-action" type="button" data-edit-tactile-memo="${escapeHtml(sessionId)}">
+        <img src="${memoEditIconUrl}" alt="">
+        <span>${escapeHtml(text.memoEdit)}</span>
+      </button>`;
+  const memoHtml = memoValue || separateShare
     ? `
     <div class="tactile-session-card-memo">
       <div class="tactile-session-card-memo-head">
         <div class="tactile-session-card-memo-label">${escapeHtml(text.memo)}</div>
+        ${separateShare ? memoEditButton : ""}
       </div>
-      <div class="tactile-session-card-memo-body">${escapeHtml(memoValue)}</div>
+      ${memoValue ? `<div class="tactile-session-card-memo-body">${escapeHtml(memoValue)}</div>` : ""}
     </div>`
     : "";
   const actionButtons = canEditOwnSession
     ? `
     <div class="tactile-session-card-actions">
-      <button class="tactile-session-card-edit-action" type="button" data-edit-tactile-memo="${escapeHtml(sessionId)}">
-        <img src="${memoEditIconUrl}" alt="">
-        <span>${escapeHtml(text.memoEdit)}</span>
-      </button>
+      ${separateShare ? "" : memoEditButton}
       <button class="tactile-session-card-delete" type="button" ${osmPublished
         ? `data-revert-osm-record="${escapeHtml(osmRecordId || sessionId)}"`
         : `data-deactivate-tactile-session="${escapeHtml(sessionId)}"`}>
@@ -561,10 +564,9 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
         <img src="${closeIconUrl}" alt="">
       </button>
     </div>
-    ${window.APP_CONFIG?.ENVIRONMENT === "alpha" && isCurrentUserPro && canEditOwnSession && sessionInfo
+    ${separateShare
       ? `<section class="alpha-session-sharing" data-session-id="${escapeHtml(sessionId)}"
-          data-can-publish="${!osmPublished && sessionInfo.canSetPublication === true}" data-public="${sessionInfo.isPublic === true}"
-          data-public-scope="${escapeHtml(publicationLabel)}">
+          data-can-publish="${!osmPublished && sessionInfo.canSetPublication === true}" data-public="${sessionInfo.isPublic === true}">
         ${!osmPublished && sessionInfo.canSetPublication ? "" : publicationBadge}
         </section>`
       : publicationBadge}
@@ -686,7 +688,7 @@ function renderTactileSessionCard(contentHtml, latlng) {
   card.innerHTML = contentHtml;
   const sharingHost = card.querySelector(".alpha-session-sharing");
   card.classList.toggle("has-alpha-session-sharing",Boolean(sharingHost));
-  if (sharingHost) window.StepByMountAlphaSessionSharing?.(sharingHost);
+  if (sharingHost) window.StepByMountAlphaSessionSharing?.(sharingHost, card.querySelector(".tactile-session-card-actions"));
   if (tactileSessionBackdropEl) {
     tactileSessionBackdropEl.classList.remove("hidden");
   }

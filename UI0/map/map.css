@@ -866,6 +866,11 @@ body {
   cursor: default;
 }
 
+.has-alpha-session-sharing .tactile-session-card-memo-head .tactile-session-card-edit-action {
+  min-height: 36px;
+  padding: 0 9px;
+}
+
 .tactile-session-card-memo-body {
   margin-top: 6px;
   font-size: 13px;
@@ -1669,6 +1674,16 @@ body {
   border: 1px solid #d7e0e8;
   box-shadow: 0 2px 10px rgba(55, 78, 96, 0.08);
 }
+
+.has-alpha-trace-actions .trace-confirm-panel { position:relative; }
+.has-alpha-trace-actions #trace-confirm-title { padding-inline-end:46px; }
+.has-alpha-trace-actions .trace-confirm-ok-btn { flex:1;min-width:0; }
+.has-alpha-trace-actions .trace-confirm-cancel-btn {
+  position:absolute;top:8px;inset-inline-end:8px;width:44px;height:44px;
+  min-width:0;min-height:0;padding:0;font-size:0;z-index:1;
+}
+.has-alpha-trace-actions .trace-confirm-cancel-btn::before { content:"×";font-size:26px; }
+.has-alpha-trace-actions.is-preparing #trace-confirm-title { padding-inline-end:0; }
 
 /* ====== 地図タップ時の小さなポップアップ（緯度経度＋道情報投稿ボタン） ====== */
 .map-tap-popup {

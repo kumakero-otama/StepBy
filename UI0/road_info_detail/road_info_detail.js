@@ -880,14 +880,14 @@ function initActions() {
 
 // α版では地点の所有者だけが公開範囲と共有先を管理する。
 function renderAlphaPointSharing(point) {
-  if (window.APP_CONFIG?.ENVIRONMENT !== "alpha" || !point.canManagePublication) return;
   document.getElementById("alpha-point-sharing")?.remove();
+  document.getElementById("alpha-point-share-button")?.remove();
+  if (window.APP_CONFIG?.ENVIRONMENT !== "alpha" || !point.canManagePublication) return;
   const section = document.createElement("section");
   section.id = "alpha-point-sharing";
   section.className = "detail-section";
   const api = "/api/alpha-sharing/";
-  window.StepBySharingControls.sharingEditor(section,{
-    headingIcon:"../assets/displays/share_group_green.png",
+  const {shareButton}=window.StepBySharingControls.sharingEditor(section,{
     isPublic:point.publicationLevel===1,canPublish:true,
     setPublication:async isPublic=>{
       const response = await authFetch("/api/road-info", {
@@ -914,6 +914,10 @@ function renderAlphaPointSharing(point) {
     }
   });
   (detailContentEl || document.querySelector("main") || document.body).append(section);
+  if (shareButton) {
+    shareButton.id = "alpha-point-share-button";
+    document.querySelector(".bottom-actions")?.append(shareButton);
+  }
 }
 
 // URLのpointIdを使って詳細APIを呼び出し、画面に反映する。

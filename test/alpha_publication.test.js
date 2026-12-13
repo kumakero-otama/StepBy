@@ -6,8 +6,12 @@ const vm = require("node:vm");
 const source = fs.readFileSync("UI0/alpha-publication.js", "utf8");
 for (const suffix of ["","_en","_hi"]) {
   const page=fs.readFileSync(`UI0/post_road/Index${suffix}.html`,"utf8");
-  assert.match(page,/rel="stylesheet" href="\.\.\/alpha-sharing-controls\.css"/);
+  assert.match(page,/rel="stylesheet" href="\.\.\/alpha-sharing-controls\.css(?:\?[^"]+)?"/);
   assert.match(page,/<section id="alpha-point-publication-section" hidden>[\s\S]*?class="section-title"[\s\S]*?id="alpha-point-publication" class="tag-panel"/);
+  assert.doesNotMatch(page,/share_group_green/);
+  assert.match(page,/<div id="post-point-actions" class="actions">\s*<button[^>]+class="submit/);
+  const detail=fs.readFileSync(`UI0/road_info_detail/Index${suffix}.html`,"utf8");
+  assert.match(detail,/class="posts-head"[\s\S]*?id="post-count"[\s\S]*?id="post-self-btn"[\s\S]*?id="posts-list"/);
   const map=fs.readFileSync(`UI0/map/Index${suffix}.html`,"utf8");
   assert.match(map,/<section id="alpha-trace-publication-section" class="trace-tag-panel hidden"[\s\S]*?<h3[^>]+class="trace-tag-title"/);
 }
@@ -18,17 +22,29 @@ class Node {
     this.style = {};
     this.dataset = {};
     this.value = "";
+    this.textContent = "";
+    const classes = new Set();
+    this.classList = {
+      add:className=>classes.add(className),
+      toggle:(className,enabled)=>enabled?classes.add(className):classes.delete(className),
+    };
   }
-  append(...children) { this.children.push(...children); }
+  append(...children) { this.children.push(...children); for(const child of children)if(child instanceof Node)child.parent=this; }
   add(option) { this.append(option); }
   replaceChildren(...children) { this.children = children; }
   setAttribute() {}
   addEventListener(event, callback) { this.listeners[event] = callback; }
+  querySelector(selector) { return this.children.find(child=>child?.className===selector.slice(1)); }
+  remove() { if(this.parent)this.parent.children=this.parent.children.filter(child=>child!==this); }
 }
 function setup(environment = "alpha") {
   const mounts = Object.fromEntries(
-    ["settings", "point-publication", "trace-publication"].map(key => [key, new Node()])
+    ["settings", "point-publication", "trace-publication", "post-point-actions", "trace-confirm-modal",
+      "trace-confirm-cancel"].map(key => [key, new Node()])
   );
+  const body=new Node(),traceActions=new Node();
+  traceActions.className="trace-confirm-actions";
+  mounts["trace-confirm-modal"].append(traceActions);
   const calls = [];
   let defaults = {is_pro:true, tactile_level:0, location_level:0};
   const window = {
@@ -47,6 +63,7 @@ function setup(environment = "alpha") {
     clearTimeout(){},
     Option: class {constructor(text,value){this.text=text;this.value=value;}},
     document: {
+      body,
       documentElement:{lang:"ja"},
       createElement:() => new Node(),
       createTextNode:text => text,
@@ -55,14 +72,14 @@ function setup(environment = "alpha") {
   });
   vm.runInContext(fs.readFileSync("UI0/alpha-sharing-controls.js","utf8"),context);
   vm.runInContext(source,context);
-  return {window,mounts,calls,setDefaults:value => {defaults = value;}};
+  return {window,mounts,calls,body,traceActions,setDefaults:value => {defaults = value;}};
 }
 
 (async () => {
   const production = setup("production");
   assert.equal(production.calls.length, 0);
   assert.equal(production.window.StepByAlphaPointPublication, undefined);
-  const {window,mounts,calls,setDefaults} = setup();
+  const {window,mounts,calls,body,traceActions,setDefaults} = setup();
   await assert.rejects(() => window.StepByAlphaPointPublication(0), /確認してから/);
   assert.equal((await window.StepByAlphaPointPublication(0)).publicationLevel, 0);
   await assert.rejects(() => window.StepByAlphaPointPublication(1), /写真を外す/);
@@ -73,7 +90,14 @@ function setup(environment = "alpha") {
   pointToggle.listeners.change();
   assert.equal(pointNotice.textContent,"この記録はStepByに公開されます。");
   assert.equal((await window.StepByAlphaPointPublication(1)).publicationLevel, 1);
-  const searchBox = mounts["point-publication"].children[1];
+  const pointShare = mounts["post-point-actions"].children[0];
+  assert.match(pointShare.children[0].src,/share_white\.png$/);
+  assert.equal(pointShare.hidden,false);
+  assert.equal(mounts["point-publication"].children.length,2,"public settings must not contain recipient search");
+  assert.ok(!calls.some(call=>call.path.includes("/users")),"do not search until the popup opens");
+  pointShare.onclick();
+  let pointDialog=body.children.at(-1);
+  const searchBox = pointDialog.children[1];
   const input = searchBox.children[0];
   assert.equal(input.placeholder,"共有先ユーザーを選ぶ");
   await new Promise(setImmediate);
@@ -94,9 +118,15 @@ function setup(environment = "alpha") {
   await new Promise(setImmediate);
   assert.ok(calls.some(call=>call.path.endsWith("q=Test+search")));
   await searchBox.children[3].children[0].children[0].onclick();
-  assert.equal((await window.StepByAlphaPointPublication(0)).sharePeerId,"43");
+  assert.equal((await window.StepByAlphaPointPublication(0)).sharePeerId,undefined,"draft recipient is not committed");
   assert.equal(searchBox.children[1].children[0].textContent,"Test search ×");
-  await searchBox.children[1].children[0].onclick();
+  await pointDialog.children[3].children[1].onclick();
+  assert.equal((await window.StepByAlphaPointPublication(0)).sharePeerId,"43");
+  pointShare.onclick();
+  pointDialog=body.children.at(-1);
+  await new Promise(setImmediate);
+  await pointDialog.children[1].children[1].children[0].onclick();
+  await pointDialog.children[3].children[1].onclick();
   assert.equal((await window.StepByAlphaPointPublication(0)).sharePeerId,undefined);
 
   assert.equal((await window.StepByAlphaTracePublication(false))(), 2);
@@ -111,11 +141,15 @@ function setup(environment = "alpha") {
   traceToggle.checked = false;
   traceToggle.listeners.change();
   assert.equal(traceNotice.textContent,"");
-  const traceSearch=mounts["trace-publication"].children[2];
+  traceActions.children[0].onclick();
+  const traceDialog=body.children.at(-1),traceSearch=traceDialog.children[1];
+  await new Promise(setImmediate);
   traceSearch.children[0].value="Test search";
   traceSearch.children[0].listeners.input();
   await new Promise(setImmediate);
   await traceSearch.children[3].children[0].children[0].onclick();
+  assert.equal(mounts["trace-publication"].children[1].value,"");
+  await traceDialog.children[3].children[1].onclick();
   assert.equal(mounts["trace-publication"].children[1].value,"43");
   let eligible=false;
   const limited=await window.StepByAlphaTracePublication(true,()=>eligible);
@@ -161,23 +195,30 @@ function setup(environment = "alpha") {
   const editor=new Node();
   let accept=false, summary="";
   window.confirm=message=>{summary=message;return accept;};
-  window.StepBySharingControls.sharingEditor(editor,{
+  const {shareButton}=window.StepBySharingControls.sharingEditor(editor,{
     isPublic:false,canPublish:true,loadSelected:async()=>[{id:"42",username:"Fixture"}],
     setPublication:async enabled=>changes.push(["visibility",enabled]),
     changeGrant:async(id,remove)=>changes.push([id,remove])
   });
   await new Promise(setImmediate);
   const [,fields]=editor.children;
-  const [visibility,picker,,actions]=fields.children;
+  const [visibility,,actions]=fields.children;
   visibility.children[1].children[1].children[0].checked=true;
-  await picker.children[1].children[0].onclick();
   assert.equal(changes.length,0,"draft changes must not write to the server");
   await actions.children[0].onclick();
-  assert.match(summary,/公開範囲：StepBy内に公開\n共有するユーザ：なし/);
+  assert.match(summary,/公開範囲：StepBy内に公開でよろしいですか/);
+  assert.doesNotMatch(summary,/共有するユーザ/);
   assert.match(summary,/公開すると、この記録はStepByの利用者に表示されます/);
   assert.equal(changes.length,0,"cancelling confirmation must not save");
   accept=true;
   await actions.children[0].onclick();
+  assert.deepEqual(changes,[["visibility",true]]);
+  shareButton.onclick();
+  const detailPopup=body.children.at(-1);
+  await new Promise(setImmediate);
+  await detailPopup.children[1].children[1].children[0].onclick();
+  assert.deepEqual(changes,[["visibility",true]]);
+  await detailPopup.children[3].children[1].onclick();
   assert.deepEqual(changes,[["visibility",true],["42",true]]);
 
   const mapSource = fs.readFileSync("UI0/map/map.js", "utf8");

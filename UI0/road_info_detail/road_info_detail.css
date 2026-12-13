@@ -151,6 +151,19 @@ body {
 
 .posts-head {
   margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.posts-head .post-comment-compact {
+  margin-inline-start: auto;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 11px;
+  font-size: .8rem;
+  white-space: nowrap;
 }
 
 .post-count {
@@ -188,6 +201,9 @@ body {
   align-items: center;
   justify-content: center;
 }
+
+.bottom-actions #delete-point-btn { flex: 1 1 0; }
+.bottom-actions #alpha-point-share-button { flex: 0 0 auto; margin-inline-start: auto; }
 
 .btn-primary {
   background: linear-gradient(135deg, #1e7a6d 0%, #2e9e8f 100%);
