@@ -324,6 +324,12 @@
     }},{id:"1.30.17-alpha.map-switch-style",text:{
       ja:"「非公開にしている地図情報を表示」の右側に、ON／OFFが読めるトグルスイッチを配置しました。",
       en:"The private map information control now uses a clearly labeled ON/OFF switch."
+    }},{id:"1.30.17-alpha.place-recipient-search",text:{
+      ja:"地点情報の投稿画面で、ブックマーク済みのユーザーを共有先に選ぶほか、名前で検索して直接選べるようにしました。",
+      en:"When posting a place, select a bookmarked recipient or search for a user by name."
+    }},{id:"1.30.17-alpha.map-switch-side-labels",text:{
+      ja:"地図の切り替えスイッチを設定画面とそろえ、左にOFF・右にONを常に表示します。",
+      en:"The map switch now matches Settings, with OFF on the left and ON on the right."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

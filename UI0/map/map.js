@@ -1003,9 +1003,16 @@ function updateAlphaPrivateMapControl() {
   toggle.type = "button";
   toggle.setAttribute("role", "switch");
   toggle.setAttribute("aria-labelledby", caption.id);
+  const state = document.createElement("span");
+  state.className = "alpha-map-switch-group";
+  const off = document.createElement("span");
+  const on = document.createElement("span");
+  off.textContent = "OFF";
+  on.textContent = "ON";
+  off.setAttribute("aria-hidden", "true");
+  on.setAttribute("aria-hidden", "true");
   const updateSwitch = () => {
     toggle.setAttribute("aria-checked", String(alphaPrivateMapEnabled));
-    toggle.textContent = alphaPrivateMapEnabled ? "ON" : "OFF";
   };
   updateSwitch();
   toggle.onclick = () => {
@@ -1019,7 +1026,8 @@ function updateAlphaPrivateMapControl() {
     }
     applyMapInfoVisibility();
   };
-  row.append(caption,toggle);
+  state.append(off,toggle,on);
+  row.append(caption,state);
   mount.prepend(row);
 }
 let traceTagOptions = [];

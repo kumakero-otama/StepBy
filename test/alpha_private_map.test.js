@@ -7,7 +7,7 @@ const start = map.indexOf("let isCurrentUserPro = false;");
 const end = map.indexOf("mount.prepend(row);",start) + "mount.prepend(row);\n}".length;
 let panel = null, refresh = 0, clears = 0;
 const dom = {documentElement:{lang:"ja"},querySelector:()=>({prepend:el=>{panel=el;}}),
-  getElementById:()=>panel,createElement:()=>({style:{},setAttribute(){},append(...children){this.children=children;},remove(){panel=null;}})};
+  getElementById:()=>panel,createElement:()=>({style:{},attrs:{},setAttribute(key,value){this.attrs[key]=value;},append(...children){this.children=children;},remove(){panel=null;}})};
 const context = vm.createContext({
   window:{APP_CONFIG:{ENVIRONMENT:"alpha"}},document:dom,
   applyMapInfoVisibility:()=>{refresh++;},hideTactileSessionCard(){},
@@ -19,12 +19,15 @@ evaluate("updateAlphaPrivateMapControl()");
 assert.equal(panel,null);
 evaluate("isCurrentUserPro=true; updateAlphaPrivateMapControl()");
 assert.equal(evaluate("alphaMapVisibility()"),"public");
-const [caption,toggle] = panel.children;
+const [caption,group] = panel.children;
+const [off,toggle,on] = group.children;
 assert.equal(caption.textContent,"非公開にしている地図情報を表示");
-assert.equal(toggle.textContent,"OFF");
+assert.equal(off.textContent,"OFF");
+assert.equal(on.textContent,"ON");
+assert.equal(toggle.attrs["aria-checked"],"false");
 toggle.onclick();
 assert.equal(evaluate("alphaMapVisibility()"),"with-private");
-assert.equal(toggle.textContent,"ON");
+assert.equal(toggle.attrs["aria-checked"],"true");
 assert.equal(clears,0);
 assert.equal(refresh,1);
 toggle.onclick();

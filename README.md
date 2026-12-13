@@ -47,3 +47,7 @@ for test_file in test/*.test.js; do node "$test_file"; done
 - Mac上の launchd ジョブ `local.stepby.alpha-tunnel` がSSH接続を維持します。切断後は自動再試行します。Macのスリープ・停止中は利用できません。
 - `launchctl print "gui/$(id -u)/local.stepby.alpha-tunnel"` で状態を確認できます。α版の `/auth/me` が未認証で401ならAPIに到達済み、`alpha_auth_unavailable` を伴う502なら未到達です。
 - 確認先はαのみ。本番プロセス・DB・OSMには接続しません。
+
+## UIルール：トグルスイッチ
+
+今後アプリに追加するトグルスイッチは、設定画面の「地図の表示」に合わせ、スイッチの左に `OFF`、右に `ON` を常に表示します。項目名は別に置き、キーボードで操作できるようにし、状態を支援技術にも伝えます。箱型のチェックボックスや、状態名をスイッチの中に書く形式は使いません。
