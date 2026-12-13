@@ -708,3 +708,40 @@ body {
     font-size: 15px;
   }
 }
+#alpha-point-sharing .point-publication-row,
+#alpha-point-sharing .point-publication-switch-group {
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+}
+#alpha-point-sharing .point-publication-row {
+  justify-content:space-between;
+  margin-bottom:.75rem;
+}
+#alpha-point-sharing [role="switch"] {
+  position:relative;
+  width:50px;
+  height:30px;
+  padding:0;
+  border:1px solid #697d89;
+  border-radius:999px;
+  background:#e3e9ed;
+  cursor:pointer;
+}
+#alpha-point-sharing [role="switch"]::before {
+  content:"";
+  position:absolute;
+  top:4px;
+  left:4px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:#485963;
+}
+#alpha-point-sharing [aria-checked="true"] {
+  background:#f7cbd0;
+}
+#alpha-point-sharing [aria-checked="true"]::before {
+  left:24px;
+  background:#883b46;
+}

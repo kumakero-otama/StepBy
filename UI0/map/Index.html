@@ -163,15 +163,6 @@
         </button>
         <div id="map-controls-content" class="map-controls-content">
           <details id="alpha-route-panel" hidden></details>
-          <details id="alpha-sharing-panel" hidden>
-            <summary>共有先を管理</summary>
-            <form id="alpha-sharing-search">
-              <label>ユーザー名 <input type="search" name="query" maxlength="50"></label>
-              <button type="submit">検索</button>
-            </form>
-            <p id="alpha-sharing-status" role="status"></p>
-            <ul id="alpha-sharing-users"></ul>
-          </details>
           <button id="road-info-recovery" type="button" hidden style="margin:8px;padding:12px;border-radius:12px;">未送信の地点情報を確認</button>
           <div class="meta">
             <div class="meta-controls">
@@ -347,7 +338,6 @@
     <script src="../changelog.js?v=1.30.16"></script>
   <script src="map.js?v=1.30.16"></script>
     <script src="../pwa.js"></script>
-    <script src="alpha-sharing-panel.js" defer></script>
     <script src="../alpha-publication.js" defer></script>
     <script src="alpha-routes.js" defer></script>
     <!-- 地点情報投稿完了などを画面上端で通知するトースト -->

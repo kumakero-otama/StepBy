@@ -1,10 +1,10 @@
 "use strict";
-(() => {
+window.StepByMountAlphaSharingPanel = (panel, onChange) => {
   if (window.APP_CONFIG?.ENVIRONMENT !== "alpha") return;
-  const panel = document.getElementById("alpha-sharing-panel");
-  const form = document.getElementById("alpha-sharing-search");
-  const status = document.getElementById("alpha-sharing-status");
-  const list = document.getElementById("alpha-sharing-users");
+  panel.innerHTML = '<summary>共有先を管理</summary><form><label>ユーザー名 <input type="search" name="query" maxlength="50"></label> <button type="submit">検索</button></form><p role="status"></p><ul></ul>';
+  const form = panel.querySelector("form");
+  const status = panel.querySelector('[role="status"]');
+  const list = panel.querySelector("ul");
   if (!panel || !form || !status || !list) return;
   const send = (path, options) => window.AuthToken.authFetch("/api/alpha-sharing/" + path, options);
   let version = 0;
@@ -31,6 +31,7 @@
               const saved = await send("contact",{method:"POST",headers:{"Content-Type":"application/json"},
                 body:JSON.stringify({peerId:user.id,kind,enabled:!user[kind]})});
               if (!saved.ok) throw Error();
+              onChange?.();
               await load();
             } catch { status.textContent = "設定を保存できませんでした。"; }
             finally { button.disabled = false; }
@@ -46,4 +47,4 @@
   }
   form.addEventListener("submit", event => {event.preventDefault(); void load();});
   panel.addEventListener("toggle", () => {if (panel.open) void load();});
-})();
+};

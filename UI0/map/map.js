@@ -2204,7 +2204,7 @@ async function loadCurrentUserProStatus() {
   document.documentElement.classList.toggle("is-pro-mode", isCurrentUserPro);
   if (window.APP_CONFIG?.ENVIRONMENT === "alpha") {
     updateAlphaPrivateMapControl();
-    for (const id of ["alpha-route-panel", "alpha-sharing-panel"]) {
+    for (const id of ["alpha-route-panel"]) {
       const panel = document.getElementById(id);
       if (panel) {
         panel.hidden = !isCurrentUserPro;

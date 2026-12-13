@@ -890,8 +890,24 @@ function renderAlphaPointSharing(point) {
   status.setAttribute("role", "status");
   const change = document.createElement("button");
   change.type = "button";
-  const isPublic = point.publicationLevel === 1;
-  change.textContent = isPublic ? "非公開にする" : "StepByに公開する";
+  let isPublic = point.publicationLevel === 1;
+  const publicRow = document.createElement("div");
+  publicRow.className = "point-publication-row";
+  const label = document.createElement("span");
+  label.id = "point-publication-label";
+  label.textContent = "StepBy内に公開";
+  const switches = document.createElement("span");
+  switches.className = "point-publication-switch-group";
+  const off = document.createElement("span"), on = document.createElement("span");
+  off.textContent = "OFF";
+  on.textContent = "ON";
+  off.setAttribute("aria-hidden","true");
+  on.setAttribute("aria-hidden","true");
+  change.setAttribute("role","switch");
+  change.setAttribute("aria-labelledby",label.id);
+  change.setAttribute("aria-checked",String(isPublic));
+  switches.append(off,change,on);
+  publicRow.append(label,switches);
   change.onclick = async () => {
     change.disabled = true;
     try {
@@ -904,7 +920,11 @@ function renderAlphaPointSharing(point) {
         status.textContent = result.error === "private_media_not_available"
           ? "写真付きの地点は現在、非公開に変更できません。"
           : "公開範囲を変更できませんでした。";
-      } else loadRoadInfoDetail();
+      } else {
+        isPublic = !isPublic;
+        change.setAttribute("aria-checked",String(isPublic));
+        status.textContent = "公開範囲を保存しました。";
+      }
     } catch { status.textContent = "公開範囲を変更できませんでした。"; }
     finally { change.disabled = false; }
   };
@@ -943,14 +963,23 @@ function renderAlphaPointSharing(point) {
     } catch { status.textContent = "共有を解除できませんでした。"; }
     finally { unshare.disabled = false; }
   };
-  section.append(title,change,pick,share,unshare,status);
+  const manage = document.createElement("details");
+  const refreshRecipients = async () => {
+    try {
+      const response = await authFetch("/api/alpha-sharing/users?q=");
+      if (!response.ok) throw Error();
+      const previous = pick.value;
+      pick.replaceChildren(new Option("ブックマークした共有先を選ぶ",""));
+      for (const user of (await response.json()).users) {
+        if (user.bookmarked) pick.add(new Option(user.username || "名前未設定",String(user.id)));
+      }
+      pick.value = Array.from(pick.options).some(option => option.value === previous) ? previous : "";
+    } catch {status.textContent = "共有先を取得できませんでした。";}
+  };
+  window.StepByMountAlphaSharingPanel?.(manage,refreshRecipients);
+  section.append(title,publicRow,pick,share,unshare,manage,status);
   (document.querySelector("main") || document.body).append(section);
-  void authFetch("/api/alpha-sharing/users?q=").then(async response => {
-    if (!response.ok) throw Error();
-    for (const user of (await response.json()).users) {
-      if (user.bookmarked) pick.add(new Option(user.username || "名前未設定",String(user.id)));
-    }
-  }).catch(() => {status.textContent = "共有先を取得できませんでした。";});
+  void refreshRecipients();
 }
 
 // URLのpointIdを使って詳細APIを呼び出し、画面に反映する。
