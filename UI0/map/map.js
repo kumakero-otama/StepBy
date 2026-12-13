@@ -980,7 +980,7 @@ let alphaPrivateMapEnabled = false;
 
 function alphaMapVisibility() {
   if (window.APP_CONFIG?.ENVIRONMENT !== "alpha" || !isCurrentUserPro) return null;
-  return alphaPrivateMapEnabled ? "my-private" : "public";
+  return alphaPrivateMapEnabled ? "with-private" : "public";
 }
 
 function updateAlphaPrivateMapControl() {
@@ -1000,11 +1000,11 @@ function updateAlphaPrivateMapControl() {
   const toggle = document.createElement("input");
   toggle.type = "checkbox";
   toggle.setAttribute("role", "switch");
-  toggle.setAttribute("aria-label", english ? "My private map information" : "自分の非公開情報");
+  toggle.setAttribute("aria-label", english ? "Include private and shared information" : "非公開・共有情報も表示");
   const caption = document.createElement("span");
   const updateCaption = () => {
     caption.textContent = toggle.checked
-      ? (english ? "Showing: my private information" : "表示中：自分の非公開情報のみ")
+      ? (english ? "Showing: public, my private and shared information" : "表示中：公開＋自分の非公開＋受け取った共有")
       : (english ? "Showing: public information" : "表示中：公開情報のみ");
   };
   updateCaption();
@@ -1013,7 +1013,6 @@ function updateAlphaPrivateMapControl() {
     updateCaption();
     clearAllRecordsFromMap();
     clearRoadInfoPointsFromMap();
-    clearOsmTactileWaysFromMap();
     hideTactileSessionCard();
     applyMapInfoVisibility();
   };
@@ -1481,7 +1480,7 @@ function shouldShowAppTactile() {
 }
 
 function shouldShowOsmTactile() {
-  return isMapInfoEnabled() && mapDisplaySettings.showOsmTactile && alphaMapVisibility() !== "my-private";
+  return isMapInfoEnabled() && mapDisplaySettings.showOsmTactile;
 }
 
 function shouldShowRoadInfo() {
