@@ -354,6 +354,9 @@
     }},{id:"1.30.17-alpha.path-sharing-card",text:{
       ja:"自分の道情報の詳細カードで、フルモードなら公開範囲の変更と共有先の追加・解除ができます。",
       en:"In full mode, your path detail card can change visibility and add or remove recipients."
+    }},{id:"1.30.17-alpha.common-sharing-ui",text:{
+      ja:"道情報・地点情報の記録時と詳細画面で、共通の公開スイッチと名前検索を使えるようにしました。",
+      en:"Path and place forms and detail views now use the same visibility switch and recipient search."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

@@ -32,7 +32,7 @@ function setup(environment = "alpha") {
         : [{id:"43",username:"Test search",bookmarked:false}]} : defaults};
     }}
   };
-  vm.runInNewContext(source, {
+  const context = vm.createContext({
     window,
     URLSearchParams,
     setTimeout:callback=>callback(),
@@ -45,6 +45,8 @@ function setup(environment = "alpha") {
       getElementById:id => mounts[id.replace(/^alpha-(?:publication-)?/,"")]
     }
   });
+  vm.runInContext(fs.readFileSync("UI0/alpha-sharing-controls.js","utf8"),context);
+  vm.runInContext(source,context);
   return {window,mounts,calls,setDefaults:value => {defaults = value;}};
 }
 
@@ -56,7 +58,8 @@ function setup(environment = "alpha") {
   await assert.rejects(() => window.StepByAlphaPointPublication(0), /確認してから/);
   assert.equal((await window.StepByAlphaPointPublication(0)).publicationLevel, 0);
   await assert.rejects(() => window.StepByAlphaPointPublication(1), /写真を外す/);
-  const [pointToggle,,pointNotice] = mounts["point-publication"].children[0].children;
+  const [,pointGroup,pointNotice] = mounts["point-publication"].children[0].children;
+  const pointToggle=pointGroup.children[1].children[0];
   assert.equal(pointNotice.textContent,"");
   pointToggle.checked = true;
   pointToggle.listeners.change();
@@ -65,18 +68,19 @@ function setup(environment = "alpha") {
   const [bookmarkLabel,searchBox] = mounts["point-publication"].children[1].children[0].children;
   const share = bookmarkLabel.children[1];
   assert.deepEqual(share.children.map(option=>option.value),["","42"]);
-  const input = searchBox.children[0].children[1];
+  const input = searchBox.children[0];
   input.value="Test search";
   await input.listeners.input();
   await new Promise(setImmediate);
   assert.ok(calls.some(call=>call.path.endsWith("q=Test+search")));
-  searchBox.children[2].children[0].onclick();
+  await searchBox.children[3].children[0].children[0].onclick();
   assert.equal((await window.StepByAlphaPointPublication(0)).sharePeerId,"43");
 
   assert.equal((await window.StepByAlphaTracePublication(false))(), 2);
   const trace = await window.StepByAlphaTracePublication(true);
   assert.equal(trace(), 0);
-  const [traceToggle,,traceNotice] = mounts["trace-publication"].children[0].children;
+  const [,traceGroup,traceNotice] = mounts["trace-publication"].children[0].children;
+  const traceToggle=traceGroup.children[1].children[0];
   traceToggle.checked = true;
   traceToggle.listeners.change();
   assert.equal(traceNotice.textContent,"この記録はStepByに公開されます。");
@@ -84,6 +88,12 @@ function setup(environment = "alpha") {
   traceToggle.checked = false;
   traceToggle.listeners.change();
   assert.equal(traceNotice.textContent,"");
+  const traceSearch=mounts["trace-publication"].children[2];
+  traceSearch.children[0].value="Test search";
+  traceSearch.children[0].listeners.input();
+  await new Promise(setImmediate);
+  await traceSearch.children[3].children[0].children[0].onclick();
+  assert.equal(mounts["trace-publication"].children[1].children[1].value,"43");
 
   const [trigger,panel] = mounts.settings.children;
   assert.equal(panel.hidden,true);

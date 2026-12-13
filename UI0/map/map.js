@@ -560,12 +560,9 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
       </button>
     </div>
     ${window.APP_CONFIG?.ENVIRONMENT === "alpha" && isCurrentUserPro && canEditOwnSession && sessionInfo
-      ? `<section class="alpha-session-sharing" data-session-id="${escapeHtml(sessionId)}">
-        ${!osmPublished && sessionInfo.canSetPublication
-          ? `<div class="session-publication-row"><span id="session-publication-label">StepBy内に公開</span>
-              <span class="session-publication-switch">OFF <button type="button" role="switch" aria-labelledby="session-publication-label"
-                aria-checked="${sessionInfo.isPublic === true}"></button> ON</span></div>`
-          : publicationBadge}
+      ? `<section class="alpha-session-sharing" data-session-id="${escapeHtml(sessionId)}"
+          data-can-publish="${!osmPublished && sessionInfo.canSetPublication === true}" data-public="${sessionInfo.isPublic === true}">
+        ${!osmPublished && sessionInfo.canSetPublication ? "" : publicationBadge}
         </section>`
       : publicationBadge}
     <div class="tactile-session-card-tags">${buildTactileSessionTagsHtml(sessionInfo && sessionInfo.tags)}</div>

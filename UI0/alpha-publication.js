@@ -23,7 +23,7 @@
     }
   })[lang] || {
     title:"地図の公開範囲", tactile:"点字ブロックをStepByに公開する",
-    location:"地点情報をStepByに公開する", point:"StepByに公開する",
+    location:"地点情報をStepByに公開する", point:"StepBy内に公開",
     hint:"変更はこれから保存する記録にだけ適用されます。", loading:"公開設定を読み込み中…",
     failure:"公開設定を取得できませんでした。もう一度お試しください。",
     review:"公開設定を確認してから、もう一度「投稿する」を押してください。",
@@ -39,14 +39,9 @@
     return data;
   }
   function toggle(labelText) {
-    const row = document.createElement("label");
-    row.style.cssText = "display:flex;align-items:center;gap:.5em;padding:.25em 0";
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.style.accentColor = "#238c80";
-    input.disabled = true;
-    row.append(input, labelText);
-    return { row, input };
+    const control = window.StepBySharingControls.publicationSwitch(labelText);
+    control.input.disabled = true;
+    return control;
   }
   function status() {
     const node = document.createElement("p");
@@ -199,66 +194,6 @@
     return {share,shareLabel,addUser};
   }
 
-  function pointShareSearch(share, addUser) {
-    const ja = lang === "ja";
-    const box = document.createElement("div");
-    const input = document.createElement("input");
-    input.type = "search";
-    input.placeholder = ja ? "ユーザー名で検索" : "Search by username";
-    input.setAttribute("aria-label",input.placeholder);
-    input.style.cssText = "width:100%;min-width:0;box-sizing:border-box;";
-    const feedback = status();
-    const results = document.createElement("div");
-    let version = 0;
-    let timer;
-    async function search() {
-      const request = ++version;
-      const q = input.value.trim();
-      results.replaceChildren();
-      if (!q) { feedback.textContent = ""; return; }
-      feedback.textContent = ja ? "検索中…" : "Searching…";
-      try {
-        const response = await window.AuthToken.authFetch("/api/alpha-sharing/users?" + new URLSearchParams({q}));
-        if (!response.ok) throw Error();
-        const {users} = await response.json();
-        if (request !== version) return;
-        for (const user of users.filter(item => !item.blocked)) {
-          const choose = document.createElement("button");
-          choose.type = "button";
-          choose.textContent = user.username;
-          choose.onclick = () => {
-            share.value = addUser(user);
-            results.replaceChildren();
-            input.value = "";
-            feedback.textContent = ja ? "共有先に選択しました。" : "Recipient selected.";
-          };
-          results.append(choose);
-        }
-        feedback.textContent = results.children.length ? (ja ? "名前を選ぶと共有先に設定されます。" : "Choose a name to select the recipient.")
-          : (ja ? "該当するユーザーはいません。" : "No users found.");
-      } catch {
-        if (request === version) feedback.textContent = ja ? "検索できませんでした。もう一度お試しください。" : "Search failed. Try again.";
-      }
-    }
-    input.addEventListener("input", () => {
-      ++version;
-      results.replaceChildren();
-      feedback.textContent = "";
-      clearTimeout(timer);
-      if (input.value.trim()) timer = setTimeout(search,300);
-    });
-    input.addEventListener("keydown", event => {
-      if (event.key !== "Enter" || event.isComposing) return;
-      event.preventDefault();
-      clearTimeout(timer);
-      void search();
-    });
-    const label = document.createElement("label");
-    label.append(ja ? "ユーザー検索" : "Find users",input);
-    box.append(label,feedback,results);
-    return box;
-  }
-
   const pointMount = document.getElementById("alpha-point-publication");
   if (pointMount) {
     const point = toggle(copy.point);
@@ -269,7 +204,9 @@
     const fields = document.createElement("div");
     fields.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.75rem;align-items:start;";
     share.style.cssText = "display:block;width:100%;min-width:0;";
-    fields.append(shareLabel,pointShareSearch(share,addUser));
+    fields.append(shareLabel,window.StepBySharingControls.recipientSearch({
+      onSelect:user => {share.value=addUser(user);}
+    }));
     recipients.append(fields);
     pointMount.append(point.row, recipients, feedback);
     point.row.hidden = recipients.hidden = true;
@@ -315,10 +252,10 @@
   const traceMount = document.getElementById("alpha-trace-publication");
   if (traceMount) {
     window.StepByAlphaTracePublication = isPro => {
-      const {share,shareLabel} = sharePicker();
+      const {share,shareLabel,addUser} = sharePicker();
       share.id = "alpha-trace-share-peer";
       if (!isPro) {
-        traceMount.replaceChildren(shareLabel);
+        traceMount.replaceChildren();
         return Promise.resolve(() => 2);
       }
       // チェック欄は保存する記録ごとに初期化し、前回の選択を引き継がない。
@@ -327,7 +264,9 @@
       selected.row.dataset.alphaTracePublic = "true";
       const feedback = status();
       feedback.textContent = copy.loading;
-      traceMount.replaceChildren(selected.row, shareLabel, feedback);
+      traceMount.replaceChildren(selected.row,shareLabel,window.StepBySharingControls.recipientSearch({
+        onSelect:user => {share.value=addUser(user);}
+      }),feedback);
       return getDefaults().then(data => {
         if (!data.is_pro) throw new Error(copy.failure);
         selected.input.checked = data.tactile_level === 2;

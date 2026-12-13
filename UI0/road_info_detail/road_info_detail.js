@@ -888,27 +888,10 @@ function renderAlphaPointSharing(point) {
   title.textContent = "公開・共有";
   const status = document.createElement("p");
   status.setAttribute("role", "status");
-  const change = document.createElement("button");
-  change.type = "button";
   let isPublic = point.publicationLevel === 1;
-  const publicRow = document.createElement("div");
-  publicRow.className = "point-publication-row";
-  const label = document.createElement("span");
-  label.id = "point-publication-label";
-  label.textContent = "StepBy内に公開";
-  const switches = document.createElement("span");
-  switches.className = "point-publication-switch-group";
-  const off = document.createElement("span"), on = document.createElement("span");
-  off.textContent = "OFF";
-  on.textContent = "ON";
-  off.setAttribute("aria-hidden","true");
-  on.setAttribute("aria-hidden","true");
-  change.setAttribute("role","switch");
-  change.setAttribute("aria-labelledby",label.id);
-  change.setAttribute("aria-checked",String(isPublic));
-  switches.append(off,change,on);
-  publicRow.append(label,switches);
-  change.onclick = async () => {
+  const {row:publicRow,input:change} = window.StepBySharingControls.publicationSwitch("StepBy内に公開");
+  change.checked = isPublic;
+  change.onchange = async () => {
     change.disabled = true;
     try {
       const response = await authFetch("/api/road-info", {
@@ -922,25 +905,17 @@ function renderAlphaPointSharing(point) {
           : "公開範囲を変更できませんでした。";
       } else {
         isPublic = !isPublic;
-        change.setAttribute("aria-checked",String(isPublic));
+        change.checked = isPublic;
         status.textContent = "公開範囲を保存しました。";
       }
     } catch { status.textContent = "公開範囲を変更できませんでした。"; }
-    finally { change.disabled = false; }
+    finally { change.checked = isPublic; change.disabled = false; }
   };
-  const search = document.createElement("input");
-  search.type = "search";
-  search.maxLength = 50;
-  search.placeholder = "共有先を選ぶ";
-  search.setAttribute("aria-label","共有先を選ぶ");
-  const matches = document.createElement("ul");
-  matches.className = "point-share-list";
   const heading = document.createElement("h3");
   heading.textContent = "現在の共有先";
   const recipients = document.createElement("ul");
   recipients.className = "point-share-list";
   const names = new Set();
-  let revision = 0, searchTimer;
   const api = "/api/alpha-sharing/";
   async function changeGrant(peerId,remove) {
     const response = await authFetch(api + (remove ? "ungrant" : "grant"), {
@@ -984,47 +959,11 @@ function renderAlphaPointSharing(point) {
       }
     } catch { status.textContent = "共有先一覧を取得できませんでした。"; }
   }
-  async function searchUsers(request) {
-    try {
-      const response = await authFetch(api+"users?"+new URLSearchParams({q:search.value.trim()}));
-      if (!response.ok) throw Error();
-      const {users} = await response.json();
-      if (request !== revision) return;
-      for (const user of users) {
-        if (user.blocked || names.has(String(user.id))) continue;
-        const row = document.createElement("li");
-        const select = document.createElement("button");
-        select.type = "button";
-        select.textContent = user.username;
-        select.setAttribute("aria-label",user.username+"に共有する");
-        select.onclick = async () => {
-          select.disabled = true;
-          try {
-            await changeGrant(user.id,false);
-            ++revision;
-            search.value = "";
-            matches.replaceChildren();
-            status.textContent = "共有しました。";
-            await refreshRecipients();
-          } catch { status.textContent = "共有できませんでした。"; }
-          finally { select.disabled = false; }
-        };
-        row.append(select);
-        matches.append(row);
-      }
-    } catch { if (request === revision) status.textContent = "ユーザーを検索できませんでした。"; }
-  }
-  function queueSearch() {
-    const request = ++revision;
-    matches.replaceChildren();
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => void searchUsers(request),250);
-  }
-  search.addEventListener("input",queueSearch);
-  search.addEventListener("focus",queueSearch);
-  const hint = document.createElement("p");
-  hint.textContent = "名前を選ぶと、その人に共有します。";
-  section.append(title,publicRow,search,hint,matches,heading,recipients,status);
+  const search = window.StepBySharingControls.recipientSearch({saved:true,exclude:id=>names.has(id),onSelect:async user=>{
+    await changeGrant(user.id,false);
+    await refreshRecipients();
+  }});
+  section.append(title,publicRow,search,heading,recipients,status);
   (document.querySelector("main") || document.body).append(section);
   void refreshRecipients();
 }
