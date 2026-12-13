@@ -414,6 +414,9 @@
     }},{id:"1.30.17-alpha.split-publication-and-sharing",text:{
       ja:"道情報・地点情報の公開設定とユーザーへの共有を分け、共有ボタンから相手を選べるようにしました。",
       en:"Separated public visibility from sharing with individual users on path and place screens."
+    }},{id:"1.30.17-alpha.publication-lock-icon",text:{
+      ja:"道情報・地点情報の「公開設定」に鍵付きの目のアイコンを追加しました。",
+      en:"Added a visibility lock icon to path and place publication settings."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

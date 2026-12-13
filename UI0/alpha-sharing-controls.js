@@ -258,6 +258,11 @@
       title.className="section-label";
       icon.className="section-label-icon";
       icon.setAttribute("aria-hidden","true");
+      const image=element("img");
+      image.src="../assets/displays/publication_lock_green.png";
+      image.alt="";
+      image.width=image.height=20;
+      icon.append(image);
       title.append(icon,element("span","公開設定"));
       heading.append(title);
       const fields=element("fieldset");
