@@ -159,29 +159,29 @@
 
   async function applyGlobalProBadge() {
     const titleEl = document.querySelector(".app-bar .app-bar-title");
-    if (!titleEl) {
+    if (!titleEl && !document.querySelector(".map-app-bar-actions")) {
       return;
     }
 
-    let badgeEl = titleEl.querySelector(".pro-badge");
-    if (!badgeEl) {
+    let badgeEl = titleEl?.querySelector(".pro-badge");
+    if (titleEl && !badgeEl) {
       badgeEl = document.createElement("span");
       badgeEl.className = "pro-badge";
       badgeEl.textContent = "PRO";
       titleEl.appendChild(badgeEl);
     }
-    badgeEl.style.display = "none";
+    if (badgeEl) badgeEl.style.display = "none";
 
     const cachedUser = loadCachedProfileUser();
     if (cachedUser && typeof cachedUser.isPro === "boolean") {
-      badgeEl.style.display = cachedUser.isPro ? "inline-flex" : "none";
+      if (badgeEl) badgeEl.style.display = cachedUser.isPro ? "inline-flex" : "none";
       renderAlphaRouteNav(cachedUser.isPro && Boolean(getAccessToken()));
     }
 
     try {
       const res = await authFetch("/api/pro-status", { cache: "no-store" });
       if (!res.ok) {
-        badgeEl.style.display = "none";
+        if (badgeEl) badgeEl.style.display = "none";
         if (res.status === 401 || res.status === 403) renderAlphaRouteNav(false);
         return;
       }
@@ -191,9 +191,9 @@
         saveCachedProfileUserIsPro(isPro);
         renderAlphaRouteNav(isPro);
       }
-      badgeEl.style.display = isPro === true ? "inline-flex" : "none";
+      if (badgeEl) badgeEl.style.display = isPro === true ? "inline-flex" : "none";
     } catch {
-      if (!(cachedUser && typeof cachedUser.isPro === "boolean")) {
+      if (badgeEl && !(cachedUser && typeof cachedUser.isPro === "boolean")) {
         badgeEl.style.display = "none";
       }
     }

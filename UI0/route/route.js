@@ -7,6 +7,12 @@
   const save=byId("route-share-save"),cancel=byId("route-share-cancel"),share=byId("route-share");
   const dialogStatus=byId("route-share-status");
   const saveStatus=byId("route-save-status"),retry=byId("route-save-retry");
+  const library=byId("route-library"),libraryList=byId("route-library-list");
+  const libraryStatus=byId("route-library-status"),edit=byId("route-edit");
+  const libraryPreviews=[];
+  const sources=new Map();
+  const routeOnlyLayers=new Set();
+  let mainMap, activeRoute=null, itemsLocked=false, switching=false;
   if(typeof ResizeObserver==="function"){
     new ResizeObserver(()=>{
       if(!actions.hidden)document.documentElement.style.setProperty("--route-footer-height",actions.offsetHeight+"px");
@@ -84,7 +90,7 @@
     preview.className="route-thumb";
     preview.setAttribute("aria-hidden","true");
     container.className="route-thumb-map";
-    preview.append(thumbnail(record),container);
+    preview.append(thumbnail(record.segments?.[0]||record),container);
     let map;
     const mount=()=>{
       const options={zoomControl:false,attributionControl:false,dragging:false,keyboard:false,
@@ -97,11 +103,17 @@
       tiles.once("tileload",()=>preview.classList.add("has-map"));
       tiles.addTo(map);
       const style={color:palette.active,interactive:false};
-      const layer=record.kind==="place"?L.marker(record.coords[0],{icon:pinIcon(),interactive:false,keyboard:false})
+      const layer=record.segments?L.featureGroup(record.segments.map(segment=>{
+        if(segment.kind==="place")return L.marker(segment.coords[0],{icon:pinIcon(),interactive:false,keyboard:false});
+        return segment.coords.every(p=>p[0]===segment.coords[0][0]&&p[1]===segment.coords[0][1])
+          ?L.circleMarker(segment.coords[0],{...style,radius:3,fillOpacity:1})
+          :L.polyline(segment.coords,{...style,weight:3});
+      })):record.kind==="place"?L.marker(record.coords[0],{icon:pinIcon(),interactive:false,keyboard:false})
         : stationary?L.circleMarker(record.coords[0],{...style,radius:3,fillOpacity:1})
         : L.polyline(record.coords,{...style,weight:4});
       layer.addTo(map);
-      if(record.kind==="place")layer.getElement()?.style.setProperty("--route-pin-color",palette.active);
+      if(record.segments)layer.eachLayer(item=>item.getElement()?.style.setProperty("--route-pin-color",palette.active));
+      else if(record.kind==="place")layer.getElement()?.style.setProperty("--route-pin-color",palette.active);
     };
     return {preview,start(){
       if(thumbnailObserver){thumbnailMounts.set(preview,mount);thumbnailObserver.observe(preview);}
@@ -141,6 +153,7 @@
       copy.append(title,detail);
       const remove=document.createElement("button");
       remove.type="button";remove.className="route-remove";remove.textContent="外す";
+      remove.disabled=itemsLocked;
       remove.setAttribute("aria-label",record.title+"を外す");
       remove.onclick=()=>toggle(record);
       const preview=makeMapThumbnail(record);
@@ -151,6 +164,7 @@
     }
   }
   function toggle(record) {
+    if(itemsLocked){status.textContent="閲覧できない元記録を含むため、経路名のみ変更できます。";return;}
     if(selected.has(record.key)) selected.delete(record.key);
     else if(selected.size<100)selected.set(record.key,record);
     else {status.textContent="選択できるのは100件までです。";return;}
@@ -160,11 +174,12 @@
   function snapshot(){
     return {name:name.value.trim(),items:[...selected.values()].map(record=>record.ref)};
   }
+  function validDraft(draft) {return Boolean(draft.name&&(draft.items.length||routeId&&itemsLocked));}
   function saveRoute(recipientIds) {
     clearTimeout(timer);
     pending=pending.then(async()=>{
       const draft=snapshot(),key=JSON.stringify(draft);
-      if(!draft.name||!draft.items.length){
+      if(!validDraft(draft)){
         saveStatus.textContent=routeId?"経路名と地図情報が必要です。最後に保存した内容は保持されています。":"経路名を入力し、地図情報を選ぶと自動保存されます。";
         return false;
       }
@@ -172,8 +187,11 @@
       retry.hidden=true;
       saveStatus.textContent="自動保存中…";
       try {
+        const previous=lastSaved&&JSON.parse(lastSaved);
+        const itemsChanged=!routeId||JSON.stringify(previous?.items)!==JSON.stringify(draft.items);
         const result=await request(api+"routes",{action:routeId?"update":"create",...(routeId?{routeId}:{}),
-          ...draft,...(recipientIds?{recipientIds}:{})});
+          name:draft.name,...(!itemsLocked&&itemsChanged?{items:draft.items}:{}),
+          ...(recipientIds?routeId?{replaceRecipientIds:recipientIds}:{recipientIds}:{})});
         routeId=result.id;
         lastSaved=key;
         if(JSON.stringify(snapshot())===key)saveStatus.textContent="経路をアプリに保存しました（自動保存）";
@@ -200,23 +218,111 @@
   retry.onclick=()=>void saveRoute();
   window.addEventListener("beforeunload",event=>{
     const draft=snapshot();
-    if(draft.name&&draft.items.length&&JSON.stringify(draft)!==lastSaved){
+    if(validDraft(draft)&&JSON.stringify(draft)!==lastSaved){
       event.preventDefault();event.returnValue="";
     }
   });
-  let recipients=new Set();
+  function recordFor(item) {
+    const kind=item.sessionId?"path":"place",id=item.sessionId||item.pointId;
+    const key=kind+":"+id;
+    if(sources.has(key))return sources.get(key);
+    const coords=kind==="path"?pathCoordinates({geom_geojson:item.geometry})
+      :item.geometry?.type==="Point"?[[item.geometry.coordinates[1],item.geometry.coordinates[0]]]:[];
+    if(!coords.length||!coords.every(([lat,lng])=>Number.isFinite(lat)&&Number.isFinite(lng)))return null;
+    return {key,kind,coords,ref:item.sessionId?{sessionId:id}:{pointId:id},
+      title:kind==="path"?"道情報":"地点情報",createdAt:item.createdAt,mine:item.mine,routeOnly:true};
+  }
+  async function switchRoute(route) {
+    if(switching)return;
+    switching=true;
+    libraryList.inert=true;
+    byId("route-new").disabled=true;
+    try {
+      const draft=snapshot(),dirty=JSON.stringify(draft)!==lastSaved;
+      if(dirty&&validDraft(draft)){
+        if(!await saveRoute()){libraryStatus.textContent="今の経路を保存してから切り替えてください。";return;}
+      } else if(dirty&&(draft.name||draft.items.length||routeId)&&
+          !window.confirm("保存されていない入力を取り消して切り替えますか？"))return;
+      clearTimeout(timer);
+      const old=[...selected.values()];
+      selected.clear();
+      for(const record of routeOnlyLayers)record.layer.remove();
+      routeOnlyLayers.clear();
+      for(const record of old)if(!record.routeOnly)paint(record);
+      itemsLocked=false;
+      updateSelection();
+      activeRoute=route;
+      routeId=route?.id||null;
+      name.value=route?.name||"";
+      const records=(route?.items||[]).map(recordFor).filter(Boolean);
+      itemsLocked=Boolean(route?.hasHiddenItems||records.length!==(route?.items.length||0));
+      for(const record of records){
+        if(record.routeOnly){addSourceLayer(record);routeOnlyLayers.add(record);}
+        selected.set(record.key,record);paint(record);
+      }
+      updateSelection();
+      lastSaved=JSON.stringify(snapshot());
+      retry.hidden=true;
+      share.hidden=Boolean(route&&!route.canManage);
+      status.textContent=itemsLocked?"閲覧できない元記録を含むため、経路名のみ変更できます。"
+        :route&&!route.canManage?"共有された経路を編集しています。共有先は作成者が変更できます。":"";
+      saveStatus.textContent=route?"保存済みの経路を編集中です。変更は自動保存されます。":"経路名を入力し、地図情報を選ぶと自動保存されます。";
+      if(records.length)mainMap.fitBounds(records.flatMap(record=>record.coords),{padding:[22,22],maxZoom:17});
+      library.close();
+    } finally {switching=libraryList.inert=byId("route-new").disabled=false;}
+  }
+  edit.onclick=async()=>{
+    libraryList.replaceChildren();
+    libraryStatus.textContent="経路を読み込んでいます…";
+    byId("route-library-attribution").hidden=true;
+    library.showModal();
+    try {
+      const {routes}=await request(api+"routes");
+      if(!library.open)return;
+      libraryStatus.textContent=routes.length?"":"作成・共有された経路はまだありません。";
+      for(const route of routes){
+        const row=document.createElement("li"),button=document.createElement("button");
+        button.type="button";button.className="route-library-row";button.onclick=()=>void switchRoute(route);
+        const segments=route.items.map(recordFor).filter(Boolean);
+        if(segments.length){
+          const small=makeMapThumbnail({kind:"path",coords:segments.flatMap(record=>record.coords),segments});
+          libraryPreviews.push(small);button.append(small.preview);
+          byId("route-library-attribution").hidden=false;
+        }
+        const copy=document.createElement("span"),title=document.createElement("strong");
+        copy.className="route-item-copy";title.textContent=route.name;
+        const date=document.createElement("small");
+        date.textContent=formatDate(route.createdAt)||"作成日時不明";
+        const owner=document.createElement("small");owner.className="route-library-owner";
+        if(route.ownerIcon){
+          const icon=document.createElement("img");icon.src=route.ownerIcon;icon.alt="";icon.referrerPolicy="no-referrer";
+          icon.onerror=()=>icon.remove();owner.append(icon);
+        }
+        owner.append(route.ownerName||(route.canManage?"自分":"共有元のユーザー"));
+        copy.append(title,date,owner);button.append(copy);row.append(button);libraryList.append(row);
+      }
+      libraryPreviews.forEach(preview=>preview.start());
+    } catch {libraryStatus.textContent="経路を読み込めませんでした。";}
+  };
+  byId("route-library-close").onclick=()=>library.close();
+  byId("route-new").onclick=()=>void switchRoute(null);
+  library.addEventListener("close",()=>{libraryPreviews.splice(0).forEach(preview=>preview.remove());});
+  let recipients=new Map();
   share.onclick=()=>{
     if(!name.value.trim()){name.value="";name.reportValidity();return;}
-    if(!selected.size){status.textContent="地図から経路に含める情報を選んでください。";return;}
-    recipients=new Set();
+    if(!validDraft(snapshot())){status.textContent="地図から経路に含める情報を選んでください。";return;}
+    if(activeRoute&&!activeRoute.canManage)return;
+    const current=activeRoute?.recipients||[];
+    recipients=new Map(current.map(user=>[String(user.id),user]));
+    const changed=()=>{save.disabled=!routeId&&!recipients.size;};
     save.disabled=true;
     dialogStatus.textContent="";
     picker.replaceChildren(window.StepBySharingControls.recipientSearch({
-      saved:true,onSelect:user=>{
+      saved:true,loadSelected:async()=>current,onSelect:user=>{
         if(recipients.size>=30)throw Error();
-        recipients.add(String(user.id));
-        save.disabled=false;
-      },onRemove:user=>{recipients.delete(String(user.id));save.disabled=!recipients.size;}
+        recipients.set(String(user.id),user);
+        changed();
+      },onRemove:user=>{recipients.delete(String(user.id));changed();}
     }));
     dialog.showModal();
   };
@@ -225,9 +331,10 @@
     save.disabled=cancel.disabled=true;
     picker.inert=true;
     try {
-      if(!await saveRoute([...recipients]))return;
+      if(!await saveRoute([...recipients.keys()]))return;
+      activeRoute={...activeRoute,canManage:true,recipients:[...recipients.values()]};
       dialog.close();
-      status.textContent="選んだユーザーに経路を共有しました。";
+      status.textContent="経路の共有先を更新しました。";
     } catch(error) {
       dialogStatus.textContent=error.message==="route_recipient_unavailable"
         ?"共有できないユーザーが含まれています。共有先を見直してください。"
@@ -252,29 +359,33 @@
         ...places.points.map(row=>({key:"place:"+row.id,kind:"place",ref:{pointId:String(row.id)},
           coords:[[row.lat,row.lng]],title:row.tags?.join("・")||"地点情報",createdAt:row.createdAt,mine:owned(row.createdBy)}))
       ].filter(record=>record.coords.length&&record.coords.every(([lat,lng])=>Number.isFinite(lat)&&Number.isFinite(lng)));
-      const unique=new Map(records.map(record=>[record.key,record]));
+      for(const record of records)sources.set(record.key,record);
       form.hidden=actions.hidden=false;
-      const map=L.map("route-map",{preferCanvas:false}).setView([34.665,133.918],15);
-      L.tileLayer(tileUrl,{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+      mainMap=L.map("route-map",{preferCanvas:false}).setView([34.665,133.918],15);
+      L.tileLayer(tileUrl,{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(mainMap);
       const bounds=L.latLngBounds([]);
-      for(const record of unique.values()) {
-        const isLine=record.kind==="path"&&record.coords.some(([lat,lng])=>lat!==record.coords[0][0]||lng!==record.coords[0][1]);
-        const options={color:palette.inactive,fillColor:palette.inactive,bubblingMouseEvents:false};
-        record.layer=(record.kind==="place"
-          ? L.marker(record.coords[0],{icon:pinIcon(),keyboard:false,bubblingMouseEvents:false})
-          : isLine ? L.polyline(record.coords,{...options,weight:5})
-          : L.circleMarker(record.coords[0],{...options,radius:3,weight:0,fillOpacity:1})).addTo(map);
-        record.layer.on("click",()=>toggle(record));
-        const node=record.layer.getElement();
-        if(node) {
-          node.setAttribute("tabindex","0");node.setAttribute("role","button");node.setAttribute("aria-label",record.title);
-          node.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();toggle(record);}});
-        }
-        paint(record);record.coords.forEach(coordinate=>bounds.extend(coordinate));
+      for(const record of sources.values()) {
+        addSourceLayer(record);record.coords.forEach(coordinate=>bounds.extend(coordinate));
       }
-      if(bounds.isValid())map.fitBounds(bounds,{padding:[22,22],maxZoom:17});
-      status.textContent=unique.size?"":"経路に追加できる道情報・地点情報はまだありません。";
+      if(bounds.isValid())mainMap.fitBounds(bounds,{padding:[22,22],maxZoom:17});
+      status.textContent=sources.size?"":"経路に追加できる道情報・地点情報はまだありません。";
+      lastSaved=JSON.stringify(snapshot());
     } catch {status.textContent="地図情報を取得できませんでした。画面を再読み込みしてください。";}
+  }
+  function addSourceLayer(record) {
+    const isLine=record.kind==="path"&&record.coords.some(([lat,lng])=>lat!==record.coords[0][0]||lng!==record.coords[0][1]);
+    const options={color:palette.inactive,fillColor:palette.inactive,bubblingMouseEvents:false};
+    record.layer=(record.kind==="place"
+      ? L.marker(record.coords[0],{icon:pinIcon(),keyboard:false,bubblingMouseEvents:false})
+      : isLine ? L.polyline(record.coords,{...options,weight:5})
+      : L.circleMarker(record.coords[0],{...options,radius:3,weight:0,fillOpacity:1})).addTo(mainMap);
+    record.layer.on("click",()=>toggle(record));
+    const node=record.layer.getElement();
+    if(node) {
+      node.setAttribute("tabindex","0");node.setAttribute("role","button");node.setAttribute("aria-label",record.title);
+      node.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();toggle(record);}});
+    }
+    paint(record);
   }
   void init();
 })();

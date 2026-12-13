@@ -26,7 +26,13 @@ body { margin:0;background:var(--ui0-surface,#f2f5f6);color:var(--ui0-text-stron
 .route-save-feedback button { min-height:32px;padding:.25rem .65rem;background:#e7f2ec;color:#195d55;font-size:.875rem; }
 .route-edit { background:#dde5e8;color:#586871; }
 .route-share { display:flex;align-items:center;justify-content:center;gap:.3rem;background:#238a7f;color:#fff;cursor:pointer; }
+.route-share[hidden] { display:none; }
 .route-share img { width:22px;height:22px;object-fit:contain; }
-#route-share-dialog { width:min(30rem,calc(100% - 2rem));max-height:85vh;border:0;border-radius:1rem;padding:1rem; }
-#route-share-dialog::backdrop { background:#0006; }
-#route-share-dialog h2 { margin-top:0; }
+#route-share-dialog,#route-library { width:min(30rem,calc(100% - 2rem));max-height:85vh;border:0;border-radius:1rem;padding:1rem; }
+#route-share-dialog::backdrop,#route-library::backdrop { background:#0006; }
+#route-share-dialog h2,#route-library h2 { margin-top:0; }
+#route-library-list { list-style:none; padding:0; display:grid; gap:.5rem; }
+.route-library-row { width:100%;display:flex;align-items:center;gap:.65rem;text-align:left;font:inherit;color:inherit;background:#f4f7f7;border:1px solid #d3e0e1;border-radius:.75rem;padding:.55rem;cursor:pointer; }
+.route-library-owner { display:flex;align-items:center;gap:.35rem;margin-top:.25rem; }
+.route-library-owner img { width:22px;height:22px;border-radius:50%;object-fit:cover; }
+#route-library-attribution { font-size:.75rem;text-align:right; }

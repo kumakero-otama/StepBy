@@ -22,7 +22,7 @@ function start(page, isPro, environment = "alpha") {
   const document = {
     readyState:"complete",
     documentElement:{lang:"ja"},
-    querySelector: selector => selector.endsWith("title") ? {querySelector:()=>badge} : actions,
+    querySelector: selector => selector.endsWith("title") ? (page.startsWith("map/")?null:{querySelector:()=>badge}) : actions,
     createElement:()=>({
       classList:new Set(),attrs:{},setAttribute(key,value){ this.attrs[key]=value; },
       append(){},remove(){ nav=undefined; },
