@@ -33,7 +33,6 @@
   status.setAttribute("role","status");
   const content = element("div");
   host.append(element("summary",title),element("p",privacy),status,content);
-  host.hidden = false;
   let revision = 0;
   let candidates = [];
   let busy = false;

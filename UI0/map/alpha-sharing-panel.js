@@ -6,7 +6,6 @@
   const status = document.getElementById("alpha-sharing-status");
   const list = document.getElementById("alpha-sharing-users");
   if (!panel || !form || !status || !list) return;
-  panel.hidden = false;
   const send = (path, options) => window.AuthToken.authFetch("/api/alpha-sharing/" + path, options);
   let version = 0;
   async function load() {

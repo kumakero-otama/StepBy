@@ -2148,6 +2148,15 @@ async function loadCurrentUserProStatus() {
     isCurrentUserPro = false;
   }
   document.documentElement.classList.toggle("is-pro-mode", isCurrentUserPro);
+  if (window.APP_CONFIG?.ENVIRONMENT === "alpha") {
+    for (const id of ["alpha-route-panel", "alpha-sharing-panel"]) {
+      const panel = document.getElementById(id);
+      if (panel) {
+        panel.hidden = !isCurrentUserPro;
+        if (!isCurrentUserPro) panel.open = false;
+      }
+    }
+  }
   const badge = document.getElementById("map-pro-badge");
   if (badge) badge.hidden = !isCurrentUserPro;
 }

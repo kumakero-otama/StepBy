@@ -306,6 +306,9 @@
     }},{id:"1.30.17-alpha.osm-refresh",text:{
       ja:"OSMの点字ブロックを更新できないときも取得済みの青線を残し、取得待ちの区画は自動で再確認します。",
       en:"Previously loaded OSM lines stay visible during refresh failures, and pending tiles are checked again automatically."
+    }},{id:"1.30.17-alpha.pro-controls",text:{
+      ja:"経路情報と共有先を管理するメニューは、PROモードでのみ表示するようにしました。",
+      en:"Route and sharing-contact menus are now shown only in PRO mode."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
