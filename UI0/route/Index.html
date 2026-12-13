@@ -31,8 +31,6 @@
       <section>
         <h2><label for="route-name">経路の名前</label></h2>
         <input id="route-name" type="text" maxlength="100" required placeholder="例：駅から図書館まで">
-        <p id="route-save-status" role="status">経路名を入力し、地図情報を選ぶと自動保存されます。</p>
-        <button id="route-save-retry" type="button" hidden>保存を再試行</button>
       </section>
       <section aria-labelledby="route-items-title">
         <h2 id="route-items-title">選択した地図情報 <span id="route-item-count"></span></h2>
@@ -42,6 +40,10 @@
     </div>
   </main>
   <footer id="route-actions" class="route-actions" hidden>
+    <div class="route-save-feedback">
+      <p id="route-save-status" role="status">経路名を入力し、地図情報を選ぶと自動保存されます。</p>
+      <button id="route-save-retry" type="button" hidden>保存を再試行</button>
+    </div>
     <button class="route-edit" type="button" disabled>既存経路の編集</button>
     <button id="route-share" class="route-share" type="button"><img src="../assets/buttons/share_white.png" alt="">共有</button>
   </footer>

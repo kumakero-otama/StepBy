@@ -7,6 +7,11 @@
   const save=byId("route-share-save"),cancel=byId("route-share-cancel"),share=byId("route-share");
   const dialogStatus=byId("route-share-status");
   const saveStatus=byId("route-save-status"),retry=byId("route-save-retry");
+  if(typeof ResizeObserver==="function"){
+    new ResizeObserver(()=>{
+      if(!actions.hidden)document.documentElement.style.setProperty("--route-footer-height",actions.offsetHeight+"px");
+    }).observe(actions);
+  }
   const selected=new Map();
   const palette={inactive:"#647078",active:"#c52232"};
   const pinIcon=()=>L.divIcon({
@@ -117,10 +122,10 @@
           ...draft,...(recipientIds?{recipientIds}:{})});
         routeId=result.id;
         lastSaved=key;
-        if(JSON.stringify(snapshot())===key)saveStatus.textContent="アプリに保存しました（自動保存）";
+        if(JSON.stringify(snapshot())===key)saveStatus.textContent="経路をアプリに保存しました（自動保存）";
         return true;
       } catch(error){
-        saveStatus.textContent=key===lastSaved?"アプリに保存済みです。":"自動保存できませんでした。";
+        saveStatus.textContent=key===lastSaved?"経路はアプリに保存済みです。":"経路を自動保存できませんでした。";
         retry.hidden=key===lastSaved;
         if(recipientIds)throw error;
         return false;

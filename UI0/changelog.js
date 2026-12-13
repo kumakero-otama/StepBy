@@ -399,6 +399,9 @@
     }},{id:"1.30.17-alpha.route-map-symbols",text:{
       ja:"経路作成の地図で地点はピン、道は線の形で表示し、選択するとどちらも赤くなるようにしました。",
       en:"Route creation shows places as pins and paths as lines, both turning red when selected."
+    }},{id:"1.30.17-alpha.route-footer-save-status",text:{
+      ja:"経路の自動保存状況を画面下の固定バーに表示するようにしました。",
+      en:"Route autosave status is now visible in the fixed bottom bar."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
