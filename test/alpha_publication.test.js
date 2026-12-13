@@ -106,6 +106,14 @@ function setup(environment = "alpha") {
   await new Promise(setImmediate);
   await traceSearch.children[3].children[0].children[0].onclick();
   assert.equal(mounts["trace-publication"].children[1].value,"43");
+  let eligible=false;
+  const limited=await window.StepByAlphaTracePublication(true,()=>eligible);
+  const restricted=mounts["trace-publication"].children[0].children[1].children[1].children[0];
+  assert.equal(restricted.disabled,true);
+  assert.equal(limited(),0);
+  eligible=true;
+  window.StepByRefreshAlphaTracePublication();
+  assert.equal(restricted.disabled,false);
 
   const [trigger,panel] = mounts.settings.children;
   assert.equal(panel.hidden,true);

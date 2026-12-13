@@ -378,6 +378,9 @@
     }},{id:"1.30.17-alpha.place-posting-switch-style",text:{
       ja:"地点情報の投稿画面でも、詳細画面と同じOFF／ONの公開スイッチが表示されるようにしました。",
       en:"The place posting form now displays the same OFF/ON switch as place details."
+    }},{id:"1.30.17-alpha.path-posting-switch-visible",text:{
+      ja:"道情報の保存確認で、共有先の上に公開スイッチを表示します。点字ブロック以外の記録はOFF固定です。",
+      en:"The path confirmation shows a visibility switch above recipients. Non-tactile records remain private."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

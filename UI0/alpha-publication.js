@@ -226,8 +226,9 @@
   const traceMount = document.getElementById("alpha-trace-publication");
   const traceSection = document.getElementById("alpha-trace-publication-section");
   if (traceMount) {
-    window.StepByAlphaTracePublication = isPro => {
+    window.StepByAlphaTracePublication = (isPro,canPublish=()=>true) => {
       traceSection?.classList.toggle("hidden",!isPro);
+      window.StepByRefreshAlphaTracePublication = null;
       const share = document.createElement("input");
       share.type = "hidden";
       share.id = "alpha-trace-share-peer";
@@ -240,15 +241,31 @@
       const updateNotice = publicNotice(selected);
       selected.row.dataset.alphaTracePublic = "true";
       const feedback = status();
+      const restriction = status();
       feedback.textContent = copy.loading;
+      let ready = false;
+      let preferred = false;
+      const sync = () => {
+        const eligible = canPublish();
+        selected.input.disabled = !ready || !eligible;
+        selected.input.checked = eligible && preferred;
+        restriction.textContent = eligible ? "" : ({
+          en:"Only records tagged as tactile paving can be published.",
+          hi:"केवल स्पर्शनीय फ़र्श वाले रिकॉर्ड प्रकाशित किए जा सकते हैं।"
+        })[lang] || "公開できるのは、点字ブロックのタグを選んだ記録だけです。";
+        updateNotice();
+      };
+      selected.input.addEventListener("change",()=>{if(ready&&canPublish())preferred=selected.input.checked;sync();});
+      window.StepByRefreshAlphaTracePublication = sync;
       traceMount.replaceChildren(selected.row,share,window.StepBySharingControls.recipientSearch({
         onSelect:user=>{share.value=String(user.id);},onRemove:()=>{share.value="";}
-      }),feedback);
+      }),restriction,feedback);
+      sync();
       return getDefaults().then(data => {
         if (!data.is_pro) throw new Error(copy.failure);
-        selected.input.checked = data.tactile_level === 2;
-        selected.input.disabled = false;
-        updateNotice();
+        preferred = data.tactile_level === 2;
+        ready = true;
+        sync();
         feedback.textContent = "";
         return () => selected.input.checked ? 2 : 0;
       }).catch(() => {

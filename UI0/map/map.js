@@ -2293,11 +2293,7 @@ function renderTraceTagUi() {
   const publication = document.getElementById("alpha-trace-publication");
   if (publication && window.APP_CONFIG?.ENVIRONMENT === "alpha") {
     publication.hidden = false;
-    const choice = publication.querySelector("[data-alpha-trace-public]");
-    if (choice) {
-      choice.hidden = !isCurrentUserPro || !isCurrentRecordingOsmEligible();
-      choice.style.display = choice.hidden ? "none" : "flex";
-    }
+    window.StepByRefreshAlphaTracePublication?.();
   }
 }
 
@@ -2700,7 +2696,9 @@ function openTraceConfirmModal(coordinates, osmPreview = null) {
       // PROモードではタグの読み込み完了まで保存を待つ。キャンセル操作は常に可能。
       traceConfirmOkBtn.disabled = alpha || Boolean(isCurrentUserPro);
       try {
-        const publication = alpha ? window.StepByAlphaTracePublication?.(isCurrentUserPro) : null;
+        const publication = alpha ? window.StepByAlphaTracePublication?.(
+          isCurrentUserPro, () => Boolean(osmPreview) && isCurrentRecordingOsmEligible()
+        ) : null;
         await prepareTraceTagModal();
         readPublicationLevel = await publication;
       } finally {
