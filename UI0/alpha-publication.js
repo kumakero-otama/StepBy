@@ -4,7 +4,7 @@
   const lang = document.documentElement.lang.split("-")[0];
   const copy = ({
     en: {
-      title:"New record visibility", tactile:"Tactile paving: publish in StepBy",
+      title:"Map publication settings", tactile:"Tactile paving: publish in StepBy",
       location:"Place reports: publish in StepBy", point:"Publish in StepBy",
       hint:"Changes apply only to new records.", loading:"Loading visibility settings…",
       failure:"Could not load visibility settings. Try again before posting.",
@@ -13,7 +13,7 @@
       media:"Remove the photos or choose to publish. Private photos are not supported yet."
     },
     hi: {
-      title:"नए रिकॉर्ड की दृश्यता", tactile:"स्पर्शनीय फ़र्श: StepBy में प्रकाशित करें",
+      title:"मानचित्र की प्रकाशन सेटिंग", tactile:"स्पर्शनीय फ़र्श: StepBy में प्रकाशित करें",
       location:"स्थान रिपोर्ट: StepBy में प्रकाशित करें", point:"StepBy में प्रकाशित करें",
       hint:"बदलाव केवल नए रिकॉर्ड पर लागू होंगे।", loading:"दृश्यता सेटिंग लोड हो रही हैं…",
       failure:"दृश्यता सेटिंग लोड नहीं हुई। पोस्ट करने से पहले फिर कोशिश करें।",
@@ -22,7 +22,7 @@
       media:"फ़ोटो हटाएँ या प्रकाशित करें। निजी फ़ोटो अभी उपलब्ध नहीं हैं।"
     }
   })[lang] || {
-    title:"新しい記録の公開設定", tactile:"点字ブロックをStepByに公開する",
+    title:"地図の公開範囲", tactile:"点字ブロックをStepByに公開する",
     location:"地点情報をStepByに公開する", point:"StepByに公開する",
     hint:"変更はこれから保存する記録にだけ適用されます。", loading:"公開設定を読み込み中…",
     failure:"公開設定を取得できませんでした。もう一度お試しください。",
@@ -53,6 +53,31 @@
     node.setAttribute("role", "status");
     return node;
   }
+  function settingsSwitch(labelText) {
+    const row = document.createElement("div");
+    row.className = "record-toggle";
+    const title = document.createElement("span");
+    title.className = "record-title";
+    title.textContent = labelText;
+    const off = document.createElement("span");
+    const on = document.createElement("span");
+    off.className = on.className = "record-label";
+    off.textContent = "OFF";
+    on.textContent = "ON";
+    const control = document.createElement("label");
+    control.className = "switch";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.disabled = true;
+    input.setAttribute("role","switch");
+    input.setAttribute("aria-label",labelText);
+    const slider = document.createElement("span");
+    slider.className = "slider";
+    slider.setAttribute("aria-hidden","true");
+    control.append(input,slider);
+    row.append(title,off,control,on);
+    return {row,input};
+  }
   function publicNotice({row,input}) {
     const notice = document.createElement("span");
     notice.style.cssText = "color:#b42318;font-weight:700;flex-basis:100%;";
@@ -75,11 +100,12 @@
     void getDefaults().then(data => {settingsMount.hidden = !data.is_pro;}).catch(() => {});
     const panel = document.createElement("details");
     const title = document.createElement("summary");
+    title.className = "accordion-trigger";
     title.textContent = copy.title;
     const hint = document.createElement("p");
     hint.textContent = copy.hint;
-    const tactile = toggle(copy.tactile);
-    const location = toggle(copy.location);
+    const tactile = settingsSwitch(copy.tactile);
+    const location = settingsSwitch(copy.location);
     const feedback = status();
     const save = document.createElement("button");
     save.type = "button";

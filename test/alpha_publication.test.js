@@ -88,8 +88,12 @@ function setup(environment = "alpha") {
   const panel = mounts.settings.children[0];
   panel.open = true;
   await panel.listeners.toggle();
-  const tactile = panel.children[2].children[0];
-  const location = panel.children[3].children[0];
+  assert.equal(panel.children[0].textContent,"地図の公開範囲");
+  const tactileRow = panel.children[2];
+  assert.equal(tactileRow.children[1].textContent,"OFF");
+  assert.equal(tactileRow.children[3].textContent,"ON");
+  const tactile = tactileRow.children[2].children[0];
+  const location = panel.children[3].children[2].children[0];
   const save = panel.children[4];
   assert.equal(tactile.disabled, false);
   await save.listeners.click();

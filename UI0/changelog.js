@@ -333,6 +333,9 @@
     }},{id:"1.30.17-alpha.public-record-notice",text:{
       ja:"PROモードで公開を選んだ道情報・地点情報は、保存や投稿の前に赤字で公開されることを表示します。",
       en:"In PRO mode, a red notice appears before saving or posting a record that will be public in StepBy."
+    }},{id:"1.30.17-alpha.publication-settings-location",text:{
+      ja:"PROモードの既定の公開範囲を「設定 → 地図の公開範囲」に移し、OFF／ONのトグルで切り替えられるようにしました。",
+      en:"Default visibility for PRO users moved to Settings under Map publication settings, with OFF/ON switches."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
