@@ -442,6 +442,19 @@ body {
   opacity: 1;
   transform: translateY(0);
 }
+#alpha-share-notice-banner {
+  justify-content:space-between;
+  max-height:min(30vh,220px);
+}
+#alpha-share-notice-banner ul {
+  margin:0;
+  padding-left:1.25rem;
+  overflow-wrap:anywhere;
+}
+#alpha-share-notice-banner button {
+  flex:none;
+  cursor:pointer;
+}
 
 .map-changelog-copy { flex: 1 1 auto; min-width: 0; }
 .map-changelog-title { display: block; margin-bottom: 5px; font-size: 1rem; }
@@ -1477,6 +1490,8 @@ body {
 .trace-tag-panel.hidden {
   display: none;
 }
+.alpha-draft-sharing-fields { display:grid; gap:.5rem; min-width:0; }
+.alpha-draft-sharing-fields > p:empty { display:none; }
 
 .trace-tag-title {
   margin: 0;

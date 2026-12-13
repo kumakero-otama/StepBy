@@ -7,6 +7,8 @@ const source = fs.readFileSync("UI0/alpha-publication.js", "utf8");
 for (const suffix of ["","_en","_hi"]) {
   const page=fs.readFileSync(`UI0/post_road/Index${suffix}.html`,"utf8");
   assert.match(page,/<section id="alpha-point-publication-section" hidden>[\s\S]*?class="section-title"[\s\S]*?id="alpha-point-publication" class="tag-panel"/);
+  const map=fs.readFileSync(`UI0/map/Index${suffix}.html`,"utf8");
+  assert.match(map,/<section id="alpha-trace-publication-section" class="trace-tag-panel hidden"[\s\S]*?<h3[^>]+class="trace-tag-title"/);
 }
 class Node {
   constructor() {

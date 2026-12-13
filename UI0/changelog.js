@@ -369,6 +369,12 @@
     }},{id:"1.30.17-alpha.place-sharing-layout",text:{
       ja:"地点情報の投稿・詳細画面で「公開・共有」を独立したカードにそろえ、詳細画面では確認してから保存します。",
       en:"Place posting and detail views use matching sharing sections, with confirmation before saving detail edits."
+    }},{id:"1.30.17-alpha.new-share-notice",text:{
+      ja:"道情報・地点情報が共有されたときは、次にマップを開くと共有元の名前を通知します。",
+      en:"Newly shared path and place records show a notification when you next open the map."
+    }},{id:"1.30.17-alpha.draft-sharing-layout",text:{
+      ja:"道情報と地点情報の記録時に、詳細と同じ公開・共有欄を使い、記録の保存・投稿と一緒に確定するようにそろえました。",
+      en:"New path and place records use the same sharing controls, applied when the record is saved or posted."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

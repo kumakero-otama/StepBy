@@ -224,8 +224,10 @@
   }
 
   const traceMount = document.getElementById("alpha-trace-publication");
+  const traceSection = document.getElementById("alpha-trace-publication-section");
   if (traceMount) {
     window.StepByAlphaTracePublication = isPro => {
+      traceSection?.classList.toggle("hidden",!isPro);
       const share = document.createElement("input");
       share.type = "hidden";
       share.id = "alpha-trace-share-peer";

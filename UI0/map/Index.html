@@ -259,8 +259,11 @@
             ></textarea>
             <p class="trace-memo-note">ひとことメモは自分にしか表示されません</p>
           </section>
+          <section id="alpha-trace-publication-section" class="trace-tag-panel hidden" aria-labelledby="alpha-trace-publication-title">
+            <h3 id="alpha-trace-publication-title" class="trace-tag-title">公開・共有設定</h3>
+            <div id="alpha-trace-publication" class="alpha-draft-sharing-fields"></div>
+          </section>
         </div>
-        <div id="alpha-trace-publication"></div>
         <div class="trace-confirm-actions">
           <button id="trace-confirm-ok" class="trace-confirm-ok-btn" type="button">
             <img class="trace-confirm-ok-icon" src="../assets/displays/check_white.png" alt="" />
@@ -342,6 +345,7 @@
     <script src="../alpha-publication.js" defer></script>
     <script src="alpha-routes.js" defer></script>
     <script src="alpha-session-sharing.js" defer></script>
+    <script src="alpha-share-notices.js" defer></script>
     <!-- 地点情報投稿完了などを画面上端で通知するトースト -->
     <div id="map-toast" class="map-toast hidden" role="status" aria-live="polite">
       <span class="map-toast-text"></span>
