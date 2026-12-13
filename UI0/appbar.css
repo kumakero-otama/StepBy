@@ -88,7 +88,6 @@
   pointer-events: none;
   cursor: default;
 }
-.alpha-route-nav[aria-current="page"] { background:rgba(255,255,255,.28); }
 @media (max-width: 440px) {
   .app-bar-actions.has-alpha-route-nav { gap:4px; }
   .app-bar-actions.has-alpha-route-nav .app-bar-icon-link { width:30px;height:32px; }

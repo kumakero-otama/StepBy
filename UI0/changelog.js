@@ -393,6 +393,9 @@
     }},{id:"1.30.17-alpha.route-creation-page",text:{
       ja:"上部バーに「経路情報作成」を追加しました。地図で道情報や地点情報を選ぶと、経路を自動保存し、選んだ相手にだけ共有できます。",
       en:"Create routes from map records in a dedicated screen with automatic saving and individual sharing."
+    }},{id:"1.30.17-alpha.route-nav-stability",text:{
+      ja:"経路情報作成を開いているときのアイコン表示を他の画面とそろえ、画面切り替え時にアイコンが消える問題を改善しました。",
+      en:"The route icon now uses the standard selected style and stays visible during navigation."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
