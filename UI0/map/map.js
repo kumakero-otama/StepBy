@@ -520,7 +520,7 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
   const deleteIconUrl = escapeHtml(AppPath.toApp("/assets/buttons/delete.png"));
   const memoValue = sessionInfo && sessionInfo.memo != null ? String(sessionInfo.memo).trim() : "";
   const publicationLabel = osmPublished ? text.osmPublished
-    : sessionInfo?.publicationLevel === 0 ? text.privateRecord : text.stepByOnly;
+    : (sessionInfo?.isPublic === false || sessionInfo?.publicationLevel === 0) ? text.privateRecord : text.stepByOnly;
   const publicationBadge = `<div class="tactile-session-publication-status ${osmPublished ? "is-osm" : "is-stepby"}">${escapeHtml(publicationLabel)}</div>`;
   const canEditOwnSession = isOwnTactileSession(ownerUserId);
   const memoHtml = memoValue
@@ -559,7 +559,15 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
         <img src="${closeIconUrl}" alt="">
       </button>
     </div>
-    ${publicationBadge}
+    ${window.APP_CONFIG?.ENVIRONMENT === "alpha" && isCurrentUserPro && canEditOwnSession && sessionInfo
+      ? `<section class="alpha-session-sharing" data-session-id="${escapeHtml(sessionId)}">
+        ${!osmPublished && sessionInfo.canSetPublication
+          ? `<div class="session-publication-row"><span id="session-publication-label">StepBy内に公開</span>
+              <span class="session-publication-switch">OFF <button type="button" role="switch" aria-labelledby="session-publication-label"
+                aria-checked="${sessionInfo.isPublic === true}"></button> ON</span></div>`
+          : publicationBadge}
+        </section>`
+      : publicationBadge}
     <div class="tactile-session-card-tags">${buildTactileSessionTagsHtml(sessionInfo && sessionInfo.tags)}</div>
     ${memoHtml}
     ${actionButtons}`;
@@ -676,6 +684,9 @@ function renderTactileSessionCard(contentHtml, latlng) {
   }
   tactileSessionCardLatLng = latlng || null;
   card.innerHTML = contentHtml;
+  const sharingHost = card.querySelector(".alpha-session-sharing");
+  card.classList.toggle("has-alpha-session-sharing",Boolean(sharingHost));
+  if (sharingHost) window.StepByMountAlphaSessionSharing?.(sharingHost);
   if (tactileSessionBackdropEl) {
     tactileSessionBackdropEl.classList.remove("hidden");
   }

@@ -351,6 +351,9 @@
     }},{id:"1.30.17-alpha.point-recipients",text:{
       ja:"地点情報の詳細で共有先を名前から選び、現在共有している人を一覧で確認・解除できるようにしました。",
       en:"Search for sharing recipients and review or remove existing recipients from place details."
+    }},{id:"1.30.17-alpha.path-sharing-card",text:{
+      ja:"自分の道情報の詳細カードで、フルモードなら公開範囲の変更と共有先の追加・解除ができます。",
+      en:"In full mode, your path detail card can change visibility and add or remove recipients."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
