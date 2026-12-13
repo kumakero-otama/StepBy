@@ -100,7 +100,9 @@
     trigger.setAttribute("aria-controls","alpha-publication-panel");
     const title = document.createElement("span");
     title.className = "accordion-trigger-label";
-    const icon = document.createElement("span");
+    const icon = document.createElement("img");
+    icon.src = "../assets/displays/share_location_red.png";
+    icon.alt = "";
     icon.className = "accordion-trigger-icon";
     icon.setAttribute("aria-hidden","true");
     title.append(icon,copy.title);

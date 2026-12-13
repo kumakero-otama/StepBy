@@ -384,6 +384,9 @@
     }},{id:"1.30.17-alpha.recipient-user-label",text:{
       ja:"公開・共有欄の入力欄を「共有先ユーザーを選ぶ」に統一しました。",
       en:"Sharing fields now make it clear that you are choosing a user."
+    }},{id:"1.30.17-alpha.publication-sharing-icons",text:{
+      ja:"「地図の公開範囲」と地点情報の「公開・共有」にアイコンを追加しました。",
+      en:"Added icons to map publication settings and the place sharing sections."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

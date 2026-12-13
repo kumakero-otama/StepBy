@@ -887,6 +887,7 @@ function renderAlphaPointSharing(point) {
   section.className = "detail-section";
   const api = "/api/alpha-sharing/";
   window.StepBySharingControls.sharingEditor(section,{
+    headingIcon:"../assets/displays/share_group_green.png",
     isPublic:point.publicationLevel===1,canPublish:true,
     setPublication:async isPublic=>{
       const response = await authFetch("/api/road-info", {

@@ -147,13 +147,19 @@
       dialog.showModal();
     });
   }
-  function sharingEditor(host,{isPublic,scope,canPublish,loadSelected,setPublication,changeGrant}) {
+  function sharingEditor(host,{isPublic,scope,canPublish,loadSelected,setPublication,changeGrant,headingIcon}) {
     const heading=element("div");
     heading.className="section-heading";
     const title=element("h2"),icon=element("span");
     title.className="section-label";
     icon.className="section-label-icon";
     icon.setAttribute("aria-hidden","true");
+    if (headingIcon) {
+      const image=element("img");
+      image.src=headingIcon;
+      image.alt="";
+      icon.append(image);
+    }
     title.append(icon,element("span","公開・共有"));
     heading.append(title);
     const fields=element("fieldset");
