@@ -74,6 +74,7 @@ function setup(environment = "alpha") {
   assert.equal((await window.StepByAlphaPointPublication(1)).publicationLevel, 1);
   const searchBox = mounts["point-publication"].children[1];
   const input = searchBox.children[0];
+  assert.equal(input.placeholder,"共有先ユーザーを選ぶ");
   input.value="";
   input.listeners.focus();
   await new Promise(setImmediate);

@@ -381,6 +381,9 @@
     }},{id:"1.30.17-alpha.path-posting-switch-visible",text:{
       ja:"道情報の保存確認で、共有先の上に公開スイッチを表示します。点字ブロック以外の記録はOFF固定です。",
       en:"The path confirmation shows a visibility switch above recipients. Non-tactile records remain private."
+    }},{id:"1.30.17-alpha.recipient-user-label",text:{
+      ja:"公開・共有欄の入力欄を「共有先ユーザーを選ぶ」に統一しました。",
+      en:"Sharing fields now make it clear that you are choosing a user."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

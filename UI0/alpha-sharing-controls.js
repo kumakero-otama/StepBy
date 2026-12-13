@@ -34,7 +34,7 @@
     row.className="alpha-recipient-search";
     const input=element("input");
     input.type="search";input.maxLength=50;
-    input.placeholder=ja ? "共有先を選ぶ" : "Choose a recipient";
+    input.placeholder=ja ? "共有先ユーザーを選ぶ" : "Choose a recipient";
     input.setAttribute("aria-label",input.placeholder);
     const results=element("ul"), status=element("p");
     const chips=element("div");
@@ -97,7 +97,7 @@
           };
           li.append(button);results.append(li);
         }
-        status.textContent=results.children.length ? "" : (ja?"該当する共有先はありません。":"No recipients found.");
+        status.textContent=results.children.length ? "" : (ja?"該当する共有先ユーザーはいません。":"No recipients found.");
       } catch {if(version===sequence)status.textContent=ja?"ユーザーを検索できませんでした。":"User search failed.";}
     }
     const queue=()=>{
