@@ -196,10 +196,36 @@
     }
   }
 
+  async function addAlphaRouteNav() {
+    if (window.APP_CONFIG?.ENVIRONMENT !== "alpha") return;
+    const actions = document.querySelector(".app-bar .app-bar-actions");
+    const profile = actions?.querySelector('a[href*="/profile/"]');
+    if (!profile || actions.querySelector(".alpha-route-nav")) return;
+    try {
+      const response = await authFetch("/api/pro-status",{cache:"no-store"});
+      if (!response.ok || parseIsPro(await response.json()) !== true) return;
+      const {appBasePath} = getConfig();
+      const nav = document.createElement("a");
+      nav.className = "app-bar-icon-link alpha-route-nav";
+      if (actions.classList.contains("map-app-bar-actions")) nav.classList.add("map-app-bar-action");
+      nav.href = `${appBasePath}/route/Index.html`;
+      nav.setAttribute("aria-label",document.documentElement.lang==="ja"?"経路情報作成":"Create a route");
+      if (location.pathname === `${appBasePath}/route/Index.html`) nav.setAttribute("aria-current","page");
+      const icon = document.createElement("img");
+      icon.src = `${appBasePath}/assets/buttons/route_white.png`;
+      icon.alt = "";
+      nav.append(icon);
+      profile.before(nav);
+      actions.classList.add("has-alpha-route-nav");
+    } catch {}
+  }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", applyGlobalProBadge);
+    document.addEventListener("DOMContentLoaded", addAlphaRouteNav);
   } else {
     applyGlobalProBadge();
+    void addAlphaRouteNav();
   }
 
   if ("serviceWorker" in navigator) {

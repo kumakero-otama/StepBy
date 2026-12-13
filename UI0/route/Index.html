@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>経路情報作成 | StepBy</title>
+  <link rel="stylesheet" href="../appbar.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="../ui4-theme.css">
+  <link rel="stylesheet" href="../alpha-sharing-controls.css">
+  <link rel="stylesheet" href="route.css">
+</head>
+<body>
+  <header class="app-bar">
+    <h1 class="app-bar-title">経路情報作成</h1>
+    <nav class="app-bar-actions" aria-label="アプリメニュー">
+      <a class="app-bar-icon-link" href="../map/Index.html" aria-label="地図"><img src="../assets/buttons/map_white.png" alt=""></a>
+      <a class="app-bar-icon-link" href="../profile/Index.html" aria-label="プロフィール"><img src="../assets/buttons/account.png" alt=""></a>
+      <a class="app-bar-icon-link" href="../setting/Index.html" aria-label="設定"><img src="../assets/buttons/setting.png" alt=""></a>
+    </nav>
+  </header>
+  <div class="app-bar-spacer" aria-hidden="true"></div>
+  <main class="route-page">
+    <p id="route-status" role="status">読み込み中…</p>
+    <div id="route-form" hidden>
+      <section aria-labelledby="route-map-title">
+        <h2 id="route-map-title">地図</h2>
+        <p>灰色の地点や道を選ぶと、色が変わり、経路に追加されます。もう一度選ぶと外せます。</p>
+        <div id="route-map" aria-label="経路に含める地図情報"></div>
+      </section>
+      <section>
+        <h2><label for="route-name">経路の名前</label></h2>
+        <input id="route-name" type="text" maxlength="100" required placeholder="例：駅から図書館まで">
+        <p id="route-save-status" role="status">経路名を入力し、地図情報を選ぶと自動保存されます。</p>
+        <button id="route-save-retry" type="button" hidden>保存を再試行</button>
+      </section>
+      <section aria-labelledby="route-items-title">
+        <h2 id="route-items-title">選択した地図情報 <span id="route-item-count"></span></h2>
+        <p id="route-items-empty">地図で情報を選ぶと、ここに表示されます。</p>
+        <ol id="route-items"></ol>
+      </section>
+    </div>
+  </main>
+  <footer id="route-actions" class="route-actions" hidden>
+    <button class="route-edit" type="button" disabled>既存経路の編集</button>
+    <button id="route-share" class="route-share" type="button"><img src="../assets/buttons/share_white.png" alt="">共有</button>
+  </footer>
+  <dialog id="route-share-dialog" aria-labelledby="route-share-title">
+    <h2 id="route-share-title">経路を共有</h2>
+    <p>この経路は全体公開されません。共有相手には、すでに閲覧できる道情報・地点情報だけが表示されます。</p>
+    <div id="route-share-picker"></div>
+    <p id="route-share-status" role="status"></p>
+    <div class="alpha-sharing-actions">
+      <button id="route-share-cancel" type="button">キャンセル</button>
+      <button id="route-share-save" type="button" disabled>共有する</button>
+    </div>
+  </dialog>
+  <script src="../config.js"></script>
+  <script src="../auth/token_client.js"></script>
+  <script src="../alpha-sharing-controls.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="route.js"></script>
+  <script src="../pwa.js"></script>
+</body>
+</html>

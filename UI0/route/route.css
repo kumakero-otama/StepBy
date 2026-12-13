@@ -1,0 +1,23 @@
+* { box-sizing:border-box; }
+body { margin:0;background:var(--ui0-surface,#f2f5f6);color:var(--ui0-text-strong,#18333c);font-family:system-ui,sans-serif; }
+.route-page { max-width:42rem;margin:auto;padding:1rem 1rem calc(6rem + env(safe-area-inset-bottom)); }
+.route-page section { margin-bottom:1.15rem; }
+.route-page h2 { margin:.35rem 0 .55rem;font-size:1.15rem; }
+.route-page p { margin:.45rem 0;color:var(--ui0-text,#425769); }
+#route-map { height:clamp(14rem,42vh,25rem);border-radius:16px;border:1px solid #c8d4d9;z-index:0; }
+#route-name,#route-share-picker input { width:100%;min-height:44px;padding:.65rem;border:1px solid #b7c7cc;border-radius:.65rem;font:inherit; }
+#route-items { padding:0;list-style:none;display:grid;gap:.5rem; }
+#route-items li { display:flex;align-items:center;gap:.7rem;background:var(--ui0-raised,#fff);border:1px solid #d3e0e1;border-radius:.75rem;padding:.65rem; }
+.route-thumb { width:64px;height:48px;flex:none;background:#e7f2ec;border-radius:.45rem; }
+.route-item-copy { flex:1;min-width:0;overflow-wrap:anywhere; }
+.route-item-copy small { display:block; }
+.route-remove { border:1px solid #bfd1d0;border-radius:.5rem;padding:.35rem;background:transparent;color:inherit; }
+.route-actions { position:fixed;inset:auto 0 0;z-index:10;display:grid;grid-template-columns:3fr 1fr;gap:.6rem;padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom));background:var(--ui0-raised,#fff);box-shadow:0 -3px 14px #173c3c22; }
+.route-actions[hidden] { display:none; }
+.route-actions button { min-height:48px;border:0;border-radius:.75rem;font:inherit;font-weight:700; }
+.route-edit { background:#dde5e8;color:#586871; }
+.route-share { display:flex;align-items:center;justify-content:center;gap:.3rem;background:#238a7f;color:#fff;cursor:pointer; }
+.route-share img { width:22px;height:22px;object-fit:contain; }
+#route-share-dialog { width:min(30rem,calc(100% - 2rem));max-height:85vh;border:0;border-radius:1rem;padding:1rem; }
+#route-share-dialog::backdrop { background:#0006; }
+#route-share-dialog h2 { margin-top:0; }
