@@ -316,11 +316,14 @@
       ja:"公開範囲を選べるのはPROモードだけになりました。通常モードで新しく投稿する地点情報はStepBy内で公開されます。",
       en:"Visibility choices are now available only in PRO mode. New place reports in standard mode are published within StepBy."
     }},{id:"1.30.17-alpha.add-private-and-shared",text:{
-      ja:"PROモードの地図で「非公開・共有情報も表示」をオンにすると、公開情報を残したまま、自分の非公開情報と受け取った共有情報も表示します。",
+      ja:"PROモードの地図でスイッチをオンにすると、公開情報を残したまま、自分の非公開情報と受け取った共有情報も表示します。",
       en:"The PRO map switch now adds your private records and records shared with you without hiding public information."
     }},{id:"1.30.17-alpha.place-labels",text:{
       ja:"設定・投稿・詳細画面や通知に残っていた地点情報の旧称を「地点情報」に統一しました。",
       en:"Place information is now named consistently across settings, posting, details, and notifications."
+    }},{id:"1.30.17-alpha.map-switch-style",text:{
+      ja:"「非公開にしている地図情報を表示」の右側に、ON／OFFが読めるトグルスイッチを配置しました。",
+      en:"The private map information control now uses a clearly labeled ON/OFF switch."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

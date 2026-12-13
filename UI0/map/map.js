@@ -994,24 +994,24 @@ function updateAlphaPrivateMapControl() {
   }
   if (row) return;
   const english = document.documentElement.lang !== "ja";
-  row = document.createElement("label");
+  row = document.createElement("div");
   row.id = "alpha-private-map-filter";
-  row.style.cssText = "display:flex;align-items:center;gap:.55rem;padding:.65rem .75rem;";
-  const toggle = document.createElement("input");
-  toggle.type = "checkbox";
-  toggle.setAttribute("role", "switch");
-  toggle.setAttribute("aria-label", english ? "Include private and shared information" : "非公開・共有情報も表示");
   const caption = document.createElement("span");
-  const updateCaption = () => {
-    caption.textContent = toggle.checked
-      ? (english ? "Showing: public, my private and shared information" : "表示中：公開＋自分の非公開＋受け取った共有")
-      : (english ? "Showing: public information" : "表示中：公開情報のみ");
+  caption.id = "alpha-private-map-filter-label";
+  caption.textContent = english ? "Show private map information" : "非公開にしている地図情報を表示";
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.setAttribute("role", "switch");
+  toggle.setAttribute("aria-labelledby", caption.id);
+  const updateSwitch = () => {
+    toggle.setAttribute("aria-checked", String(alphaPrivateMapEnabled));
+    toggle.textContent = alphaPrivateMapEnabled ? "ON" : "OFF";
   };
-  updateCaption();
-  toggle.onchange = () => {
-    alphaPrivateMapEnabled = toggle.checked;
-    updateCaption();
-    if (!toggle.checked) {
+  updateSwitch();
+  toggle.onclick = () => {
+    alphaPrivateMapEnabled = !alphaPrivateMapEnabled;
+    updateSwitch();
+    if (!alphaPrivateMapEnabled) {
       // OFFでは非公開の描画を即時に消す。ONなら公開表示を取得完了まで維持。
       clearAllRecordsFromMap();
       clearRoadInfoPointsFromMap();
@@ -1019,7 +1019,7 @@ function updateAlphaPrivateMapControl() {
     }
     applyMapInfoVisibility();
   };
-  row.append(toggle,caption);
+  row.append(caption,toggle);
   mount.prepend(row);
 }
 let traceTagOptions = [];
