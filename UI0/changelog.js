@@ -348,6 +348,9 @@
     }},{id:"1.30.17-alpha.path-public-label",text:{
       ja:"道情報の詳細カードで、公開状態を「StepByで公開中」と表示するようにしました。",
       en:"Public path records are now labeled Public on StepBy."
+    }},{id:"1.30.17-alpha.point-recipients",text:{
+      ja:"地点情報の詳細で共有先を名前から選び、現在共有している人を一覧で確認・解除できるようにしました。",
+      en:"Search for sharing recipients and review or remove existing recipients from place details."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

@@ -745,3 +745,18 @@ body {
   left:24px;
   background:#883b46;
 }
+#alpha-point-sharing input[type="search"] {
+  width: 100%;
+  box-sizing: border-box;
+}
+#alpha-point-sharing .point-share-list {
+  list-style: none;
+  padding: 0;
+}
+#alpha-point-sharing .point-share-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .35rem 0;
+}

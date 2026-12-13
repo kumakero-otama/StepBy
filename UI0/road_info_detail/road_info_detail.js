@@ -928,56 +928,103 @@ function renderAlphaPointSharing(point) {
     } catch { status.textContent = "公開範囲を変更できませんでした。"; }
     finally { change.disabled = false; }
   };
-  const pick = document.createElement("select");
-  pick.setAttribute("aria-label","共有先");
-  pick.add(new Option("ブックマークした共有先を選ぶ",""));
-  const share = document.createElement("button");
-  share.type = "button";
-  share.textContent = "共有する";
-  share.onclick = async () => {
-    if (!pick.value) return;
-    share.disabled = true;
+  const search = document.createElement("input");
+  search.type = "search";
+  search.maxLength = 50;
+  search.placeholder = "共有先を選ぶ";
+  search.setAttribute("aria-label","共有先を選ぶ");
+  const matches = document.createElement("ul");
+  matches.className = "point-share-list";
+  const heading = document.createElement("h3");
+  heading.textContent = "現在の共有先";
+  const recipients = document.createElement("ul");
+  recipients.className = "point-share-list";
+  const names = new Set();
+  let revision = 0, searchTimer;
+  const api = "/api/alpha-sharing/";
+  async function changeGrant(peerId,remove) {
+    const response = await authFetch(api + (remove ? "ungrant" : "grant"), {
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({peerId,pointId:point.id}),
+    });
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (!remove && !data.shared) throw Error();
+  }
+  async function refreshRecipients() {
     try {
-      const response = await authFetch("/api/alpha-sharing/grant", {
-        method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({peerId:pick.value,pointId:Number(point.id)}),
-      });
+      const response = await authFetch(api+"point-recipients?"+new URLSearchParams({pointId:point.id}));
       if (!response.ok) throw Error();
-      status.textContent = (await response.json()).shared ? "共有しました。" : "共有できませんでした。";
-    } catch { status.textContent = "共有できませんでした。"; }
-    finally { share.disabled = false; }
-  };
-  const unshare = document.createElement("button");
-  unshare.type = "button";
-  unshare.textContent = "共有を解除する";
-  unshare.onclick = async () => {
-    if (!pick.value) return;
-    unshare.disabled = true;
-    try {
-      const response = await authFetch("/api/alpha-sharing/ungrant", {
-        method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({peerId:pick.value,pointId:Number(point.id)}),
-      });
-      if (!response.ok) throw Error();
-      status.textContent = (await response.json()).removed ? "共有を解除しました。" : "指定した相手への共有はありません。";
-    } catch { status.textContent = "共有を解除できませんでした。"; }
-    finally { unshare.disabled = false; }
-  };
-  const manage = document.createElement("details");
-  const refreshRecipients = async () => {
-    try {
-      const response = await authFetch("/api/alpha-sharing/users?q=");
-      if (!response.ok) throw Error();
-      const previous = pick.value;
-      pick.replaceChildren(new Option("ブックマークした共有先を選ぶ",""));
-      for (const user of (await response.json()).users) {
-        if (user.bookmarked) pick.add(new Option(user.username || "名前未設定",String(user.id)));
+      const {users} = await response.json();
+      names.clear();
+      recipients.replaceChildren();
+      if (!users.length) {
+        const empty = document.createElement("li");
+        empty.textContent = "共有している人はいません。";
+        recipients.append(empty);
       }
-      pick.value = Array.from(pick.options).some(option => option.value === previous) ? previous : "";
-    } catch {status.textContent = "共有先を取得できませんでした。";}
-  };
-  window.StepByMountAlphaSharingPanel?.(manage,refreshRecipients);
-  section.append(title,publicRow,pick,share,unshare,manage,status);
+      for (const user of users) {
+        names.add(String(user.id));
+        const row = document.createElement("li");
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "削除";
+        remove.setAttribute("aria-label", user.username + "への共有を解除");
+        remove.onclick = async () => {
+          remove.disabled = true;
+          try {
+            await changeGrant(user.id,true);
+            status.textContent = "共有を解除しました。";
+            await refreshRecipients();
+          } catch { status.textContent = "共有を解除できませんでした。"; }
+          finally { remove.disabled = false; }
+        };
+        row.append(user.username,remove);
+        recipients.append(row);
+      }
+    } catch { status.textContent = "共有先一覧を取得できませんでした。"; }
+  }
+  async function searchUsers(request) {
+    try {
+      const response = await authFetch(api+"users?"+new URLSearchParams({q:search.value.trim()}));
+      if (!response.ok) throw Error();
+      const {users} = await response.json();
+      if (request !== revision) return;
+      for (const user of users) {
+        if (user.blocked || names.has(String(user.id))) continue;
+        const row = document.createElement("li");
+        const select = document.createElement("button");
+        select.type = "button";
+        select.textContent = user.username;
+        select.setAttribute("aria-label",user.username+"に共有する");
+        select.onclick = async () => {
+          select.disabled = true;
+          try {
+            await changeGrant(user.id,false);
+            ++revision;
+            search.value = "";
+            matches.replaceChildren();
+            status.textContent = "共有しました。";
+            await refreshRecipients();
+          } catch { status.textContent = "共有できませんでした。"; }
+          finally { select.disabled = false; }
+        };
+        row.append(select);
+        matches.append(row);
+      }
+    } catch { if (request === revision) status.textContent = "ユーザーを検索できませんでした。"; }
+  }
+  function queueSearch() {
+    const request = ++revision;
+    matches.replaceChildren();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => void searchUsers(request),250);
+  }
+  search.addEventListener("input",queueSearch);
+  search.addEventListener("focus",queueSearch);
+  const hint = document.createElement("p");
+  hint.textContent = "名前を選ぶと、その人に共有します。";
+  section.append(title,publicRow,search,hint,matches,heading,recipients,status);
   (document.querySelector("main") || document.body).append(section);
   void refreshRecipients();
 }
