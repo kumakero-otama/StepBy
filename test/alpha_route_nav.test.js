@@ -13,6 +13,7 @@ function start(page, isPro, environment = "alpha") {
     classList:new Set(),
   };
   actions.classList.remove = actions.classList.delete;
+  actions.classList.contains = actions.classList.has;
   const window = {
     APP_CONFIG:{ENVIRONMENT:environment},
     localStorage:{getItem:key => key === "access_token.v1" ? "token" : JSON.stringify({isPro}),setItem(){}},
