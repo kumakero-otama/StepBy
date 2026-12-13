@@ -345,6 +345,9 @@
     }},{id:"1.30.17-alpha.point-sharing-detail",text:{
       ja:"共有先管理を地点情報の詳細に移動し、公開をスイッチで切り替えられるようにしました。本文や画像がない設定変更は投稿一覧に表示しません。",
       en:"Sharing management moved to place details, with a visibility switch. Changes without text or images no longer appear as posts."
+    }},{id:"1.30.17-alpha.path-public-label",text:{
+      ja:"道情報の詳細カードで、公開状態を「StepByで公開中」と表示するようにしました。",
+      en:"Public path records are now labeled Public on StepBy."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

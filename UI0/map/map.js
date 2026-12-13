@@ -300,7 +300,8 @@ const TACTILE_SESSION_TEXT = {
     memoSaveFailed: "ひとことメモの保存に失敗しました。",
     selfLabel: "あなた",
     delete: "削除",
-    stepByOnly: "StepBy内のみ",
+    stepByOnly: "StepByで公開中",
+    privateRecord: "非公開",
     osmPublished: "OSM公開済み",
     deleteStepBy: "StepByから削除",
     deleteOsm: "OSM公開を取り消して削除",
@@ -324,7 +325,8 @@ const TACTILE_SESSION_TEXT = {
     memoSaveFailed: "Failed to save the short memo.",
     selfLabel: "You",
     delete: "Delete",
-    stepByOnly: "StepBy only",
+    stepByOnly: "Public on StepBy",
+    privateRecord: "Private",
     osmPublished: "Published to OSM",
     deleteStepBy: "Delete from StepBy",
     deleteOsm: "Revert OSM publication and delete",
@@ -348,7 +350,8 @@ const TACTILE_SESSION_TEXT = {
     memoSaveFailed: "छोटा मेमो सहेजने में विफल रहा।",
     selfLabel: "आप",
     delete: "हटाएं",
-    stepByOnly: "केवल StepBy",
+    stepByOnly: "StepBy पर सार्वजनिक",
+    privateRecord: "निजी",
     osmPublished: "OSM पर प्रकाशित",
     deleteStepBy: "StepBy से हटाएं",
     deleteOsm: "OSM प्रकाशन वापस लेकर हटाएं",
@@ -516,8 +519,10 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
   const memoEditIconUrl = escapeHtml(AppPath.toApp("/assets/buttons/memo_edit.png"));
   const deleteIconUrl = escapeHtml(AppPath.toApp("/assets/buttons/delete.png"));
   const memoValue = sessionInfo && sessionInfo.memo != null ? String(sessionInfo.memo).trim() : "";
+  const publicationLabel = osmPublished ? text.osmPublished
+    : sessionInfo?.publicationLevel === 0 ? text.privateRecord : text.stepByOnly;
+  const publicationBadge = `<div class="tactile-session-publication-status ${osmPublished ? "is-osm" : "is-stepby"}">${escapeHtml(publicationLabel)}</div>`;
   const canEditOwnSession = isOwnTactileSession(ownerUserId);
-  const publicationBadge = `<div class="tactile-session-publication-status ${osmPublished ? "is-osm" : "is-stepby"}">${escapeHtml(osmPublished ? text.osmPublished : text.stepByOnly)}</div>`;
   const memoHtml = memoValue
     ? `
     <div class="tactile-session-card-memo">
