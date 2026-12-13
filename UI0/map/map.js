@@ -2227,13 +2227,48 @@ function renderTraceTagUi() {
   }
 }
 
+let alphaTraceTagRequest = null;
 async function fetchTactileTags() {
-  const res = await authFetch("/api/tactile-tags?activeOnly=1", { cache: "no-store" });
+  const path = "/api/tactile-tags?activeOnly=1";
+  const alpha = window.APP_CONFIG?.ENVIRONMENT === "alpha";
+  const res = alpha ? await fetchStepByMapLayer(path, () => true) : await authFetch(path, {cache:"no-store"});
   if (!res.ok) {
     throw new Error(`tactile_tags_fetch_failed:${res.status}`);
   }
   const payload = await res.json().catch(() => ({}));
-  traceTagOptions = normalizeTactileTags(payload && payload.tags);
+  const tags = normalizeTactileTags(payload && payload.tags);
+  if (alpha && !tags.length) throw new Error("tactile_tags_empty");
+  traceTagOptions = tags;
+}
+
+function loadAlphaTraceTags() {
+  if (!alphaTraceTagRequest) {
+    alphaTraceTagRequest = fetchTactileTags().finally(() => {alphaTraceTagRequest = null;});
+  }
+  return alphaTraceTagRequest;
+}
+
+function renderAlphaTraceTagRecovery() {
+  const errorBox = document.getElementById("trace-tag-error");
+  setTraceTagError("タグを取得できませんでした。記録を取り消さずに再試行できます。");
+  if (!errorBox) return;
+  document.getElementById("alpha-trace-tag-retry")?.remove();
+  const retry = document.createElement("button");
+  retry.id = "alpha-trace-tag-retry";
+  retry.type = "button";
+  retry.textContent = "タグを再読み込み";
+  retry.onclick = async () => {
+    retry.disabled = true;
+    try {
+      await loadAlphaTraceTags();
+      retry.remove();
+      setTraceTagError("");
+      renderTraceTagUi();
+    } catch {
+      retry.disabled = false;
+    }
+  };
+  errorBox.after(retry);
 }
 
 function buildTagCode(labelJa) {
@@ -2354,6 +2389,7 @@ async function prepareTraceTagModal() {
     return;
   }
   selectedTraceTagIds.clear();
+  document.getElementById("alpha-trace-tag-retry")?.remove();
   setTraceTagError("");
   if (traceTagSearchEl) {
     traceTagSearchEl.value = "";
@@ -2374,6 +2410,22 @@ async function prepareTraceTagModal() {
   }
   if (traceMemoInputEl) {
     traceMemoInputEl.value = "";
+  }
+  if (window.APP_CONFIG?.ENVIRONMENT === "alpha") {
+    // 取得済みのタグがあれば直ちに選択可能にする。更新失敗で消さない。
+    if (traceTagOptions.length) {
+      renderTraceTagUi();
+      return;
+    }
+    try {
+      await loadAlphaTraceTags();
+      renderTraceTagUi();
+    } catch (error) {
+      console.warn("[trace_confirm] alpha tag list unavailable", error.message);
+      renderTraceTagUi();
+      renderAlphaTraceTagRecovery();
+    }
+    return;
   }
   try {
     await Promise.race([
@@ -4382,6 +4434,9 @@ if ("geolocation" in navigator) {
         }
         try {
           if (nextEnabled) {
+            if (window.APP_CONFIG?.ENVIRONMENT === "alpha" && isCurrentUserPro) {
+              void loadAlphaTraceTags().catch(() => {});
+            }
             // レコードON：前回の黄緑線を削除し、新しいセッション開始
             if (tracePolyline) {
               map.removeLayer(tracePolyline);

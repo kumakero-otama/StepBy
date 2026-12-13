@@ -309,6 +309,9 @@
     }},{id:"1.30.17-alpha.pro-controls",text:{
       ja:"経路情報と共有先を管理するメニューは、PROモードでのみ表示するようにしました。",
       en:"Route and sharing-contact menus are now shown only in PRO mode."
+    }},{id:"1.30.17-alpha.trace-tags",text:{
+      ja:"PROモードの道情報タグを記録中から読み込み、失敗しても記録を取り消さずに再取得できるようにしました。",
+      en:"PRO path tags load during recording and can be retried without cancelling the recording."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
