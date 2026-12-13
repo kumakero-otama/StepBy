@@ -33,4 +33,14 @@ function harness(statuses, environment = "alpha", onWait = () => {}) {
     await cancelled.fetch(path,() => enabled);
     assert.equal(cancelled.calls.length,1);
   }
+  const tileStart = source.indexOf("function osmTileApiError");
+  const tileEnd = source.indexOf("function ensureOsmTileLoader",tileStart);
+  const ctx = { URLSearchParams, authFetch(){}, fetchWithTimeout:async () => ({
+    ok:true,status:200,headers:new Headers(),json:async () => ({tiles:[{tileId:"15/1/2",status:"pending",retryAfterMs:3200}]})
+  }) };
+  vm.runInNewContext(source.slice(tileStart,tileEnd),ctx);
+  const pending = await ctx.fetchOsmTactileTile({tileId:"15/1/2"});
+  assert.equal(pending.status,"pending");
+  assert.equal(pending.retryAfterMs,3200);
+  assert.equal(pending.features.length,0);
 })().catch(error => {console.error(error);process.exitCode=1;});

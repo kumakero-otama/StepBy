@@ -3458,12 +3458,13 @@ function setRecordsLoadingVisible(visible) {
   recordsLoadingOverlayEl.classList.add("hidden");
 }
 
-function loadAndShowOsmTactileWaysLegacy(centerOverride = null) {
+function loadAndShowOsmTactileWaysLegacy(centerOverride = null, retry = 0) {
   // トグルONの最新リクエストだけを有効にするための採番。
   const requestSeq = ++osmTactileLoadRequestSeq;
   if (osmTactileLoadAbortController) osmTactileLoadAbortController.abort();
   osmTactileLoadAbortController = new AbortController();
   const requestSignal = osmTactileLoadAbortController.signal;
+  const alpha = window.APP_CONFIG?.ENVIRONMENT === "alpha";
   // OSM表示は補助情報なので、地図全面をローディング表示で塞がない。
   setOsmLoadingVisible(false);
   console.log("[loadAndShowOsmTactileWays] Fetching tactile ways from OSM...");
@@ -3490,6 +3491,13 @@ function loadAndShowOsmTactileWaysLegacy(centerOverride = null) {
         const data = await fetchOsmTactileDisplay(center.lat, center.lng, radiusKm, { signal: requestSignal });
         if (requestSeq !== osmTactileLoadRequestSeq || !shouldShowOsmTactile()) return;
         if (!data || !Array.isArray(data.features)) throw new Error("invalid osm tactile payload");
+        if (alpha && data.osmUpstreamUnavailable) {
+          // 部分結果は見せるが、正常な空結果や完全な最新結果として確定しない。
+          [...cachedOsmFeatures, ...data.features].forEach(feature => accumulated.set(featureKey(feature), feature));
+          cachedOsmFeatures = Array.from(accumulated.values());
+          showOsmTactileWaysOnMap(cachedOsmFeatures);
+          return;
+        }
         if (data.osmUpstreamUnavailable && cachedOsmFeatures.length > 0) {
           cachedOsmFeatures.forEach((feature) => accumulated.set(featureKey(feature), feature));
           completedStage = true;
@@ -3520,7 +3528,7 @@ function loadAndShowOsmTactileWaysLegacy(centerOverride = null) {
       await loadStage(radiusKm);
       await new Promise((resolve) => setTimeout(resolve, 0));
     }
-    if (!completedStage && storedCache.length === 0) throw new Error("all_progressive_osm_tactile_reads_failed");
+    if (!completedStage && (alpha || storedCache.length === 0)) throw new Error("all_progressive_osm_tactile_reads_failed");
   };
   runProgressiveLoad()
     .catch((err) => {
@@ -3528,9 +3536,18 @@ function loadAndShowOsmTactileWaysLegacy(centerOverride = null) {
       console.error("[loadAndShowOsmTactileWays] Error:", err);
       if (cachedOsmFeatures.length > 0) {
         showOsmTactileWaysOnMap(cachedOsmFeatures);
-        showMapToast("最新のOSM情報を取得できないため、直前の表示を使用しています。", 4200);
-      } else {
+        if (!alpha) showMapToast("最新のOSM情報を取得できないため、直前の表示を使用しています。", 4200);
+      } else if (!alpha) {
         showMapToast("OSM情報を一時的に取得できません。しばらくして自動的に再取得します。", 4200);
+      }
+      if (alpha && retry < 2) {
+        setTimeout(() => {
+          if (requestSeq === osmTactileLoadRequestSeq && shouldShowOsmTactile()) {
+            loadAndShowOsmTactileWaysLegacy(center, retry + 1);
+          }
+        }, retry === 0 ? 3000 : 8000);
+      } else if (alpha && !cachedOsmFeatures.length) {
+        showMapToast("OSM点字ブロックを取得できませんでした。地図情報表示を入れ直すと再試行します。", 4200);
       }
     })
     .finally(() => {
@@ -3619,6 +3636,12 @@ async function fetchOsmTactileDisplay(centerLat, centerLng, radiusKm, { signal =
     if (apiResult && Array.isArray(apiResult.features)) degradedApiResult = apiResult;
   } catch (error) {
     console.warn("[OSM tactile display] StepBy API unavailable; using read-only Overpass fallback", error && error.message);
+  }
+  // αの配信ポリシーは外部への直接リクエストを許可しない。失敗を正しく
+  // 呼び出し元へ返し、同一オリジンのAPIを再試行する。
+  if (window.APP_CONFIG?.ENVIRONMENT === "alpha") {
+    if (degradedApiResult?.features?.length) return degradedApiResult;
+    throw new Error("alpha_osm_read_unavailable");
   }
   const fetchBrowserFallback = async (endpoint) => {
       const response = await fetchWithTimeout(fetch, endpoint, {
@@ -3719,7 +3742,7 @@ async function fetchOsmTactileTile(tile, signal) {
   const tilePayload = Array.isArray(payload.tiles)
     ? payload.tiles.find((candidate) => candidate && candidate.tileId === tile.tileId) || payload.tiles[0]
     : payload.tile || payload;
-  if (!tilePayload || !Array.isArray(tilePayload.features)) {
+  if (!tilePayload) {
     throw osmTileApiError("invalid_osm_tile_payload");
   }
   const rawStatus = String(tilePayload.status || payload.status || "").toLowerCase();
@@ -3736,6 +3759,7 @@ async function fetchOsmTactileTile(tile, signal) {
       retryAfterMs: osmTileRetryAfterMs(response, tilePayload),
     });
   }
+  if (!Array.isArray(tilePayload.features)) throw osmTileApiError("invalid_osm_tile_payload");
   const fetchedAtValue = tilePayload.fetchedAt;
   const fetchedAt = Number.isFinite(Number(fetchedAtValue))
     ? Number(fetchedAtValue)
@@ -4472,7 +4496,7 @@ if ("geolocation" in navigator) {
           // ユーザーが明示的にONに切り替えたタイミングは、現在の地図中心位置を基準に
           // 再フェッチさせる（画面遷移復帰時のキャッシュ表示と区別する目的）。
           cachedVisibleSessionPaths = [];
-          cachedOsmFeatures = [];
+          if (window.APP_CONFIG?.ENVIRONMENT !== "alpha") cachedOsmFeatures = [];
           cachedVisibleRoadInfoPoints = [];
         }
         applyMapInfoVisibility();
