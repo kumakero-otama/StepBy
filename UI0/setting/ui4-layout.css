@@ -56,6 +56,16 @@
 #alpha-publication-panel [role="status"]:empty {
   display: none;
 }
+.settings-card #alpha-publication-settings .accordion-trigger-icon {
+  background: #fbe3e5;
+}
+#alpha-publication-panel .switch input:checked + .slider {
+  background: #f7cbd0;
+  border-color: #c7858d;
+}
+#alpha-publication-panel .switch input:checked + .slider::before {
+  background: #883b46;
+}
 
 /* 地図表示と同様に、選択肢は外側のカードで囲まず横線だけで区切る。 */
 .settings-card .setting-group,

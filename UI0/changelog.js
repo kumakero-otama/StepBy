@@ -339,6 +339,9 @@
     }},{id:"1.30.17-alpha.publication-settings-autosave",text:{
       ja:"「地図の公開範囲」の見た目をほかの設定とそろえ、切り替えと同時に保存するようにしました。",
       en:"Map publication settings now match the other sections and save when a switch is changed."
+    }},{id:"1.30.17-alpha.publication-settings-accent",text:{
+      ja:"フルモード専用の「地図の公開範囲」を設定の一番上に移し、薄い赤で区別しました。",
+      en:"Map publication settings now appear first and use a light red accent."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
