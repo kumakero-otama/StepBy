@@ -438,6 +438,9 @@
     }},{id:"1.30.17-alpha.path-detail-icons",text:{
       ja:"道情報の詳細カードのアイコンを更新し、公開設定と一言メモの見出し・余白をそろえました。",
       en:"Updated path detail icons and aligned the visibility and memo sections."
+    }},{id:"1.30.17-alpha.map-post-label-no-arrow",text:{
+      ja:"地図をタップしたときの「地点情報の投稿」ボタンから矢印を外しました。",
+      en:"Removed the arrow from the map popup’s place posting button."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

@@ -1667,9 +1667,9 @@ window.addEventListener("pagehide", () => {
 
 // 地図タップ時の小さなポップアップに表示する文言（言語別）
 const MAP_TAP_POPUP_TEXT = {
-  ja: { lat: "緯度", lng: "経度", postRoad: "→ 地点情報の投稿" },
-  en: { lat: "Lat", lng: "Lng", postRoad: "→ Post road info" },
-  hi: { lat: "अक्षांश", lng: "देशांतर", postRoad: "→ सड़क जानकारी पोस्ट" },
+  ja: { lat: "緯度", lng: "経度", postRoad: "地点情報の投稿" },
+  en: { lat: "Lat", lng: "Lng", postRoad: "Post road info" },
+  hi: { lat: "अक्षांश", lng: "देशांतर", postRoad: "सड़क जानकारी पोस्ट" },
 };
 
 function getMapTapPopupText() {

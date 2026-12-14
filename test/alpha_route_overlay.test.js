@@ -101,7 +101,7 @@ test("nearby map tap offers each original and each checked route once, plus post
     shouldIgnoreMapTap:()=>false,
     map:{latLngToContainerPoint:project,closePopup(){}},
     getCurrentLanguage:()=>"ja",
-    getMapTapPopupText:()=>({lat:"緯度",lng:"経度",postRoad:"→ 地点情報の投稿"}),
+    getMapTapPopupText:()=>({lat:"緯度",lng:"経度",postRoad:"地点情報の投稿"}),
     alphaRouteOverlay:{getRecords:()=>[{...ordinaryPath,routes:[route]},{...ordinaryPlace,routes:[route]}]},
     osmTactileMarkers:[],allRecordsMarkers:[{stepByTapRecord:ordinaryPath}],
     roadInfoMarkers:[{stepByTapRecord:ordinaryPlace},{stepByTapRecord:farPlace}],
@@ -116,7 +116,7 @@ test("nearby map tap offers each original and each checked route once, plus post
   vm.runInNewContext(mapCode.slice(start,end),context);
   assert.equal(vm.runInNewContext("openAlphaMapTap({latlng:{lat:0,lng:0}})",context),true);
   assert.deepEqual(popupContent.children.map(child=>child.textContent),[
-    "表示する内容を選ぶ","経路を編集: 近くの経路","道情報の詳細を見る","地点情報の詳細を見る","→ 地点情報の投稿",
+    "表示する内容を選ぶ","経路を編集: 近くの経路","道情報の詳細を見る","地点情報の詳細を見る","地点情報の投稿",
   ]);
   popupContent.children.slice(1).forEach(child=>child.click());
   assert.deepEqual(clicks,["/route/Index.html?routeId=9","path","place","/post_road/Index.html?lat=0&lng=0"]);
