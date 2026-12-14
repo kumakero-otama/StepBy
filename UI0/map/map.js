@@ -295,6 +295,7 @@ const TACTILE_SESSION_TEXT = {
     sessionId: "session_id",
     tags: "タグ",
     memo: "ひとことメモ",
+    memoEmpty: "まだテキストが入力されていません",
     memoEdit: "メモを編集",
     memoPrompt: "ひとことメモを入力してください",
     memoSaveFailed: "ひとことメモの保存に失敗しました。",
@@ -320,6 +321,7 @@ const TACTILE_SESSION_TEXT = {
     sessionId: "session_id",
     tags: "Tags",
     memo: "Short memo",
+    memoEmpty: "No text has been entered yet",
     memoEdit: "Edit memo",
     memoPrompt: "Enter a short memo",
     memoSaveFailed: "Failed to save the short memo.",
@@ -345,6 +347,7 @@ const TACTILE_SESSION_TEXT = {
     sessionId: "session_id",
     tags: "टैग",
     memo: "छोटा मेमो",
+    memoEmpty: "अभी तक कोई टेक्स्ट दर्ज नहीं किया गया है",
     memoEdit: "मेमो संपादित करें",
     memoPrompt: "छोटा मेमो दर्ज करें",
     memoSaveFailed: "छोटा मेमो सहेजने में विफल रहा।",
@@ -538,7 +541,7 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
           : `<div class="tactile-session-card-memo-label">${escapeHtml(text.memo)}</div>`}
         ${separateShare ? memoEditButton : ""}
       </div>
-      ${memoValue ? `<div class="tactile-session-card-memo-body">${escapeHtml(memoValue)}</div>` : ""}
+      <div class="tactile-session-card-memo-body${memoValue ? "" : " is-empty"}">${escapeHtml(memoValue || text.memoEmpty)}</div>
     </div>`
     : "";
   const actionButtons = canEditOwnSession

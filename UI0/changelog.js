@@ -456,6 +456,9 @@
     }},{id:"1.30.17-alpha.uniform-switch-design",text:{
       ja:"アプリ内のON/OFFスイッチを、設定画面の「地図の表示」と同じ色・形に統一しました。",
       en:"Unified on/off switches with the Map Display settings design."
+    }},{id:"1.30.17-alpha.path-memo-format",text:{
+      ja:"道情報の一言メモの文字と余白を公開設定とそろえ、空欄の案内を追加しました。",
+      en:"Aligned path memo typography and spacing with visibility settings and added an empty memo hint."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
