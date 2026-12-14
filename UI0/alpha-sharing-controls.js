@@ -248,7 +248,7 @@
     else {dialog.classList.add("alpha-recipient-dialog-fallback");dialog.setAttribute("open","");}
     return dialog;
   }
-  function sharingEditor(host,{isPublic,canPublish,loadSelected,setPublication,changeGrant}) {
+  function sharingEditor(host,{isPublic,canPublish,loadSelected,setPublication,changeGrant,publicationActions}) {
     const status=element("p");
     status.setAttribute("role","status");
     if(canPublish) {
@@ -276,11 +276,18 @@
       save.disabled=true;
       let committedPublic=isPublic;
       input.onchange=()=>{save.disabled=input.checked===committedPublic;status.textContent="";};
-      actions.append(save);
-      fields.append(row,status,actions);
+      fields.append(row,status);
+      if(publicationActions){
+        save.classList.add("alpha-publication-apply");
+        publicationActions.prepend(save);
+      } else {
+        actions.append(save);
+        fields.append(actions);
+      }
       host.append(heading,fields);
       save.onclick=async()=>{
         fields.disabled=true;
+        save.disabled=true;
         const nextPublic=input.checked;
         try {
           if(!await confirmSharing(`公開範囲：${nextPublic?"StepBy内に公開":"非公開"}でよろしいですか？`,nextPublic))return;

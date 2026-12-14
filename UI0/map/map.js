@@ -524,9 +524,10 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
   const publicationBadge = `<div class="tactile-session-publication-status ${osmPublished ? "is-osm" : "is-stepby"}">${escapeHtml(publicationLabel)}</div>`;
   const canEditOwnSession = isOwnTactileSession(ownerUserId);
   const separateShare = window.APP_CONFIG?.ENVIRONMENT === "alpha" && isCurrentUserPro && canEditOwnSession && sessionInfo;
-  const memoEditButton = `<button class="tactile-session-card-edit-action" type="button" data-edit-tactile-memo="${escapeHtml(sessionId)}">
+  const tagsHtml=buildTactileSessionTagsHtml(sessionInfo && sessionInfo.tags);
+  const memoEditButton = `<button class="tactile-session-card-edit-action" type="button" aria-label="${escapeHtml(text.memoEdit)}" title="${escapeHtml(text.memoEdit)}" data-edit-tactile-memo="${escapeHtml(sessionId)}">
         <img src="${memoEditIconUrl}" alt="">
-        <span>${escapeHtml(text.memoEdit)}</span>
+        ${separateShare ? "" : `<span>${escapeHtml(text.memoEdit)}</span>`}
       </button>`;
   const memoHtml = memoValue || separateShare
     ? `
@@ -542,11 +543,11 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
     ? `
     <div class="tactile-session-card-actions">
       ${separateShare ? "" : memoEditButton}
-      <button class="tactile-session-card-delete" type="button" ${osmPublished
+      <button class="tactile-session-card-delete" type="button" aria-label="${escapeHtml(osmPublished ? text.deleteOsm : text.deleteStepBy)}" ${osmPublished
         ? `data-revert-osm-record="${escapeHtml(osmRecordId || sessionId)}"`
         : `data-deactivate-tactile-session="${escapeHtml(sessionId)}"`}>
         <img src="${deleteIconUrl}" alt="">
-        <span>${escapeHtml(osmPublished ? text.deleteOsm : text.deleteStepBy)}</span>
+        ${separateShare ? "" : `<span>${escapeHtml(osmPublished ? text.deleteOsm : text.deleteStepBy)}</span>`}
       </button>
     </div>`
     : "";
@@ -559,6 +560,7 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
       <div class="tactile-session-card-meta">
         <span class="tactile-session-card-username">${username}</span>
         <span class="tactile-session-card-time">${createdAt}</span>
+        ${tagsHtml ? `<div class="tactile-session-card-tags">${tagsHtml}</div>` : ""}
       </div>
       <button class="tactile-session-card-close" type="button" data-close-tactile-session-card aria-label="close">
         <img src="${closeIconUrl}" alt="">
@@ -570,7 +572,6 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
         ${!osmPublished && sessionInfo.canSetPublication ? "" : publicationBadge}
         </section>`
       : publicationBadge}
-    <div class="tactile-session-card-tags">${buildTactileSessionTagsHtml(sessionInfo && sessionInfo.tags)}</div>
     ${memoHtml}
     ${actionButtons}`;
 }

@@ -10,6 +10,7 @@ window.StepByMountAlphaSessionSharing = (host, actions) => {
     return response.json();
   }
   const {shareButton}=window.StepBySharingControls.sharingEditor(host,{
+    publicationActions:actions,
     isPublic:host.dataset.public==="true",
     canPublish:host.dataset.canPublish==="true",
     loadSelected:async()=> (await request("session-recipients?"+new URLSearchParams({sessionId}))).users,

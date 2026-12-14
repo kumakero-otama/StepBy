@@ -17,11 +17,11 @@ function setup({mode="alpha",isPro=true}={}) {
   const layer=(coords,options)=>({coords,options,on(type,handler){this[type]=handler;return this;}});
   const L={
     layerGroup:()=>({addTo(){return this;},clearLayers(){model.layers.length=0;},addLayer(item){model.layers.push(item);}}),
-    circleMarker:layer,polyline:layer,
+    circleMarker:layer,polyline:layer,marker:layer,divIcon:options=>options,
     DomEvent:{stop(){}},
     popup:()=>({setLatLng(){return this;},setContent(value){model.content=value;return this;},openOn(){return this;}})
   };
-  const document={createElement:tag=>({tag,style:{},children:[],append(child){this.children.push(child);}})};
+  const document={createElement:tag=>({tag,style:{},children:[],setAttribute(){},append(child){this.children.push(child);}})};
   vm.runInNewContext(source,{window,L,document});
   const overlay=window.StepByAlphaRouteOverlay?.create({
     map:{createPane:()=>({style:{}}),closePopup(){}},
@@ -54,21 +54,30 @@ test("checked routes color authorized items and yield one record with both match
   const {overlay,model}=setup();
   const sharedPoint={pointId:"32",geometry:{type:"Point",coordinates:[133,34]}};
   const path={sessionId:"c8d9e806-1fdf-4b43-a0f4-2d41f28e756f",geometry:{type:"LineString",coordinates:[[133,34],[133.01,34]]}};
-  model.checked=["1","2","404"];
+  const stationary={sessionId:"52ba9dac-2d88-4fe5-ab7e-00d33fb27dba",geometry:{type:"LineString",coordinates:[[133,34],[133,34]]}};
+  model.checked=["2","1","404"];
   model.routes=[
-    {id:"1",name:"経路A",items:[sharedPoint,path,{pointId:"33",geometry:null}]},
+    {id:"1",name:"経路A",items:[sharedPoint,path,stationary,{pointId:"33",geometry:null}]},
     {id:"2",name:"経路B",items:[sharedPoint,sharedPoint]},
     {id:"3",name:"未チェック",items:[{pointId:"34",geometry:sharedPoint.geometry}]},
   ];
   await overlay.refresh();
   assert.equal(model.calls[0].path,"/api/alpha-sharing/routes");
   assert.equal(model.calls[0].options.cache,"no-store");
-  assert.equal(model.layers.length,5);
-  assert.deepEqual(model.layers.filter(layer=>layer.options.interactive===false).map(layer=>layer.options.color),["#880044","#004d98","#880044"]);
+  assert.equal(model.layers.length,6);
+  const [pin,line,dot]=model.layers.filter(layer=>layer.options.icon||layer.options.interactive===false);
+  assert.equal(pin.options.icon.className,"road-info-pin-icon");
+  assert.equal(pin.options.icon.html.className,"road-info-pin-shape");
+  assert.equal(pin.options.icon.html.style.backgroundColor,"#004d98");
+  assert.deepEqual(Array.from(pin.options.icon.iconAnchor),[15,34]);
+  assert.equal(line.options.weight,4);
+  assert.equal(line.options.color,"#880044");
+  assert.equal(dot.options.radius,2);
+  assert.equal(dot.options.stroke,false);
   const records=overlay.getRecords();
-  assert.deepEqual(Array.from(records,record=>record.id),["32",path.sessionId]);
-  assert.deepEqual(Array.from(records[0].routes,route=>route.id),["1","2"]);
-  model.layers.find(layer=>layer.click).click({latlng:{lat:34,lng:133}});
+  assert.deepEqual(Array.from(records,record=>record.id),["32",path.sessionId,stationary.sessionId]);
+  assert.deepEqual(Array.from(records[0].routes,route=>route.id),["2","1"]);
+  pin.click({latlng:{lat:34,lng:133}});
   assert.deepEqual(model.actions,[["place","32"]]);
   model.status=401;
   await overlay.refresh();

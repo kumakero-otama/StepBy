@@ -220,6 +220,24 @@ function setup(environment = "alpha") {
   assert.deepEqual(changes,[["visibility",true]]);
   await detailPopup.children[3].children[1].onclick();
   assert.deepEqual(changes,[["visibility",true],["42",true]]);
+  const compactEditor=new Node(),footer=new Node(),deleteButton=new Node();
+  footer.append(deleteButton);
+  footer.prepend=child=>footer.children.unshift(child);
+  const compact=window.StepBySharingControls.sharingEditor(compactEditor,{
+    isPublic:false,canPublish:true,publicationActions:footer,
+    setPublication:async enabled=>changes.push(["compact",enabled])
+  });
+  footer.append(compact.shareButton);
+  const [apply,remove,share]=footer.children;
+  assert.equal(apply.textContent,"決定");
+  assert.equal(remove,deleteButton);
+  assert.equal(share,compact.shareButton);
+  assert.equal(compactEditor.children[1].children.length,2,"publication controls have no nested action row");
+  const toggle=compactEditor.children[1].children[0].children[1].children[1].children[0];
+  toggle.checked=true;
+  toggle.onchange();
+  await apply.onclick();
+  assert.deepEqual(changes.at(-1),["compact",true]);
 
   const mapSource = fs.readFileSync("UI0/map/map.js", "utf8");
   const processSource = mapSource.slice(mapSource.indexOf("async function processQueuedRecording("),

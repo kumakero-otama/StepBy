@@ -782,8 +782,8 @@ body {
 .tactile-session-card-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 18px;
+  gap: 4px;
+  margin-top: 5px;
 }
 
 .tactile-session-publication-status {
@@ -867,9 +867,41 @@ body {
 }
 
 .has-alpha-session-sharing .tactile-session-card-memo-head .tactile-session-card-edit-action {
-  min-height: 36px;
-  padding: 0 9px;
+  position:absolute;inset-block-start:-4px;inset-inline-end:-4px;
+  width:32px;min-height:28px;padding:0;border:0;background:transparent;
 }
+
+.tactile-session-card.has-alpha-session-sharing { padding:12px 14px; }
+.has-alpha-session-sharing .tactile-session-card-tag { min-height:22px;padding:2px 8px; }
+.has-alpha-session-sharing .alpha-session-sharing { margin-top:10px; }
+.has-alpha-session-sharing .alpha-session-sharing h2 {
+  display:flex;align-items:center;gap:6px;margin:0;font-size:14px;line-height:1.35;
+}
+.has-alpha-session-sharing .section-label-icon { display:inline-flex;align-items:center;flex:none; }
+.has-alpha-session-sharing .section-label-icon img { display:block; }
+.has-alpha-session-sharing .alpha-sharing-editor-fields {
+  border:0;padding:0;margin:0;background:none;box-shadow:none;
+}
+.has-alpha-session-sharing .alpha-publication-switch-row { margin:4px 0; }
+.has-alpha-session-sharing .alpha-sharing-editor-fields [role="status"] { margin:4px 0; }
+.has-alpha-session-sharing .tactile-session-card-actions {
+  grid-template-columns:48% 40px minmax(0,1fr);
+  align-items:center;gap:6px;margin-top:10px;
+}
+.has-alpha-session-sharing .alpha-publication-apply {
+  grid-column:1;min-height:40px;border:0;border-radius:10px;
+  background:#238a7f;color:#fff;font:inherit;font-weight:700;cursor:pointer;
+}
+.has-alpha-session-sharing .alpha-publication-apply:disabled { opacity:.5;cursor:default; }
+.has-alpha-session-sharing .tactile-session-card-delete {
+  grid-column:2;width:40px;min-height:40px;padding:0;border-radius:10px;
+}
+.has-alpha-session-sharing .tactile-session-card-actions .alpha-share-button {
+  grid-column:3;min-height:40px;padding:0 6px;border-radius:10px;
+}
+.has-alpha-session-sharing .tactile-session-card-memo { margin-top:8px;padding:6px 9px; }
+.has-alpha-session-sharing .tactile-session-card-memo-head { position:relative;padding-inline-end:30px; }
+.has-alpha-session-sharing .tactile-session-card-memo-body { margin-top:0;line-height:1.4;padding-inline-end:26px; }
 
 .tactile-session-card-memo-body {
   margin-top: 6px;

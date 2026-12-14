@@ -429,6 +429,12 @@
     }},{id:"1.30.17-alpha.route-current-location-center",text:{
       ja:"経路情報作成の地図に「現在地の中央表示」スイッチを追加しました。",
       en:"Added a current-location centering switch to the route creation map."
+    }},{id:"1.30.17-alpha.compact-path-detail-card",text:{
+      ja:"道情報の詳細カードをコンパクトにし、公開の決定・削除・共有を下段にまとめました。",
+      en:"Made the path details card more compact and grouped its actions in one row."
+    }},{id:"1.30.17-alpha.route-original-symbols",text:{
+      ja:"経路を色分けしても、地点情報のピンの形と道情報の線の太さが変わらないようにしました。",
+      en:"Route colors now preserve the original place pins and path thickness."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

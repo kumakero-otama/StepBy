@@ -36,26 +36,35 @@
           if(!members.some(member=>member.id===id))members.push(descriptor);
         }
       }
+      const order=new Map(checked.map((id,index)=>[id,index]));
       for(const record of byRecord.values()) {
         const {kind,id,coords,routes:members}=record;
         const stationary=coords.every(([lat,lng])=>lat===coords[0][0]&&lng===coords[0][1]);
         const overlay={pane:"stepbyRoutes",bubblingMouseEvents:false};
-        const bands=members.slice(0,5);
-        // 同じ元記録が複数経路に含まれる場合、異なる色の帯を重ね、選択肢は全件表示する。
-        bands.forEach((route,index)=>{
-          const band=bands.length-index-1;
-          const style={...overlay,color:route.color,weight:4+band*4,opacity:.92,interactive:false};
-          const layer=stationary?L.circleMarker(coords[0],{...style,radius:(kind==="place"?10:5)+band*3,
-            weight:3,fillColor:route.color,fillOpacity:.95}):L.polyline(coords,style);
-          layers.addLayer(layer);
-        });
-        const hit=stationary?L.circleMarker(coords[0],{...overlay,radius:Math.max(16,12+(bands.length-1)*3),stroke:false,fillOpacity:0})
-          :L.polyline(coords,{...overlay,weight:Math.max(28,6+(bands.length-1)*4),opacity:0});
-        hit.on("click",event=>{
+        // 形や線幅を変えないため、重複時は先にチェックした経路の色を使う。
+        // 吹き出しの候補には該当するすべての経路を残す。
+        members.sort((a,b)=>order.get(a.id)-order.get(b.id));
+        const color=members[0].color;
+        const style={...overlay,color,weight:4,opacity:.85,interactive:false};
+        const onHit=event=>{
           if(shouldIgnoreTap(event))return;
           if(event.originalEvent)L.DomEvent.stop(event.originalEvent);
           openTap(event,{kind,id});
-        });
+        };
+        if(kind==="place"){
+          const pin=document.createElement("span");
+          pin.className="road-info-pin-shape";
+          pin.setAttribute("aria-hidden","true");
+          pin.style.backgroundColor=color;
+          const icon=L.divIcon({className:"road-info-pin-icon",html:pin,iconSize:[30,36],iconAnchor:[15,34]});
+          layers.addLayer(L.marker(coords[0],{...overlay,icon,title:members[0].name}).on("click",onHit));
+        } else {
+          layers.addLayer(stationary?L.circleMarker(coords[0],{...style,radius:2,
+            stroke:false,fill:true,fillColor:color,fillOpacity:style.opacity}):L.polyline(coords,style));
+        }
+        const hit=stationary?L.circleMarker(coords[0],{...overlay,radius:16,stroke:false,fillOpacity:0})
+          :L.polyline(coords,{...overlay,weight:28,opacity:0});
+        hit.on("click",onHit);
         layers.addLayer(hit);
       }
     }

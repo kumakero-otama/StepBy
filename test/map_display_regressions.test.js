@@ -53,6 +53,8 @@ assert.match(mapSource, /const memoHtml = memoValue \|\| separateShare[\s\S]{0,3
   "the owner-only memo editor must be available in the memo section even before the first memo");
 assert.strictEqual((mapSource.match(/data-edit-tactile-memo=/g) || []).length, 1,
   "memo editing must use one consistent button whether the memo is empty or populated");
+assert.match(mapSource, /class="tactile-session-card-time">\$\{createdAt\}<\/span>\s*\$\{tagsHtml/,
+  "record tags belong directly under the author and timestamp");
 assert.doesNotMatch(mapSource, /tactile-session-card-memo-edit/,
   "the duplicate inline pencil button must not remain");
 assert.match(mapSource, /ownerUserId:\s*currentUserId/,
