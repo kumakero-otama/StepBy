@@ -49,7 +49,7 @@ assert.match(mapSource, /osmRecordId: properties\.stepby_can_revert \? recordId 
   "only the owner-authorized feature may expose OSM deletion");
 assert.match(mapSource, /const canEditOwnSession = isOwnTactileSession\(ownerUserId\);\s*const separateShare = [^;]+&& canEditOwnSession && sessionInfo;/,
   "the alpha detail card must only move editing and sharing controls for the owner");
-assert.match(mapSource, /const memoHtml = memoValue \|\| separateShare[\s\S]{0,360}?\$\{separateShare \? memoEditButton : ""\}/,
+assert.match(mapSource, /const memoHtml = memoValue \|\| separateShare[\s\S]{0,800}?\$\{separateShare \? memoEditButton : ""\}/,
   "the owner-only memo editor must be available in the memo section even before the first memo");
 assert.strictEqual((mapSource.match(/data-edit-tactile-memo=/g) || []).length, 1,
   "memo editing must use one consistent button whether the memo is empty or populated");

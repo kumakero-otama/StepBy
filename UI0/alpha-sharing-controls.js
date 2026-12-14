@@ -266,7 +266,7 @@
       title.append(icon,element("span","公開設定"));
       heading.append(title);
       const fields=element("fieldset");
-      fields.className="alpha-sharing-editor-fields section-card";
+      fields.className=publicationActions?"alpha-sharing-editor-fields":"alpha-sharing-editor-fields section-card";
       const {row,input}=publicationSwitch("StepBy内に公開");
       input.checked=isPublic;
       const actions=element("div");
@@ -279,6 +279,10 @@
       fields.append(row,status);
       if(publicationActions){
         save.classList.add("alpha-publication-apply");
+        const check=element("img");
+        check.src="../assets/buttons/path_check_white.png";
+        check.alt="";
+        save.replaceChildren(check,element("span","決定"));
         publicationActions.prepend(save);
       } else {
         actions.append(save);

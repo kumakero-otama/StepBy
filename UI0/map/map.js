@@ -533,7 +533,9 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
     ? `
     <div class="tactile-session-card-memo">
       <div class="tactile-session-card-memo-head">
-        <div class="tactile-session-card-memo-label">${escapeHtml(text.memo)}</div>
+        ${separateShare
+          ? `<h2 class="tactile-session-card-memo-label"><span class="section-label-icon" aria-hidden="true"><img src="${escapeHtml(AppPath.toApp("/assets/displays/path_memo_green.png"))}" width="20" height="20" alt=""></span><span>${escapeHtml(text.memo)}</span></h2>`
+          : `<div class="tactile-session-card-memo-label">${escapeHtml(text.memo)}</div>`}
         ${separateShare ? memoEditButton : ""}
       </div>
       ${memoValue ? `<div class="tactile-session-card-memo-body">${escapeHtml(memoValue)}</div>` : ""}
@@ -546,7 +548,7 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
       <button class="tactile-session-card-delete" type="button" aria-label="${escapeHtml(osmPublished ? text.deleteOsm : text.deleteStepBy)}" ${osmPublished
         ? `data-revert-osm-record="${escapeHtml(osmRecordId || sessionId)}"`
         : `data-deactivate-tactile-session="${escapeHtml(sessionId)}"`}>
-        <img src="${deleteIconUrl}" alt="">
+        <img src="${separateShare ? escapeHtml(AppPath.toApp("/assets/buttons/path_delete_white.png")) : deleteIconUrl}" alt="">
         ${separateShare ? "" : `<span>${escapeHtml(osmPublished ? text.deleteOsm : text.deleteStepBy)}</span>`}
       </button>
     </div>`

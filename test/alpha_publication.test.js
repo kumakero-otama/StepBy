@@ -229,7 +229,8 @@ function setup(environment = "alpha") {
   });
   footer.append(compact.shareButton);
   const [apply,remove,share]=footer.children;
-  assert.equal(apply.textContent,"決定");
+  assert.equal(apply.children[1].textContent,"決定");
+  assert.match(apply.children[0].src,/path_check_white\.png$/);
   assert.equal(remove,deleteButton);
   assert.equal(share,compact.shareButton);
   assert.equal(compactEditor.children[1].children.length,2,"publication controls have no nested action row");

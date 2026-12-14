@@ -874,34 +874,40 @@ body {
 .tactile-session-card.has-alpha-session-sharing { padding:12px 14px; }
 .has-alpha-session-sharing .tactile-session-card-tag { min-height:22px;padding:2px 8px; }
 .has-alpha-session-sharing .alpha-session-sharing { margin-top:10px; }
-.has-alpha-session-sharing .alpha-session-sharing h2 {
-  display:flex;align-items:center;gap:6px;margin:0;font-size:14px;line-height:1.35;
+.has-alpha-session-sharing :is(.alpha-session-sharing h2,.tactile-session-card-memo-label) {
+  display:flex;align-items:center;gap:6px;margin:0;font-size:14px;line-height:1.35;color:inherit;
 }
-.has-alpha-session-sharing .section-label-icon { display:inline-flex;align-items:center;flex:none; }
+.has-alpha-session-sharing .section-label-icon { display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none; }
 .has-alpha-session-sharing .section-label-icon img { display:block; }
 .has-alpha-session-sharing .alpha-sharing-editor-fields {
-  border:0;padding:0;margin:0;background:none;box-shadow:none;
+  border:0;padding:0;margin:0;background:none;box-shadow:none;filter:none;
 }
 .has-alpha-session-sharing .alpha-publication-switch-row { margin:4px 0; }
 .has-alpha-session-sharing .alpha-sharing-editor-fields [role="status"] { margin:4px 0; }
 .has-alpha-session-sharing .tactile-session-card-actions {
-  grid-template-columns:48% 40px minmax(0,1fr);
-  align-items:center;gap:6px;margin-top:10px;
+  grid-template-columns:60% 36px minmax(0,1fr);
+  align-items:center;gap:4px;margin-top:10px;
 }
 .has-alpha-session-sharing .alpha-publication-apply {
   grid-column:1;min-height:40px;border:0;border-radius:10px;
   background:#238a7f;color:#fff;font:inherit;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
 }
+.has-alpha-session-sharing .alpha-publication-apply img { width:20px;height:20px; }
 .has-alpha-session-sharing .alpha-publication-apply:disabled { opacity:.5;cursor:default; }
 .has-alpha-session-sharing .tactile-session-card-delete {
-  grid-column:2;width:40px;min-height:40px;padding:0;border-radius:10px;
+  grid-column:2;width:36px;min-height:40px;padding:0;border-radius:10px;
 }
+.has-alpha-session-sharing .tactile-session-card-delete img { width:20px;height:20px; }
 .has-alpha-session-sharing .tactile-session-card-actions .alpha-share-button {
-  grid-column:3;min-height:40px;padding:0 6px;border-radius:10px;
+  grid-column:3;min-height:40px;padding:0 3px;gap:3px;border-radius:10px;font-size:12px;
 }
-.has-alpha-session-sharing .tactile-session-card-memo { margin-top:8px;padding:6px 9px; }
+.has-alpha-session-sharing .tactile-session-card-actions .alpha-share-button img { width:16px;height:16px; }
+.has-alpha-session-sharing .tactile-session-card-memo {
+  margin-top:8px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;
+}
 .has-alpha-session-sharing .tactile-session-card-memo-head { position:relative;padding-inline-end:30px; }
-.has-alpha-session-sharing .tactile-session-card-memo-body { margin-top:0;line-height:1.4;padding-inline-end:26px; }
+.has-alpha-session-sharing .tactile-session-card-memo-body { margin-top:2px;line-height:1.4;padding-inline-start:26px;padding-inline-end:26px; }
 
 .tactile-session-card-memo-body {
   margin-top: 6px;

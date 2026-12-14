@@ -435,6 +435,9 @@
     }},{id:"1.30.17-alpha.route-original-symbols",text:{
       ja:"経路を色分けしても、地点情報のピンの形と道情報の線の太さが変わらないようにしました。",
       en:"Route colors now preserve the original place pins and path thickness."
+    }},{id:"1.30.17-alpha.path-detail-icons",text:{
+      ja:"道情報の詳細カードのアイコンを更新し、公開設定と一言メモの見出し・余白をそろえました。",
+      en:"Updated path detail icons and aligned the visibility and memo sections."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
