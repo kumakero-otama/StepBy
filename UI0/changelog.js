@@ -450,6 +450,9 @@
     }},{id:"1.30.17-alpha.map-point-detail-label",text:{
       ja:"地図の吹き出しのボタン名を「この地点情報の詳細」に変更しました。",
       en:"Clarified the place details button label in the map popup."
+    }},{id:"1.30.17-alpha.map-new-place-label",text:{
+      ja:"地図の吹き出しのボタン名を「新しい地点情報の投稿」に変更しました。",
+      en:"Clarified the new place posting button label in the map popup."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

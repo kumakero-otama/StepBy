@@ -102,7 +102,7 @@ test("nearby map tap offers each original and each checked route once, plus post
     map:{latLngToContainerPoint:project,closePopup(){},getZoom:()=>zoom,
       setView:(point,level)=>{zoom=level;clicks.push([Array.from(point),level]);}},
     getCurrentLanguage:()=>"ja",
-    getMapTapPopupText:()=>({lat:"緯度",lng:"経度",postRoad:"地点情報の投稿"}),
+    getMapTapPopupText:()=>({lat:"緯度",lng:"経度",postRoad:"新しい地点情報の投稿"}),
     alphaRouteOverlay:{getRecords:()=>[{...ordinaryPath,routes:[route]},{...ordinaryPlace,routes:[route]}]},
     osmTactileMarkers:[],allRecordsMarkers:[{stepByTapRecord:ordinaryPath}],
     roadInfoMarkers:[{stepByTapRecord:ordinaryPlace},{stepByTapRecord:farPlace}],
@@ -118,7 +118,7 @@ test("nearby map tap offers each original and each checked route once, plus post
   vm.runInNewContext(mapCode.slice(start,end),context);
   assert.equal(vm.runInNewContext("openAlphaMapTap({latlng:{lat:0,lng:0}})",context),true);
   assert.deepEqual(popupContent.children.map(child=>child.textContent),[
-    "表示する内容を選ぶ","経路「近くの経路」を編集","点字ブロックの情報の詳細","この地点情報の詳細","地点情報の投稿",
+    "表示する内容を選ぶ","経路「近くの経路」を編集","点字ブロックの情報の詳細","この地点情報の詳細","新しい地点情報の投稿",
   ]);
   assert.equal(popupContent.children[1].style.borderInlineStart,undefined);
   popupContent.children.slice(1).forEach(child=>child.click());
@@ -131,7 +131,7 @@ test("nearby map tap offers each original and each checked route once, plus post
   assert.deepEqual(clicks.at(-1),[[0,0],17]);
   vm.runInNewContext("openAlphaMapTap({latlng:{lat:0,lng:0}})",context);
   assert.deepEqual(popupContent.children.map(child=>child.textContent),[
-    "表示する内容を選ぶ","経路「近くの経路」を編集","点字ブロックの情報の詳細","この地点情報の詳細：信号機","ほか1件を表示","地点情報の投稿",
+    "表示する内容を選ぶ","経路「近くの経路」を編集","点字ブロックの情報の詳細","この地点情報の詳細：信号機","ほか1件を表示","新しい地点情報の投稿",
   ]);
   popupContent.children[4].click();
   assert.equal(popupContent.children[4].textContent,"この地点情報の詳細");
