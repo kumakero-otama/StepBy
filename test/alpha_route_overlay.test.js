@@ -90,7 +90,7 @@ test("nearby map tap offers each original and each checked route once, plus post
   const start=mapCode.indexOf("const ALPHA_TAP_ACTIONS");
   const end=mapCode.indexOf("// 地図タップ時：",start);
   const helper=fs.readFileSync("UI0/route-display.js","utf8");
-  const clicks=[],ordinaryPath={kind:"path",id:"path",coords:[[0,-50],[0,50]],open:()=>clicks.push("path")};
+  const clicks=[],ordinaryPath={kind:"path",id:"path",label:"点字ブロック",coords:[[0,-50],[0,50]],open:()=>clicks.push("path")};
   const ordinaryPlace={kind:"place",id:"1",coords:[[17,0]],open:()=>clicks.push("place")};
   const farPlace={kind:"place",id:"2",coords:[[25,0]],open:()=>clicks.push("far")};
   const route={id:"9",name:"近くの経路",color:"#880044"};
@@ -116,8 +116,9 @@ test("nearby map tap offers each original and each checked route once, plus post
   vm.runInNewContext(mapCode.slice(start,end),context);
   assert.equal(vm.runInNewContext("openAlphaMapTap({latlng:{lat:0,lng:0}})",context),true);
   assert.deepEqual(popupContent.children.map(child=>child.textContent),[
-    "表示する内容を選ぶ","経路を編集: 近くの経路","道情報の詳細を見る","地点情報の詳細を見る","地点情報の投稿",
+    "表示する内容を選ぶ","経路「近くの経路」を編集","点字ブロックの情報の詳細","地点情報の詳細を見る","地点情報の投稿",
   ]);
+  assert.equal(popupContent.children[1].style.borderInlineStart,undefined);
   popupContent.children.slice(1).forEach(child=>child.click());
   assert.deepEqual(clicks,["/route/Index.html?routeId=9","path","place","/post_road/Index.html?lat=0&lng=0"]);
 });

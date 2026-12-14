@@ -1677,7 +1677,8 @@ function getMapTapPopupText() {
   return MAP_TAP_POPUP_TEXT[language] || MAP_TAP_POPUP_TEXT.ja;
 }
 const ALPHA_TAP_ACTIONS = {
-  ja:{title:"表示する内容を選ぶ",edit:"経路を編集",place:"地点情報の詳細を見る",path:"道情報の詳細を見る"},
+  ja:{title:"表示する内容を選ぶ",edit:"経路を編集",place:"地点情報の詳細を見る",path:"道情報の詳細を見る",
+    editNamed:name=>`経路「${name}」を編集`,pathNamed:label=>`${label}の情報の詳細`},
   en:{title:"Choose what to open",edit:"Edit route",place:"View place details",path:"View path details"},
   hi:{title:"क्या खोलना है चुनें",edit:"मार्ग संपादित करें",place:"स्थान का विवरण देखें",path:"पथ का विवरण देखें"},
 };
@@ -1698,10 +1699,11 @@ function openAlphaMapTap(event, exact=null) {
     if(!Number.isFinite(distance)||distance>24)return;
     const entry=records.get(key)||{...record,distance,routes:[]};
     entry.distance=Math.min(entry.distance,distance);
-    if(original&&(!entry.open||entry.readOnly||entry.open===record.open)){
-      entry.open=record.open;entry.label=record.label;entry.readOnly=record.readOnly;
-    }
-    else entry.routes=record.routes;
+    if(original){
+      if(!entry.open||entry.readOnly||entry.open===record.open){
+        entry.open=record.open;entry.label=record.label;entry.readOnly=record.readOnly;
+      }
+    } else entry.routes=record.routes;
     records.set(key,entry);
   };
   const ordinaryLayers=[...osmTactileMarkers,...allRecordsMarkers,...roadInfoMarkers];
@@ -1721,24 +1723,24 @@ function openAlphaMapTap(event, exact=null) {
   heading.textContent=nearby.length?actions.title:`${popupText.lat}: ${lat.toFixed(6)} / ${popupText.lng}: ${lng.toFixed(6)}`;
   content.append(heading);
   let popup;
-  const appendButton=(text,action,color)=>{
+  const appendButton=(text,action)=>{
     const button=document.createElement("button");
     button.type="button";
     button.className="map-tap-popup-btn";
     button.textContent=text;
-    if(color)button.style.borderInlineStart="6px solid "+color;
     button.addEventListener("click",()=>{
       map.closePopup(popup);
       action();
     });
     content.append(button);
   };
-  for(const route of routes.values())appendButton(actions.edit+": "+route.name,()=>{
+  for(const route of routes.values())appendButton(actions.editNamed?.(route.name)||actions.edit+": "+route.name,()=>{
     saveMapReturnCache();
     const params=new URLSearchParams({routeId:route.id});
     window.location.assign(AppPath.toApp(`/route/Index.html?${params}`));
-  },route.color);
-  for(const record of nearby)appendButton(actions[record.kind]+(record.label?"："+record.label:""),()=>{
+  });
+  for(const record of nearby)appendButton(
+    (record.kind==="path"&&record.label&&actions.pathNamed?.(record.label))||actions[record.kind]+(record.label?"："+record.label:""),()=>{
     if(record.open)return record.open(event.latlng);
     if(record.kind==="place")return openMapPointDetails(record.id);
     // OSM管理状態が確定できない経路専用レイヤーからは詳細だけを閲覧する。
