@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="../ui4-theme.css">
   <link rel="stylesheet" href="../alpha-sharing-controls.css">
-  <link rel="stylesheet" href="route.css?v=alpha-route-display">
+  <link rel="stylesheet" href="route.css?v=alpha-route-center">
 </head>
 <body>
   <header class="app-bar">
@@ -27,6 +27,8 @@
         <h2 id="route-map-title">地図</h2>
         <p>灰色の地点ピンや道の線を選ぶと、赤くなり、経路に追加されます。もう一度選ぶと外せます。</p>
         <div id="route-map" aria-label="経路に含める地図情報"></div>
+        <div id="route-center-control"></div>
+        <p id="route-center-status" role="status"></p>
       </section>
       <section>
         <h2><label for="route-name">経路の名前</label></h2>
@@ -74,7 +76,7 @@
   <script src="../alpha-sharing-controls.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="../route-display.js?v=alpha-route-display"></script>
-  <script src="route.js?v=alpha-route-display"></script>
+  <script src="route.js?v=alpha-route-center"></script>
   <script src="../pwa.js"></script>
 </body>
 </html>

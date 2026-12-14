@@ -426,6 +426,9 @@
     }},{id:"1.30.17-alpha.map-nearby-tap-choices",text:{
       ja:"地図を指でタップしたとき、近くにある記録や経路も候補から開けるようにしました。",
       en:"Tapping the map now offers nearby records and routes as options."
+    }},{id:"1.30.17-alpha.route-current-location-center",text:{
+      ja:"経路情報作成の地図に「現在地の中央表示」スイッチを追加しました。",
+      en:"Added a current-location centering switch to the route creation map."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

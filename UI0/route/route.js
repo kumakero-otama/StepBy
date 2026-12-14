@@ -416,6 +416,42 @@
     } finally {picker.inert=false;save.disabled=cancel.disabled=false;}
   };
   dialog.addEventListener("cancel",event=>{if(cancel.disabled)event.preventDefault();});
+  function setupCurrentLocationCenter() {
+    const {row,input}=window.StepBySharingControls.publicationSwitch("現在地の中央表示");
+    byId("route-center-control").append(row);
+    const feedback=byId("route-center-status"),geo=navigator.geolocation;
+    let watch=null,generation=0;
+    function stop(){
+      generation++;
+      if(watch!==null)geo.clearWatch(watch);
+      watch=null;
+    }
+    function start(){
+      stop();
+      feedback.textContent="";
+      if(!input.checked)return;
+      if(!geo?.watchPosition){
+        input.checked=false;
+        feedback.textContent="このブラウザでは現在地を取得できません。";
+        return;
+      }
+      const request=generation;
+      feedback.textContent="現在地を取得しています…";
+      watch=geo.watchPosition(({coords})=>{
+        if(request!==generation||!input.checked)return;
+        if(!Number.isFinite(coords.latitude)||!Number.isFinite(coords.longitude))return;
+        mainMap.setView([coords.latitude,coords.longitude],mainMap.getZoom(),{animate:false});
+        feedback.textContent="";
+      },error=>{
+        if(request!==generation||!input.checked)return;
+        if(error.code===1){stop();input.checked=false;feedback.textContent="現在地の表示には位置情報の許可が必要です。";}
+        else feedback.textContent="現在地を取得できませんでした。取得でき次第、地図を中央に合わせます。";
+      },{enableHighAccuracy:true,maximumAge:5000,timeout:12000});
+    }
+    input.addEventListener("change",start);
+    window.addEventListener("pagehide",stop);
+    window.addEventListener("pageshow",event=>{if(event.persisted&&input.checked)start();});
+  }
   async function init() {
     if(window.APP_CONFIG?.ENVIRONMENT!=="alpha"){status.textContent="経路情報作成はα版の機能です。";return;}
     try {
@@ -443,6 +479,7 @@
         addSourceLayer(record);record.coords.forEach(coordinate=>bounds.extend(coordinate));
       }
       if(bounds.isValid())mainMap.fitBounds(bounds,{padding:[22,22],maxZoom:17});
+      setupCurrentLocationCenter();
       status.textContent=sources.size?"":"経路に追加できる道情報・地点情報はまだありません。";
       lastSaved=JSON.stringify(snapshot());
       const requestedId=new URLSearchParams(location.search).get("routeId");

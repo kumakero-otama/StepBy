@@ -5,6 +5,10 @@ body { margin:0;background:var(--ui0-surface,#f2f5f6);color:var(--ui0-text-stron
 .route-page h2 { margin:.35rem 0 .55rem;font-size:1.15rem; }
 .route-page p { margin:.45rem 0;color:var(--ui0-text,#425769); }
 #route-map { height:clamp(14rem,42vh,25rem);border-radius:16px;border:1px solid #c8d4d9;z-index:0; }
+#route-center-control { margin-top:.6rem; }
+#route-center-control .alpha-publication-switch-control input:checked + span { background:#b8e7df; }
+#route-center-control .alpha-publication-switch-control input:checked + span::before { background:#176968; }
+#route-center-status:empty { display:none; }
 .route-place-pin { display:block;box-sizing:content-box;width:22px;height:22px;margin:3px 0 0 4px;background:var(--route-pin-color);border:3px solid #fff;border-radius:50% 50% 50% 0;box-shadow:0 3px 8px #10315261;transform:rotate(-45deg); }
 #route-name,#route-share-picker input { width:100%;min-height:44px;padding:.65rem;border:1px solid #b7c7cc;border-radius:.65rem;font:inherit; }
 #route-items { padding:0;list-style:none;display:grid;gap:.5rem; }
