@@ -5,13 +5,14 @@ const {join}=require("node:path");
 const test=require("node:test");
 const read=file=>readFileSync(join(__dirname,"../UI0",file),"utf8");
 
-test("all switch surfaces load one shared design and map cards expose OFF and ON",()=>{
+test("switch surfaces load one shared design while the map cards retain their original display",()=>{
   for(const suffix of ["","_en","_hi"]){
     for(const page of ["setting/Index","map/Index","post_road/Index","profile/edit","road_info_detail/Index"]){
       assert.match(read(page+suffix+".html"),/href="\.\.\/stepby-switch\.css\?/);
     }
     const map=read("map/Index"+suffix+".html");
-    assert.equal([...map.matchAll(/class="stepby-card-switch".*<span>OFF<\/span>.*<span>ON<\/span>/g)].length,2);
+    assert.equal([...map.matchAll(/class="record-toggle-status"/g)].length,2);
+    assert.doesNotMatch(map,/class="stepby-card-switch"/);
   }
   assert.match(read("route/Index.html"),/href="\.\.\/stepby-switch\.css\?/);
   assert.doesNotMatch(read("setting/ui4-layout.css"),/#alpha-publication-panel \.switch/);

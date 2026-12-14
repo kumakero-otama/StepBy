@@ -459,6 +459,9 @@
     }},{id:"1.30.17-alpha.path-memo-format",text:{
       ja:"道情報の一言メモの文字と余白を公開設定とそろえ、空欄の案内を追加しました。",
       en:"Aligned path memo typography and spacing with visibility settings and added an empty memo hint."
+    }},{id:"1.30.17-alpha.restore-map-card-controls",text:{
+      ja:"マップ下部の「地図情報表示」と「現在地中央」を元のカード表示に戻しました。",
+      en:"Restored the original appearance of the Map Information and Center on Location cards."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
