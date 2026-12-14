@@ -1,0 +1,90 @@
+/* 設定 → 地図の表示を基準に、UI0のスイッチを統一する。 */
+:root {
+  --stepby-switch-off:#dfe5ea;
+  --stepby-switch-on:#b9f5c5;
+  --stepby-switch-border:#c8d1d8;
+  --stepby-switch-thumb:#4b5963;
+  --stepby-switch-label:#7b8a97;
+}
+
+.switch,.alpha-publication-switch-control {
+  position:relative;
+  display:inline-block;
+  width:46px;
+  height:24px;
+  flex:0 0 46px;
+}
+.switch input,.alpha-publication-switch-control input {
+  position:absolute;
+  inset:0;
+  z-index:1;
+  opacity:0;
+  width:100%;
+  height:100%;
+  margin:0;
+  cursor:pointer;
+}
+.switch .slider,.alpha-publication-switch-control input + span,
+#alpha-private-map-filter [role="switch"],.stepby-card-switch-track {
+  position:absolute;
+  inset:0;
+  box-sizing:border-box;
+  background:var(--stepby-switch-off);
+  border:1px solid var(--stepby-switch-border);
+  border-radius:999px;
+  transition:background-color .2s ease;
+}
+.switch .slider::before,.alpha-publication-switch-control input + span::before,
+#alpha-private-map-filter [role="switch"]::before,.stepby-card-switch-track::before {
+  content:"";
+  position:absolute;
+  inset:auto;
+  top:2px;
+  left:2px;
+  width:18px;
+  height:18px;
+  background:var(--stepby-switch-thumb);
+  border-radius:50%;
+  transform:none;
+  transition:transform .2s ease;
+}
+.switch input:checked + .slider,.alpha-publication-switch-control input:checked + span,
+#alpha-private-map-filter [role="switch"][aria-checked="true"],
+.record-toggle-card input:checked + .stepby-card-switch .stepby-card-switch-track {
+  background:var(--stepby-switch-on);
+  border-color:var(--stepby-switch-border);
+}
+.switch input:checked + .slider::before,.alpha-publication-switch-control input:checked + span::before,
+#alpha-private-map-filter [role="switch"][aria-checked="true"]::before,
+.record-toggle-card input:checked + .stepby-card-switch .stepby-card-switch-track::before {
+  left:2px;
+  right:auto;
+  background:var(--stepby-switch-thumb);
+  transform:translateX(22px);
+}
+#alpha-private-map-filter [role="switch"],.stepby-card-switch-track {
+  position:relative;
+  width:46px;
+  height:24px;
+  padding:0;
+  flex:0 0 46px;
+}
+.switch input:focus-visible + .slider,.alpha-publication-switch-control input:focus-visible + span,
+#alpha-private-map-filter [role="switch"]:focus-visible,
+.record-toggle-card input:focus-visible + .stepby-card-switch .stepby-card-switch-track {
+  outline:2px solid #176968;
+  outline-offset:3px;
+}
+.switch input:disabled + .slider,.alpha-publication-switch-control input:disabled + span {opacity:.55;}
+.record-label,.pro-toggle-row .toggle-label,.alpha-publication-switch-group,.alpha-map-switch-group,.stepby-card-switch {
+  color:var(--stepby-switch-label);
+  font-size:12px;
+  font-weight:600;
+}
+.stepby-card-switch,.alpha-publication-switch-group,.alpha-map-switch-group {
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:6px;
+}
+.stepby-card-switch {order:3;}

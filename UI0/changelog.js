@@ -453,6 +453,9 @@
     }},{id:"1.30.17-alpha.map-new-place-label",text:{
       ja:"地図の吹き出しのボタン名を「新しい地点情報の投稿」に変更しました。",
       en:"Clarified the new place posting button label in the map popup."
+    }},{id:"1.30.17-alpha.uniform-switch-design",text:{
+      ja:"アプリ内のON/OFFスイッチを、設定画面の「地図の表示」と同じ色・形に統一しました。",
+      en:"Unified on/off switches with the Map Display settings design."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
