@@ -1677,12 +1677,12 @@ function getMapTapPopupText() {
   return MAP_TAP_POPUP_TEXT[language] || MAP_TAP_POPUP_TEXT.ja;
 }
 const ALPHA_TAP_ACTIONS = {
-  ja:{title:"表示する内容を選ぶ",edit:"経路を編集",place:"地点情報の詳細を見る",path:"道情報の詳細を見る",
+  ja:{title:"表示する内容を選ぶ",edit:"経路を編集",place:"この地点情報の詳細",path:"道情報の詳細を見る",
     editNamed:name=>`経路「${name}」を編集`,pathNamed:label=>`${label}の情報の詳細`,
     crowded:"近くに複数の記録があります",zoom:"この場所を拡大",more:n=>`ほか${n}件を表示`},
-  en:{title:"Choose what to open",edit:"Edit route",place:"View place details",path:"View path details",
+  en:{title:"Choose what to open",edit:"Edit route",place:"Details for this place",path:"View path details",
     crowded:"Several records are nearby",zoom:"Zoom in here",more:n=>`Show ${n} more`},
-  hi:{title:"क्या खोलना है चुनें",edit:"मार्ग संपादित करें",place:"स्थान का विवरण देखें",path:"पथ का विवरण देखें",
+  hi:{title:"क्या खोलना है चुनें",edit:"मार्ग संपादित करें",place:"इस स्थान का विवरण",path:"पथ का विवरण देखें",
     crowded:"आस-पास कई रिकॉर्ड हैं",zoom:"इस जगह को ज़ूम करें",more:n=>`${n} और दिखाएँ`},
 };
 const ALPHA_TAP_VISIBLE_CHOICES=3;

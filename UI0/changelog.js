@@ -447,6 +447,9 @@
     }},{id:"1.30.17-alpha.map-popup-limit",text:{
       ja:"地図のタップ候補が多いときは拡大を案内し、拡大後は近い3件を先に表示するようにしました。",
       en:"Crowded map taps suggest zooming in and initially show only the three nearest choices."
+    }},{id:"1.30.17-alpha.map-point-detail-label",text:{
+      ja:"地図の吹き出しのボタン名を「この地点情報の詳細」に変更しました。",
+      en:"Clarified the place details button label in the map popup."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
