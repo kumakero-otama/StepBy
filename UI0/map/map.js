@@ -1678,10 +1678,15 @@ function getMapTapPopupText() {
 }
 const ALPHA_TAP_ACTIONS = {
   ja:{title:"表示する内容を選ぶ",edit:"経路を編集",place:"地点情報の詳細を見る",path:"道情報の詳細を見る",
-    editNamed:name=>`経路「${name}」を編集`,pathNamed:label=>`${label}の情報の詳細`},
-  en:{title:"Choose what to open",edit:"Edit route",place:"View place details",path:"View path details"},
-  hi:{title:"क्या खोलना है चुनें",edit:"मार्ग संपादित करें",place:"स्थान का विवरण देखें",path:"पथ का विवरण देखें"},
+    editNamed:name=>`経路「${name}」を編集`,pathNamed:label=>`${label}の情報の詳細`,
+    crowded:"近くに複数の記録があります",zoom:"この場所を拡大",more:n=>`ほか${n}件を表示`},
+  en:{title:"Choose what to open",edit:"Edit route",place:"View place details",path:"View path details",
+    crowded:"Several records are nearby",zoom:"Zoom in here",more:n=>`Show ${n} more`},
+  hi:{title:"क्या खोलना है चुनें",edit:"मार्ग संपादित करें",place:"स्थान का विवरण देखें",path:"पथ का विवरण देखें",
+    crowded:"आस-पास कई रिकॉर्ड हैं",zoom:"इस जगह को ज़ूम करें",more:n=>`${n} और दिखाएँ`},
 };
+const ALPHA_TAP_VISIBLE_CHOICES=3;
+const ALPHA_TAP_DETAIL_ZOOM=17;
 
 function openAlphaMapTap(event, exact=null) {
   if(window.APP_CONFIG?.ENVIRONMENT!=="alpha"||!window.StepByRouteDisplay?.distanceToRecord)return false;
@@ -1713,44 +1718,64 @@ function openAlphaMapTap(event, exact=null) {
   for(const record of alphaRouteOverlay?.getRecords()||[])collect(record,false);
   const nearby=[...records.values()].sort((a,b)=>a.distance-b.distance);
   const routes=new Map();
-  for(const record of nearby)for(const route of record.routes)routes.set(route.id,route);
+  for(const record of nearby)for(const route of record.routes){
+    if(!routes.has(route.id))routes.set(route.id,{...route,distance:record.distance});
+  }
+  const crowded=nearby.length+routes.size>ALPHA_TAP_VISIBLE_CHOICES&&map.getZoom()<ALPHA_TAP_DETAIL_ZOOM;
   const popupText=getMapTapPopupText(),actions=ALPHA_TAP_ACTIONS[getCurrentLanguage()]||ALPHA_TAP_ACTIONS.ja;
   const content=document.createElement("div");
   content.className="map-tap-popup map-route-popup";
   L.DomEvent.disableScrollPropagation(content);
   const heading=document.createElement("div");
   heading.className="map-tap-popup-coords";
-  heading.textContent=nearby.length?actions.title:`${popupText.lat}: ${lat.toFixed(6)} / ${popupText.lng}: ${lng.toFixed(6)}`;
+  heading.textContent=crowded?actions.crowded:nearby.length?actions.title:`${popupText.lat}: ${lat.toFixed(6)} / ${popupText.lng}: ${lng.toFixed(6)}`;
   content.append(heading);
   let popup;
-  const appendButton=(text,action)=>{
+  const makeButton=(text,action,close=true)=>{
     const button=document.createElement("button");
     button.type="button";
     button.className="map-tap-popup-btn";
     button.textContent=text;
     button.addEventListener("click",()=>{
-      map.closePopup(popup);
+      if(close)map.closePopup(popup);
       action();
     });
-    content.append(button);
+    return button;
   };
-  for(const route of routes.values())appendButton(actions.editNamed?.(route.name)||actions.edit+": "+route.name,()=>{
+  const candidates=[];
+  for(const route of routes.values())candidates.push({distance:route.distance,text:actions.editNamed?.(route.name)||actions.edit+": "+route.name,action:()=>{
     saveMapReturnCache();
     const params=new URLSearchParams({routeId:route.id});
     window.location.assign(AppPath.toApp(`/route/Index.html?${params}`));
-  });
-  for(const record of nearby)appendButton(
-    (record.kind==="path"&&record.label&&actions.pathNamed?.(record.label))||actions[record.kind]+(record.label?"："+record.label:""),()=>{
+  }});
+  for(const record of nearby)candidates.push({distance:record.distance,
+    text:(record.kind==="path"&&record.label&&actions.pathNamed?.(record.label))||actions[record.kind]+(record.label?"："+record.label:""),action:()=>{
     if(record.open)return record.open(event.latlng);
     if(record.kind==="place")return openMapPointDetails(record.id);
     // OSM管理状態が確定できない経路専用レイヤーからは詳細だけを閲覧する。
     openMapPathDetails(record.id,event.latlng);
-  });
-  appendButton(popupText.postRoad,()=>{
+  }});
+  if(crowded){
+    content.append(makeButton(actions.zoom,()=>map.setView([lat,lng],ALPHA_TAP_DETAIL_ZOOM)));
+  } else {
+    candidates.sort((a,b)=>a.distance-b.distance);
+    const visible=candidates.slice(0,ALPHA_TAP_VISIBLE_CHOICES),extra=candidates.slice(ALPHA_TAP_VISIBLE_CHOICES);
+    for(const candidate of visible)content.append(makeButton(candidate.text,candidate.action));
+    if(extra.length){
+      const more=makeButton(actions.more(extra.length),()=>{
+        const buttons=extra.map(candidate=>makeButton(candidate.text,candidate.action));
+        more.replaceWith(...buttons);
+        buttons[0]?.focus();
+        popup.update();
+      },false);
+      content.append(more);
+    }
+    content.append(makeButton(popupText.postRoad,()=>{
     const params=new URLSearchParams({lat,lng});
     saveMapReturnCache();
     window.location.assign(AppPath.toApp(`/post_road/Index.html?${params}`));
-  });
+    }));
+  }
   popup=L.popup({closeOnClick:true,autoClose:true,autoPan:false,maxWidth:280})
     .setLatLng([lat,lng]).setContent(content).openOn(map);
   alphaMapTapPopup=popup;

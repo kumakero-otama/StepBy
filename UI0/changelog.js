@@ -444,6 +444,9 @@
     }},{id:"1.30.17-alpha.map-popup-action-labels",text:{
       ja:"地図の吹き出しで経路編集と道情報の詳細の文言を整え、ボタンの色をそろえました。",
       en:"Clarified route and path popup labels and unified button colors."
+    }},{id:"1.30.17-alpha.map-popup-limit",text:{
+      ja:"地図のタップ候補が多いときは拡大を案内し、拡大後は近い3件を先に表示するようにしました。",
+      en:"Crowded map taps suggest zooming in and initially show only the three nearest choices."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

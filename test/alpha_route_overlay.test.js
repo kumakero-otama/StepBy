@@ -94,22 +94,24 @@ test("nearby map tap offers each original and each checked route once, plus post
   const ordinaryPlace={kind:"place",id:"1",coords:[[17,0]],open:()=>clicks.push("place")};
   const farPlace={kind:"place",id:"2",coords:[[25,0]],open:()=>clicks.push("far")};
   const route={id:"9",name:"近くの経路",color:"#880044"};
-  let popupContent;
+  let popupContent,zoom=17;
   const window={APP_CONFIG:{ENVIRONMENT:"alpha"},location:{assign:url=>clicks.push(url)}};
   const project=value=>Array.isArray(value)?{x:value[1],y:value[0]}:{x:value.lng,y:value.lat};
   const context={window,URLSearchParams,
     shouldIgnoreMapTap:()=>false,
-    map:{latLngToContainerPoint:project,closePopup(){}},
+    map:{latLngToContainerPoint:project,closePopup(){},getZoom:()=>zoom,
+      setView:(point,level)=>{zoom=level;clicks.push([Array.from(point),level]);}},
     getCurrentLanguage:()=>"ja",
     getMapTapPopupText:()=>({lat:"緯度",lng:"経度",postRoad:"地点情報の投稿"}),
     alphaRouteOverlay:{getRecords:()=>[{...ordinaryPath,routes:[route]},{...ordinaryPlace,routes:[route]}]},
     osmTactileMarkers:[],allRecordsMarkers:[{stepByTapRecord:ordinaryPath}],
     roadInfoMarkers:[{stepByTapRecord:ordinaryPlace},{stepByTapRecord:farPlace}],
     alphaMapTapPopup:null,AppPath:{toApp:path=>path},saveMapReturnCache(){},
-    document:{createElement:()=>({children:[],style:{},append(child){this.children.push(child);},
+    document:{createElement:()=>({children:[],style:{},append(child){this.children.push(child);child.parent=this;},
+      replaceWith(...nodes){this.parent.children.splice(this.parent.children.indexOf(this),1,...nodes);},focus(){},
       addEventListener(_type,click){this.click=click;}})},
     L:{DomEvent:{disableScrollPropagation(){}},popup:()=>({
-      setLatLng(){return this;},setContent(value){popupContent=value;return this;},openOn(){return this;}
+      setLatLng(){return this;},setContent(value){popupContent=value;return this;},openOn(){return this;},update(){}
     })}
   };
   vm.runInNewContext(helper,context);
@@ -121,4 +123,16 @@ test("nearby map tap offers each original and each checked route once, plus post
   assert.equal(popupContent.children[1].style.borderInlineStart,undefined);
   popupContent.children.slice(1).forEach(child=>child.click());
   assert.deepEqual(clicks,["/route/Index.html?routeId=9","path","place","/post_road/Index.html?lat=0&lng=0"]);
+  context.roadInfoMarkers.push({stepByTapRecord:{...ordinaryPlace,id:"3",label:"信号機",coords:[[5,0]]}});
+  zoom=14;
+  vm.runInNewContext("openAlphaMapTap({latlng:{lat:0,lng:0}})",context);
+  assert.deepEqual(popupContent.children.map(child=>child.textContent),["近くに複数の記録があります","この場所を拡大"]);
+  popupContent.children[1].click();
+  assert.deepEqual(clicks.at(-1),[[0,0],17]);
+  vm.runInNewContext("openAlphaMapTap({latlng:{lat:0,lng:0}})",context);
+  assert.deepEqual(popupContent.children.map(child=>child.textContent),[
+    "表示する内容を選ぶ","経路「近くの経路」を編集","点字ブロックの情報の詳細","地点情報の詳細を見る：信号機","ほか1件を表示","地点情報の投稿",
+  ]);
+  popupContent.children[4].click();
+  assert.equal(popupContent.children[4].textContent,"地点情報の詳細を見る");
 });
