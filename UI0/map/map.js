@@ -560,7 +560,7 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
 
   return `
     ${sessionInfo?.sharedFromUsername && window.StepBySharingControls?.sharedFromText
-      ? `<p class="alpha-shared-from">${escapeHtml(window.StepBySharingControls.sharedFromText(sessionInfo.sharedFromUsername))}</p>` : ""}
+      ? `<div class="alpha-shared-from" data-path-shared-from="${escapeHtml(sessionId)}"><span>${escapeHtml(window.StepBySharingControls.sharedFromText(sessionInfo.sharedFromUsername))}</span></div>` : ""}
     <div class="tactile-session-card-header">
       <img class="tactile-session-card-avatar" src="${iconSrc}" alt="${username}" onerror="this.onerror=null;this.src='${fallbackIconUrl}'">
       <div class="tactile-session-card-meta">
@@ -696,6 +696,8 @@ function renderTactileSessionCard(contentHtml, latlng) {
   const sharingHost = card.querySelector(".alpha-session-sharing");
   card.classList.toggle("has-alpha-session-sharing",Boolean(sharingHost));
   if (sharingHost) window.StepByMountAlphaSessionSharing?.(sharingHost, card.querySelector(".tactile-session-card-actions"));
+  const sharedFrom=card.querySelector("[data-path-shared-from]");
+  if(sharedFrom)window.StepByMountPathSenderBlock?.(sharedFrom);
   const rosterHost=card.querySelector("[data-share-roster-session]");
   if(rosterHost&&window.StepBySharingControls){
     const controls=window.StepBySharingControls;

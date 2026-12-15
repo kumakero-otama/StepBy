@@ -489,6 +489,9 @@
     }},{id:"1.30.17-alpha.share-roster-block-label",text:{
       ja:"共有情報のブロック済みの文言を「このユーザーはすでにブロックされています。」に変更しました。",
       en:"Clarified the blocked status label in sharing details."
+    }},{id:"1.30.17-alpha.path-detail-block-sender",text:{
+      ja:"共有された道情報の詳細カードからも、共有元をブロック・解除できるようにしました。",
+      en:"Block or unblock the sender directly from a shared path card."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

@@ -721,6 +721,11 @@ body {
   backdrop-filter: blur(10px);
 }
 
+.tactile-session-card [data-path-shared-from] {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 .4rem;
+}
+.tactile-session-card [data-path-shared-from] [role="status"] { grid-column:1 / -1;font-size:.875rem; }
+.tactile-session-card [data-path-shared-from] [role="status"]:empty { display:none; }
 .tactile-session-card.hidden {
   display: none;
 }
