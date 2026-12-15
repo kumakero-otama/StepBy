@@ -389,7 +389,7 @@
         const {routes}=await request(api+"routes");
         const route=routes.find(item=>String(item.id)===requestedId);
         if(!route)throw Error();
-        return {owner:{id:route.ownerId,username:route.ownerName},users:route.recipients};
+        return {owner:{id:route.ownerId,username:route.ownerName},users:route.recipients,ownerBlocked:route.ownerBlocked};
       });
       return;
     }

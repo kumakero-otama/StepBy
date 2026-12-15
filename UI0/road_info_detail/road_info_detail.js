@@ -891,7 +891,7 @@ function renderAlphaPointSharing(point) {
         const response=await authFetch(api+"point-recipients?"+new URLSearchParams({pointId:point.id}),{cache:"no-store"});
         if(!response.ok)throw Error();
         return response.json();
-      }));
+      },()=>void loadRoadInfoDetail()));
       button.id="alpha-point-share-button";
       actions.append(button);
     }

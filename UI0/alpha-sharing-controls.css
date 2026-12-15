@@ -124,7 +124,14 @@
 .alpha-recipient-dialog h2 { font-size:1.1rem;margin:0 0 .75rem; }
 .alpha-recipient-dialog [role="status"]:empty { display:none; }
 .alpha-recipient-dialog-fallback { position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:100000;box-shadow:0 0 0 100vmax #0006; }
-.alpha-share-roster-owner { display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.4rem; }
+.alpha-share-roster-heading,.alpha-share-roster-owner { display:flex;align-items:center;justify-content:space-between;gap:.5rem; }
+.alpha-share-roster-heading h2 { margin:0; }
+.alpha-share-roster-heading button { width:44px;height:44px;flex:none;border:0;padding:0;background:none;color:inherit;font-size:1.6rem;cursor:pointer; }
+.alpha-share-roster :is(ul,p) { margin:.25rem 0; }
+.alpha-share-roster ul { padding-inline-start:1.35rem; }
+.alpha-share-roster-owner { min-height:36px; }
 .alpha-share-roster-block { display:grid;place-items:center;flex:0 0 44px;height:44px;padding:0;border:0;background:none;cursor:pointer; }
 .alpha-share-roster-block img { width:27px;height:27px; }
 .alpha-share-roster-block:disabled { opacity:.5;cursor:default; }
+.alpha-share-roster-block[hidden],.alpha-share-roster-unblock[hidden] { display:none; }
+.alpha-share-roster-unblock { background:none;border:1px solid currentColor;border-radius:.45rem;color:inherit;padding:.3rem .45rem;font:inherit;font-size:.8rem;cursor:pointer; }

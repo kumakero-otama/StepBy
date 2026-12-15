@@ -254,6 +254,17 @@ function setup(environment = "alpha") {
   await block.onclick();
   assert.equal(calls.at(-1).path,"/api/alpha-sharing/contact");
   assert.deepEqual(JSON.parse(calls.at(-1).options.body),{kind:"blocked",peerId:"57",enabled:true});
+  assert.match(roster.children[1].textContent,/すでにブロック/);
+  await roster.children[0].children[2].onclick();
+  assert.deepEqual(JSON.parse(calls.at(-1).options.body),{kind:"blocked",peerId:"57",enabled:false});
+  assert.equal(roster.children[1].textContent,"");
+  window.StepBySharingControls.openShareRoster(async()=>({
+    owner:{id:"57",username:"Owner"},users:[],ownerBlocked:true
+  }));
+  await new Promise(setImmediate);
+  const reopened=body.children.at(-1);
+  assert.equal(reopened.children[0].children[1].textContent,"×");
+  assert.match(reopened.children[1].children[1].textContent,/すでにブロック/);
   const {readGrantResult}=window.StepBySharingControls;
   const response=(ok,data)=>({ok,json:async()=>data});
   const unavailable={message:"選んだユーザーには共有できませんでした。共有先を変更してください。"};

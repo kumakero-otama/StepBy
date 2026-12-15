@@ -334,27 +334,28 @@
     });
     return {shareButton:button};
   }
-  function openShareRoster(load) {
+  function openShareRoster(load,onBlockChange) {
     const trigger=document.activeElement;
     const dialog=element("dialog");
-    dialog.className="alpha-sharing-confirm alpha-recipient-dialog";
+    dialog.className="alpha-sharing-confirm alpha-recipient-dialog alpha-share-roster";
     dialog.setAttribute("aria-label",ja?"共有情報":"Sharing details");
     const heading=element("h2",ja?"共有情報":"Sharing details");
     const content=element("div",ja?"読み込み中…":"Loading…");
     content.setAttribute("aria-live","polite");
-    const actions=element("div");
-    actions.className="alpha-sharing-actions";
-    const close=element("button",ja?"閉じる":"Close");
+    const header=element("div");
+    header.className="alpha-share-roster-heading";
+    const close=element("button","×");
+    close.setAttribute("aria-label",ja?"閉じる":"Close");
     close.type="button";
     const remove=()=>{dialog.remove();trigger?.focus?.();};
     close.onclick=()=>typeof dialog.close==="function"?dialog.close():remove();
     dialog.addEventListener("close",remove,{once:true});
-    actions.append(close);
-    dialog.append(heading,content,actions);
+    header.append(heading,close);
+    dialog.append(header,content);
     document.body.append(dialog);
     if(typeof dialog.showModal==="function")dialog.showModal();
     else {dialog.classList.add("alpha-recipient-dialog-fallback");dialog.setAttribute("open","");}
-    Promise.resolve().then(load).then(({owner,users})=>{
+    Promise.resolve().then(load).then(({owner,users,ownerBlocked})=>{
       const ownerRow=element("div");
       ownerRow.className="alpha-share-roster-owner";
       const name=owner?.username||(ja?"不明":"Unknown");
@@ -373,23 +374,37 @@
         icon.src="../assets/buttons/block_sender.png";
         icon.alt="";
         block.append(icon);
-        block.onclick=async()=>{
-          const question=ja?`${label}します。よろしいですか？\nこれまでに共有された情報は引き続き表示されます。`
-            :`${label}? Previously shared information will remain visible.`;
-          if(!window.confirm(question))return;
-          block.disabled=true;
+        const undo=element("button",ja?"ブロックを元に戻す":"Unblock");
+        undo.type="button";
+        undo.className="alpha-share-roster-unblock";
+        let blocked=ownerBlocked===true;
+        const render=()=>{
+          block.hidden=blocked;undo.hidden=!blocked;
+          state.textContent=blocked?(ja?"このユーザーはすでにブロックしています。":"You already blocked this user."):"";
+        };
+        const update=async enabled=>{
+          block.disabled=undo.disabled=true;
           try{
             const response=await window.AuthToken.authFetch("/api/alpha-sharing/contact",{
-              method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"blocked",peerId,enabled:true})
+              method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"blocked",peerId,enabled})
             });
             if(!response.ok)throw Error();
-            state.textContent=ja?`${name}さんをブロックしました。`:`Blocked ${name}.`;
+            blocked=enabled;
+            render();
+            onBlockChange?.(enabled);
           }catch{
-            state.textContent=ja?"ブロックできませんでした。":"Could not block this user.";
-            block.disabled=false;
-          }
+            state.textContent=ja?(blocked?"このユーザーはブロック中です。解除できませんでした。":"ブロックできませんでした。")
+              :"Could not update the block.";
+          }finally{block.disabled=undo.disabled=false;}
         };
-        ownerRow.append(block);
+        block.onclick=()=>{
+          const question=ja?`${label}します。よろしいですか？\nこれまでに共有された情報は引き続き表示されます。`
+            :`${label}? Previously shared information will remain visible.`;
+          if(window.confirm(question))return update(true);
+        };
+        undo.onclick=()=>update(false);
+        ownerRow.append(block,undo);
+        render();
       }
       const caption=element("strong",ja?"共有先":"Shared with");
       const list=element("ul");

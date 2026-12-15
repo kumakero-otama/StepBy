@@ -483,6 +483,9 @@
     }},{id:"1.30.17-alpha.place-unblock-sender",text:{
       ja:"地点情報の詳細でブロック済みの表示を保持し、その場で解除できるようにしました。",
       en:"Place details now keep the blocked status visible and allow unblocking."
+    }},{id:"1.30.17-alpha.compact-share-roster",text:{
+      ja:"共有情報をコンパクトにし、オーナーのブロック状態の確認・解除ができるようにしました。",
+      en:"Made sharing details more compact and added the current block status and unblock action."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
