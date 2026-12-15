@@ -465,6 +465,9 @@
     }},{id:"1.30.17-alpha.route-dialog-layout",text:{
       ja:"経路の共有先変更をチェック付きの「決定」で確定できるようにし、経路一覧を区切り線のある表示に整えました。",
       en:"Updated the route sharing confirmation and simplified the route list."
+    }},{id:"1.30.17-alpha.place-block-sender",text:{
+      ja:"地点情報の詳細から共有元をブロックできるようにしました。すでに共有された情報は残ります。",
+      en:"Block future shares from the sender in place details without removing previous shares."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

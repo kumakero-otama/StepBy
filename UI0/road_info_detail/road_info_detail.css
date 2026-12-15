@@ -56,7 +56,17 @@ body {
 
 .detail-main {
   flex: 1;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
+#point-shared-from { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 .5rem; }
+.point-share-block { display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:.55rem;background:transparent;color:inherit;cursor:pointer; }
+.point-share-block img { width:27px;height:27px;object-fit:contain; }
+.point-share-block:disabled { opacity:.5;cursor:default; }
+.point-share-block-feedback { grid-column:1 / -1;font-size:.875rem; }
+.point-share-block-feedback:empty { display:none; }
 
 .hidden {
   display: none;

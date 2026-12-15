@@ -953,7 +953,41 @@ function loadRoadInfoDetail() {
         const notice = document.createElement("p");
         notice.id = "point-shared-from";
         notice.className = "alpha-shared-from";
-        notice.textContent = window.StepBySharingControls.sharedFromText(data.point.sharedFromUsername);
+        const sender=data.point.sharedFromUsername;
+        const message=document.createElement("span");
+        message.textContent=window.StepBySharingControls.sharedFromText(sender);
+        notice.append(message);
+        const peerId=String(data.point.createdBy);
+        if(/^[1-9]\d{0,17}$/.test(peerId)){
+          const block=document.createElement("button"),feedback=document.createElement("span");
+          block.type="button";
+          block.className="point-share-block";
+          const label=`${sender}さんをブロック`;
+          block.setAttribute("aria-label",label);
+          block.title=label;
+          const icon=document.createElement("img");
+          icon.src="../assets/buttons/block_sender.png";
+          icon.alt="";
+          block.append(icon);
+          feedback.className="point-share-block-feedback";
+          feedback.setAttribute("role","status");
+          block.onclick=async()=>{
+            if(!window.confirm(`${sender}さんをブロックします。よろしいですか？\nこれまでに共有された情報は引き続き表示されます。`))return;
+            block.disabled=true;
+            try{
+              const response=await authFetch("/api/alpha-sharing/contact",{
+                method:"POST",headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({kind:"blocked",peerId,enabled:true})
+              });
+              if(!response.ok)throw Error();
+              feedback.textContent=`${sender}さんをブロックしました。`;
+            }catch{
+              feedback.textContent="ブロックできませんでした。もう一度お試しください。";
+              block.disabled=false;
+            }
+          };
+          notice.append(block,feedback);
+        }
         detailContentEl.prepend(notice);
       }
       showContent();
