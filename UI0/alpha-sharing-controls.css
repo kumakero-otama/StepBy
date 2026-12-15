@@ -9,6 +9,11 @@
   margin:.45rem 0;
 }
 .alpha-publication-switch-group { flex:0 0 auto; }
+.alpha-publication-heading-row .alpha-publication-inline-heading {
+  display:flex;align-items:center;gap:.4rem;flex:1 1 0;min-width:0;
+  margin:0;font-size:1rem;line-height:1.35;font-weight:700;
+}
+.alpha-publication-inline-heading img { flex:none;width:20px;height:20px; }
 .alpha-publication-switch-control {
   position:relative;
   display:inline-flex;

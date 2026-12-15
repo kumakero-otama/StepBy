@@ -492,6 +492,9 @@
     }},{id:"1.30.17-alpha.path-detail-block-sender",text:{
       ja:"共有された道情報の詳細カードからも、共有元をブロック・解除できるようにしました。",
       en:"Block or unblock the sender directly from a shared path card."
+    }},{id:"1.30.17-alpha.place-inline-publication",text:{
+      ja:"地点情報の投稿・詳細で「StepBy内に公開」とスイッチを同じ行に配置しました。",
+      en:"Place posting and details now show the StepBy publication switch beside its heading."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

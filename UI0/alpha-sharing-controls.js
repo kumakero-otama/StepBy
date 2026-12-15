@@ -8,10 +8,18 @@
     if (text) el.textContent = text;
     return el;
   };
-  function publicationSwitch(text) {
+  function publicationSwitch(text,{heading=false}={}) {
     const row = element("div");
     row.className = "alpha-publication-switch-row";
-    const caption = element("span",text);
+    const caption = element(heading?"h2":"span",heading?undefined:text);
+    if(heading){
+      row.classList.add("alpha-publication-heading-row");
+      caption.className="alpha-publication-inline-heading";
+      const icon=element("img");
+      icon.src="../assets/displays/publication_lock_green.png";
+      icon.alt="";
+      caption.append(icon,element("span",text));
+    }
     const control = element("label");
     control.className = "alpha-publication-switch-control";
     const input = element("input");
@@ -258,7 +266,7 @@
     }
     if(!response.ok||(!remove&&data?.shared!==true))throw Error();
   }
-  function sharingEditor(host,{isPublic,canPublish,loadSelected,setPublication,changeGrant,publicationActions}) {
+  function sharingEditor(host,{isPublic,canPublish,loadSelected,setPublication,changeGrant,publicationActions,inlinePublicationTitle}) {
     const status=element("p");
     status.setAttribute("role","status");
     if(canPublish) {
@@ -277,7 +285,7 @@
       heading.append(title);
       const fields=element("fieldset");
       fields.className=publicationActions?"alpha-sharing-editor-fields":"alpha-sharing-editor-fields section-card";
-      const {row,input}=publicationSwitch("StepBy内に公開");
+      const {row,input}=publicationSwitch(inlinePublicationTitle||"StepBy内に公開",{heading:Boolean(inlinePublicationTitle)});
       input.checked=isPublic;
       const actions=element("div");
       actions.className="alpha-sharing-actions";
@@ -298,7 +306,8 @@
         actions.append(save);
         fields.append(actions);
       }
-      host.append(heading,fields);
+      if(!inlinePublicationTitle)host.append(heading);
+      host.append(fields);
       save.onclick=async()=>{
         fields.disabled=true;
         save.disabled=true;

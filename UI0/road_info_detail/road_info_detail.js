@@ -901,6 +901,7 @@ function renderAlphaPointSharing(point) {
   section.id = "alpha-point-sharing";
   section.className = "detail-section";
   const {shareButton}=window.StepBySharingControls.sharingEditor(section,{
+    inlinePublicationTitle:({en:"Publish in StepBy",hi:"StepBy में प्रकाशित करें"})[document.documentElement.lang]||"StepBy内に公開",
     isPublic:point.publicationLevel===1,canPublish:true,
     setPublication:async isPublic=>{
       const response = await authFetch("/api/road-info", {

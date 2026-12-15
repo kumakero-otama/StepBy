@@ -38,8 +38,8 @@
         typeof data.is_pro !== "boolean") throw new Error(copy.failure);
     return data;
   }
-  function toggle(labelText) {
-    const control = window.StepBySharingControls.publicationSwitch(labelText);
+  function toggle(labelText,options) {
+    const control = window.StepBySharingControls.publicationSwitch(labelText,options);
     control.input.disabled = true;
     return control;
   }
@@ -175,7 +175,7 @@
 
   const pointMount = document.getElementById("alpha-point-publication");
   if (pointMount) {
-    const point = toggle(copy.point);
+    const point = toggle(copy.point,{heading:true});
     const updateNotice = publicNotice(point);
     const feedback = status();
     let selectedRecipients = [];
