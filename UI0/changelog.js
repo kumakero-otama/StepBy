@@ -471,6 +471,12 @@
     }},{id:"1.30.17-alpha.share-notice-close-style",text:{
       ja:"共有通知の「閉じる」ボタンを更新通知と同じデザインにしました。",
       en:"Matched the sharing notification’s close button to the update banner."
+    }},{id:"1.30.17-alpha.share-notice-detail-links",text:{
+      ja:"共有通知をタップして、該当する地点や道の詳細を開けるようにしました。",
+      en:"Open the shared place or path directly from its notification."
+    }},{id:"1.30.17-alpha.recipient-roster",text:{
+      ja:"共有された情報からオーナーと共有先を確認し、オーナーからの今後の共有をブロックできるようにしました。",
+      en:"View the owner and recipients of shared information and block future shares from the owner."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

@@ -528,6 +528,7 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
   const canEditOwnSession = isOwnTactileSession(ownerUserId);
   const separateShare = window.APP_CONFIG?.ENVIRONMENT === "alpha" && isCurrentUserPro && canEditOwnSession && sessionInfo;
   const tagsHtml=buildTactileSessionTagsHtml(sessionInfo && sessionInfo.tags);
+  const sharedReadOnly=window.APP_CONFIG?.ENVIRONMENT==="alpha"&&sessionInfo?.sharedFromUsername&&!separateShare;
   const memoEditButton = `<button class="tactile-session-card-edit-action" type="button" aria-label="${escapeHtml(text.memoEdit)}" title="${escapeHtml(text.memoEdit)}" data-edit-tactile-memo="${escapeHtml(sessionId)}">
         <img src="${memoEditIconUrl}" alt="">
         ${separateShare ? "" : `<span>${escapeHtml(text.memoEdit)}</span>`}
@@ -555,7 +556,7 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
         ${separateShare ? "" : `<span>${escapeHtml(osmPublished ? text.deleteOsm : text.deleteStepBy)}</span>`}
       </button>
     </div>`
-    : "";
+    : sharedReadOnly ? `<div class="tactile-session-card-actions" data-share-roster-session="${escapeHtml(sessionId)}"></div>` : "";
 
   return `
     ${sessionInfo?.sharedFromUsername && window.StepBySharingControls?.sharedFromText
@@ -695,6 +696,16 @@ function renderTactileSessionCard(contentHtml, latlng) {
   const sharingHost = card.querySelector(".alpha-session-sharing");
   card.classList.toggle("has-alpha-session-sharing",Boolean(sharingHost));
   if (sharingHost) window.StepByMountAlphaSessionSharing?.(sharingHost, card.querySelector(".tactile-session-card-actions"));
+  const rosterHost=card.querySelector("[data-share-roster-session]");
+  if(rosterHost&&window.StepBySharingControls){
+    const controls=window.StepBySharingControls;
+    rosterHost.append(controls.shareButton(()=>controls.openShareRoster(async()=>{
+      const params=new URLSearchParams({sessionId:rosterHost.dataset.shareRosterSession});
+      const response=await authFetch("/api/alpha-sharing/session-recipients?"+params,{cache:"no-store"});
+      if(!response.ok)throw Error();
+      return response.json();
+    })));
+  }
   if (tactileSessionBackdropEl) {
     tactileSessionBackdropEl.classList.remove("hidden");
   }

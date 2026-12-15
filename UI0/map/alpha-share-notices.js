@@ -26,7 +26,19 @@
       list.setAttribute("role","status");
       for(const notice of notices) {
         const li=document.createElement("li");
-        li.textContent=message(notice);
+        const open=notice.kind==="place"&&/^[1-9]\d{0,17}$/.test(String(notice.pointId))
+          ?()=>window.openMapPointDetails?.(notice.pointId)
+          :notice.kind==="path"&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(String(notice.sessionId))
+          ?()=>window.openMapPathDetails?.(notice.sessionId,null,{readOnly:true})
+          :null;
+        if(open){
+          const action=document.createElement("button");
+          action.type="button";
+          action.className="alpha-share-notice-link";
+          action.textContent=message(notice);
+          action.onclick=()=>{close.onclick();open();};
+          li.append(action);
+        } else li.textContent=message(notice);
         list.append(li);
       }
       const close=document.createElement("button");

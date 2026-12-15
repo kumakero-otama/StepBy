@@ -269,7 +269,7 @@
       updateSelection();
       lastSaved=JSON.stringify(snapshot());
       retry.hidden=true;
-      share.hidden=Boolean(route&&!route.canManage);
+      share.hidden=false;
       status.textContent=itemsLocked?"閲覧できない元記録を含むため、経路名のみ変更できます。"
         :route&&!route.canManage?"共有された経路を編集しています。共有先は作成者が変更できます。":"";
       saveStatus.textContent=route?"保存済みの経路を編集中です。変更は自動保存されます。":"経路名を入力し、地図情報を選ぶと自動保存されます。";
@@ -383,9 +383,18 @@
   library.addEventListener("cancel",event=>{if(deleting)event.preventDefault();});
   let recipients=new Map();
   share.onclick=()=>{
+    if(activeRoute&&!activeRoute.canManage){
+      const requestedId=String(routeId);
+      window.StepBySharingControls.openShareRoster(async()=>{
+        const {routes}=await request(api+"routes");
+        const route=routes.find(item=>String(item.id)===requestedId);
+        if(!route)throw Error();
+        return {owner:{id:route.ownerId,username:route.ownerName},users:route.recipients};
+      });
+      return;
+    }
     if(!name.value.trim()){name.value="";name.reportValidity();return;}
     if(!validDraft(snapshot())){status.textContent="地図から経路に含める情報を選んでください。";return;}
-    if(activeRoute&&!activeRoute.canManage)return;
     const current=activeRoute?.recipients||[];
     recipients=new Map(current.map(user=>[String(user.id),user]));
     const changed=()=>{save.disabled=!routeId&&!recipients.size;};

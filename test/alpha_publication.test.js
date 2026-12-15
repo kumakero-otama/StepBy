@@ -239,6 +239,21 @@ function setup(environment = "alpha") {
   toggle.onchange();
   await apply.onclick();
   assert.deepEqual(changes.at(-1),["compact",true]);
+  window.StepBySharingControls.openShareRoster(async()=>({
+    owner:{id:"57",username:"Owner"},users:[{id:"42",username:"Recipient"}]
+  }));
+  await new Promise(setImmediate);
+  const roster=body.children.at(-1).children[1];
+  assert.equal(roster.children[0].children[0].textContent,"オーナー：Owner");
+  assert.equal(roster.children[3].children[0].textContent,"Recipient");
+  const block=roster.children[0].children[1],beforeBlock=calls.length;
+  accept=false;
+  await block.onclick();
+  assert.equal(calls.length,beforeBlock);
+  accept=true;
+  await block.onclick();
+  assert.equal(calls.at(-1).path,"/api/alpha-sharing/contact");
+  assert.deepEqual(JSON.parse(calls.at(-1).options.body),{kind:"blocked",peerId:"57",enabled:true});
 
   const mapSource = fs.readFileSync("UI0/map/map.js", "utf8");
   const processSource = mapSource.slice(mapSource.indexOf("async function processQueuedRecording("),

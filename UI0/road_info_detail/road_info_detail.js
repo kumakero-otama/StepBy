@@ -882,11 +882,24 @@ function initActions() {
 function renderAlphaPointSharing(point) {
   document.getElementById("alpha-point-sharing")?.remove();
   document.getElementById("alpha-point-share-button")?.remove();
-  if (window.APP_CONFIG?.ENVIRONMENT !== "alpha" || !point.canManagePublication) return;
+  if (window.APP_CONFIG?.ENVIRONMENT !== "alpha") return;
+  const api = "/api/alpha-sharing/";
+  const actions=document.querySelector(".bottom-actions");
+  if (!point.canManagePublication) {
+    if(point.sharedFromUsername&&actions){
+      const button=window.StepBySharingControls.shareButton(()=>window.StepBySharingControls.openShareRoster(async()=>{
+        const response=await authFetch(api+"point-recipients?"+new URLSearchParams({pointId:point.id}),{cache:"no-store"});
+        if(!response.ok)throw Error();
+        return response.json();
+      }));
+      button.id="alpha-point-share-button";
+      actions.append(button);
+    }
+    return;
+  }
   const section = document.createElement("section");
   section.id = "alpha-point-sharing";
   section.className = "detail-section";
-  const api = "/api/alpha-sharing/";
   const {shareButton}=window.StepBySharingControls.sharingEditor(section,{
     isPublic:point.publicationLevel===1,canPublish:true,
     setPublication:async isPublic=>{

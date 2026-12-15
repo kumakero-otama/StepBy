@@ -455,6 +455,10 @@ body {
   flex:none;
   cursor:pointer;
 }
+.alpha-share-notice-link {
+  border:0;background:none;padding:2px 0;color:inherit;font:inherit;text-align:start;
+  text-decoration:underline;text-underline-offset:.18em;
+}
 
 .map-changelog-copy { flex: 1 1 auto; min-width: 0; }
 .map-changelog-title { display: block; margin-bottom: 5px; font-size: 1rem; }

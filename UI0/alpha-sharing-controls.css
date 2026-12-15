@@ -124,3 +124,7 @@
 .alpha-recipient-dialog h2 { font-size:1.1rem;margin:0 0 .75rem; }
 .alpha-recipient-dialog [role="status"]:empty { display:none; }
 .alpha-recipient-dialog-fallback { position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:100000;box-shadow:0 0 0 100vmax #0006; }
+.alpha-share-roster-owner { display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.4rem; }
+.alpha-share-roster-block { display:grid;place-items:center;flex:0 0 44px;height:44px;padding:0;border:0;background:none;cursor:pointer; }
+.alpha-share-roster-block img { width:27px;height:27px; }
+.alpha-share-roster-block:disabled { opacity:.5;cursor:default; }
