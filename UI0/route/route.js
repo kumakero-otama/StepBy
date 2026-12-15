@@ -420,7 +420,7 @@
       status.textContent="経路の共有先を更新しました。";
     } catch(error) {
       dialogStatus.textContent=error.message==="route_recipient_unavailable"
-        ?"共有できないユーザーが含まれています。共有先を見直してください。"
+        ?window.StepBySharingControls.recipientUnavailableMessage
         :"経路を保存できませんでした。もう一度お試しください。";
     } finally {picker.inert=false;save.disabled=cancel.disabled=false;}
   };

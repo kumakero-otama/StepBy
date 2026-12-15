@@ -918,7 +918,7 @@ function renderAlphaPointSharing(point) {
       const response=await authFetch(api+(remove?"ungrant":"grant"),{
         method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({peerId,pointId:point.id})
       });
-      if(!response.ok || (!remove && !(await response.json()).shared))throw Error();
+      await window.StepBySharingControls.readGrantResult(response,remove);
     },
     loadSelected:async()=>{
       const response=await authFetch(api+"point-recipients?"+new URLSearchParams({pointId:point.id}));

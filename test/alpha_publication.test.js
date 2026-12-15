@@ -254,6 +254,13 @@ function setup(environment = "alpha") {
   await block.onclick();
   assert.equal(calls.at(-1).path,"/api/alpha-sharing/contact");
   assert.deepEqual(JSON.parse(calls.at(-1).options.body),{kind:"blocked",peerId:"57",enabled:true});
+  const {readGrantResult}=window.StepBySharingControls;
+  const response=(ok,data)=>({ok,json:async()=>data});
+  const unavailable={message:"選んだユーザーには共有できませんでした。共有先を変更してください。"};
+  await assert.rejects(readGrantResult(response(true,{shared:false}),false),unavailable);
+  await assert.rejects(readGrantResult(response(false,{error:"peer_not_found"}),false),unavailable);
+  await assert.rejects(readGrantResult(response(false,{error:"database_unavailable"}),false),{message:""});
+  await readGrantResult(response(true,{shared:true}),false);
 
   const mapSource = fs.readFileSync("UI0/map/map.js", "utf8");
   const processSource = mapSource.slice(mapSource.indexOf("async function processQueuedRecording("),

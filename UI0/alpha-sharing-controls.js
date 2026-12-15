@@ -248,6 +248,16 @@
     else {dialog.classList.add("alpha-recipient-dialog-fallback");dialog.setAttribute("open","");}
     return dialog;
   }
+  const recipientUnavailableMessage=ja?"選んだユーザーには共有できませんでした。共有先を変更してください。"
+    :lang==="hi"?"चुने गए उपयोगकर्ता से साझा नहीं कर सके। कृपया कोई और उपयोगकर्ता चुनें।"
+    :"Could not share with the selected user. Please choose a different recipient.";
+  async function readGrantResult(response,remove) {
+    const data=await response.json().catch(()=>null);
+    if(!remove&&((response.ok&&data?.shared===false)||(!response.ok&&data?.error==="peer_not_found"))){
+      throw Error(recipientUnavailableMessage);
+    }
+    if(!response.ok||(!remove&&data?.shared!==true))throw Error();
+  }
   function sharingEditor(host,{isPublic,canPublish,loadSelected,setPublication,changeGrant,publicationActions}) {
     const status=element("p");
     status.setAttribute("role","status");
@@ -391,5 +401,5 @@
     en:`This information was shared by ${name}.`,
     hi:`यह जानकारी ${name} ने साझा की है।`,
   })[lang] || `これは${name}さんから共有された情報です。`;
-  window.StepBySharingControls={publicationSwitch,recipientSearch,sharingEditor,sharedFromText,shareButton,openRecipients,openShareRoster};
+  window.StepBySharingControls={publicationSwitch,recipientSearch,sharingEditor,sharedFromText,shareButton,openRecipients,openShareRoster,recipientUnavailableMessage,readGrantResult};
 })();

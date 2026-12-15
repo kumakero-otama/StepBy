@@ -477,6 +477,9 @@
     }},{id:"1.30.17-alpha.recipient-roster",text:{
       ja:"共有された情報からオーナーと共有先を確認し、オーナーからの今後の共有をブロックできるようにしました。",
       en:"View the owner and recipients of shared information and block future shares from the owner."
+    }},{id:"1.30.17-alpha.share-recipient-unavailable-message",text:{
+      ja:"共有先が受け取れないときは、理由を明かさず共有先の変更を案内するようにしました。",
+      en:"When a recipient cannot receive a share, the app suggests choosing another recipient without exposing why."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
