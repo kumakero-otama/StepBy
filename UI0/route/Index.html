@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="../ui4-theme.css">
   <link rel="stylesheet" href="../alpha-sharing-controls.css">
-  <link rel="stylesheet" href="route.css?v=alpha-unified-switch">
+  <link rel="stylesheet" href="route.css?v=alpha-route-dialog-layout">
   <link rel="stylesheet" href="../stepby-switch.css?v=alpha-unified-switch">
 </head>
 <body>
@@ -63,13 +63,15 @@
     </div>
   </dialog>
   <dialog id="route-share-dialog" aria-labelledby="route-share-title">
-    <h2 id="route-share-title">経路を共有</h2>
+    <div class="route-share-dialog-heading">
+      <h2 id="route-share-title">経路を共有</h2>
+      <button id="route-share-cancel" type="button" aria-label="キャンセル">×</button>
+    </div>
     <p>この経路は全体公開されません。共有相手には、すでに閲覧できる道情報・地点情報だけが表示されます。</p>
     <div id="route-share-picker"></div>
     <p id="route-share-status" role="status"></p>
     <div class="alpha-sharing-actions">
-      <button id="route-share-cancel" type="button">キャンセル</button>
-      <button id="route-share-save" type="button" disabled>共有する</button>
+      <button id="route-share-save" type="button" disabled><img src="../assets/buttons/path_check_white.png" alt="">決定</button>
     </div>
   </dialog>
   <script src="../config.js"></script>

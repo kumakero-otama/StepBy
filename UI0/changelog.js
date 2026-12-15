@@ -462,6 +462,9 @@
     }},{id:"1.30.17-alpha.restore-map-card-controls",text:{
       ja:"マップ下部の「地図情報表示」と「現在地中央」を元のカード表示に戻しました。",
       en:"Restored the original appearance of the Map Information and Center on Location cards."
+    }},{id:"1.30.17-alpha.route-dialog-layout",text:{
+      ja:"経路の共有先変更をチェック付きの「決定」で確定できるようにし、経路一覧を区切り線のある表示に整えました。",
+      en:"Updated the route sharing confirmation and simplified the route list."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
