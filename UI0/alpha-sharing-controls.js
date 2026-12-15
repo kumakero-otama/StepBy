@@ -380,7 +380,7 @@
         let blocked=ownerBlocked===true;
         const render=()=>{
           block.hidden=blocked;undo.hidden=!blocked;
-          state.textContent=blocked?(ja?"このユーザーはすでにブロックしています。":"You already blocked this user."):"";
+          state.textContent=blocked?(ja?"このユーザーはすでにブロックされています。":"You already blocked this user."):"";
         };
         const update=async enabled=>{
           block.disabled=undo.disabled=true;

@@ -486,6 +486,9 @@
     }},{id:"1.30.17-alpha.compact-share-roster",text:{
       ja:"共有情報をコンパクトにし、オーナーのブロック状態の確認・解除ができるようにしました。",
       en:"Made sharing details more compact and added the current block status and unblock action."
+    }},{id:"1.30.17-alpha.share-roster-block-label",text:{
+      ja:"共有情報のブロック済みの文言を「このユーザーはすでにブロックされています。」に変更しました。",
+      en:"Clarified the blocked status label in sharing details."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
