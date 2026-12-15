@@ -31,6 +31,7 @@
       }
       const close=document.createElement("button");
       close.type="button";
+      close.className="map-changelog-close";
       close.textContent=lang==="ja"?"閉じる":lang==="hi"?"बंद करें":"Close";
       banner.append(list,close);
       const position=()=>{

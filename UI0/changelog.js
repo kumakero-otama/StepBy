@@ -468,6 +468,9 @@
     }},{id:"1.30.17-alpha.place-block-sender",text:{
       ja:"地点情報の詳細から共有元をブロックできるようにしました。すでに共有された情報は残ります。",
       en:"Block future shares from the sender in place details without removing previous shares."
+    }},{id:"1.30.17-alpha.share-notice-close-style",text:{
+      ja:"共有通知の「閉じる」ボタンを更新通知と同じデザインにしました。",
+      en:"Matched the sharing notification’s close button to the update banner."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

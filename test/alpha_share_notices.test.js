@@ -24,6 +24,7 @@ vm.runInNewContext(source,{document,window,sessionStorage:{getItem:()=>null},
   events.accept();
   await new Promise(setImmediate);
   assert.equal(calls.length,1,"do not acknowledge before rendering");
+  assert.equal(rendered[0].children[1].className,"map-changelog-close");
   assert.deepEqual(rendered[0].children[0].children.map(x=>x.textContent),[
     "山田さんから地点情報が共有されました。","佐藤さんから道情報が共有されました。"]);
   paint();
