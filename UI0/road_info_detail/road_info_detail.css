@@ -67,6 +67,8 @@ body {
 .point-share-block:disabled { opacity:.5;cursor:default; }
 .point-share-block-feedback { grid-column:1 / -1;font-size:.875rem; }
 .point-share-block-feedback:empty { display:none; }
+.point-share-unblock { grid-column:1 / -1;justify-self:end;min-height:36px;margin-top:.25rem;padding:.35rem .65rem;border:1px solid currentColor;border-radius:.55rem;background:transparent;color:inherit;font:inherit;font-size:.875rem;cursor:pointer; }
+.point-share-unblock[hidden] { display:none; }
 
 .hidden {
   display: none;

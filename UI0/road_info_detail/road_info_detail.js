@@ -972,8 +972,8 @@ function loadRoadInfoDetail() {
         notice.append(message);
         const peerId=String(data.point.createdBy);
         if(/^[1-9]\d{0,17}$/.test(peerId)){
-          const block=document.createElement("button"),feedback=document.createElement("span");
-          block.type="button";
+          const block=document.createElement("button"),undo=document.createElement("button"),feedback=document.createElement("span");
+          block.type=undo.type="button";
           block.className="point-share-block";
           const label=`${sender}さんをブロック`;
           block.setAttribute("aria-label",label);
@@ -984,22 +984,37 @@ function loadRoadInfoDetail() {
           block.append(icon);
           feedback.className="point-share-block-feedback";
           feedback.setAttribute("role","status");
-          block.onclick=async()=>{
-            if(!window.confirm(`${sender}さんをブロックします。よろしいですか？\nこれまでに共有された情報は引き続き表示されます。`))return;
-            block.disabled=true;
+          undo.className="point-share-unblock";
+          undo.textContent="ブロックを元に戻す";
+          let blocked=data.point.sharedFromBlocked===true;
+          const renderBlockState=()=>{
+            block.disabled=blocked;
+            undo.hidden=!blocked;
+            feedback.textContent=blocked?`${sender}さんをブロックしました。`:"";
+          };
+          const updateBlock=async enabled=>{
+            block.disabled=undo.disabled=true;
             try{
               const response=await authFetch("/api/alpha-sharing/contact",{
                 method:"POST",headers:{"Content-Type":"application/json"},
-                body:JSON.stringify({kind:"blocked",peerId,enabled:true})
+                body:JSON.stringify({kind:"blocked",peerId,enabled})
               });
               if(!response.ok)throw Error();
-              feedback.textContent=`${sender}さんをブロックしました。`;
+              blocked=enabled;
+              renderBlockState();
+              undo.disabled=false;
+              (blocked?undo:block).focus();
             }catch{
-              feedback.textContent="ブロックできませんでした。もう一度お試しください。";
-              block.disabled=false;
-            }
+              renderBlockState();
+              feedback.textContent=blocked?`${sender}さんはブロック中です。解除できませんでした。`:"ブロックできませんでした。もう一度お試しください。";
+            }finally{undo.disabled=false;}
           };
-          notice.append(block,feedback);
+          block.onclick=()=>{
+            if(window.confirm(`${sender}さんをブロックします。よろしいですか？\nこれまでに共有された情報は引き続き表示されます。`))void updateBlock(true);
+          };
+          undo.onclick=()=>void updateBlock(false);
+          notice.append(block,feedback,undo);
+          renderBlockState();
         }
         detailContentEl.prepend(notice);
       }

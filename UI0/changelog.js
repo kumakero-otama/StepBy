@@ -480,6 +480,9 @@
     }},{id:"1.30.17-alpha.share-recipient-unavailable-message",text:{
       ja:"共有先が受け取れないときは、理由を明かさず共有先の変更を案内するようにしました。",
       en:"When a recipient cannot receive a share, the app suggests choosing another recipient without exposing why."
+    }},{id:"1.30.17-alpha.place-unblock-sender",text:{
+      ja:"地点情報の詳細でブロック済みの表示を保持し、その場で解除できるようにしました。",
+      en:"Place details now keep the blocked status visible and allow unblocking."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
