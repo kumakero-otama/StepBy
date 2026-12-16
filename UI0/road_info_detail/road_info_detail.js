@@ -915,11 +915,11 @@ function renderAlphaPointSharing(point) {
           : "公開範囲を変更できませんでした。");
       }
     },
-    changeGrant:async(peerId,remove)=>{
-      const response=await authFetch(api+(remove?"ungrant":"grant"),{
-        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({peerId,pointId:point.id})
+    replaceRecipients:async recipientIds=>{
+      const response=await authFetch(api+"replace-recipients",{
+        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipientIds,pointId:point.id})
       });
-      await window.StepBySharingControls.readGrantResult(response,remove);
+      await window.StepBySharingControls.readGrantResult(response,false,{replacement:true});
     },
     loadSelected:async()=>{
       const response=await authFetch(api+"point-recipients?"+new URLSearchParams({pointId:point.id}));

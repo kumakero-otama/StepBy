@@ -259,14 +259,14 @@
   const recipientUnavailableMessage=ja?"選んだユーザーには共有できませんでした。共有先を変更してください。"
     :lang==="hi"?"चुने गए उपयोगकर्ता से साझा नहीं कर सके। कृपया कोई और उपयोगकर्ता चुनें।"
     :"Could not share with the selected user. Please choose a different recipient.";
-  async function readGrantResult(response,remove) {
+  async function readGrantResult(response,remove,{replacement=false}={}) {
     const data=await response.json().catch(()=>null);
-    if(!remove&&((response.ok&&data?.shared===false)||(!response.ok&&data?.error==="peer_not_found"))){
+    if(!remove&&((response.ok&&data?.shared===false)||(!response.ok&&["peer_not_found","recipient_unavailable"].includes(data?.error)))){
       throw Error(recipientUnavailableMessage);
     }
-    if(!response.ok||(!remove&&data?.shared!==true))throw Error();
+    if(!response.ok||(!remove&&(replacement?data?.success!==true:data?.shared!==true)))throw Error();
   }
-  function sharingEditor(host,{isPublic,canPublish,loadSelected,setPublication,changeGrant,publicationActions,inlinePublicationTitle}) {
+  function sharingEditor(host,{isPublic,canPublish,loadSelected,setPublication,replaceRecipients,publicationActions,inlinePublicationTitle}) {
     const status=element("p");
     status.setAttribute("role","status");
     if(canPublish) {
@@ -322,24 +322,7 @@
       };
     }
     const button=shareButton(()=>{
-      let committed=new Map();
-      openRecipients({multiple:true,loadSelected:async()=>{
-        const users=await loadSelected();
-        committed=new Map(users.map(user=>[String(user.id),user]));
-        return users;
-      },onApply:async users=>{
-        const draft=new Map(users.map(user=>[String(user.id),user]));
-        for(const [id] of committed) {
-          if(draft.has(id))continue;
-          await changeGrant(id,true);
-          committed.delete(id);
-        }
-        for(const [id,user] of draft) {
-          if(committed.has(id))continue;
-          await changeGrant(id,false);
-          committed.set(id,user);
-        }
-      }});
+      openRecipients({multiple:true,loadSelected,onApply:users=>replaceRecipients(users.map(user=>String(user.id)))});
     });
     return {shareButton:button};
   }

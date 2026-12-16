@@ -529,18 +529,19 @@ function buildTactileSessionCardHtml(sessionId, sessionInfo, {
   const separateShare = window.APP_CONFIG?.ENVIRONMENT === "alpha" && isCurrentUserPro && canEditOwnSession && sessionInfo;
   const tagsHtml=buildTactileSessionTagsHtml(sessionInfo && sessionInfo.tags);
   const sharedReadOnly=window.APP_CONFIG?.ENVIRONMENT==="alpha"&&sessionInfo?.sharedFromUsername&&!separateShare;
+  const memoInline=separateShare||sharedReadOnly;
   const memoEditButton = `<button class="tactile-session-card-edit-action" type="button" aria-label="${escapeHtml(text.memoEdit)}" title="${escapeHtml(text.memoEdit)}" data-edit-tactile-memo="${escapeHtml(sessionId)}">
         <img src="${memoEditIconUrl}" alt="">
-        ${separateShare ? "" : `<span>${escapeHtml(text.memoEdit)}</span>`}
+        ${memoInline ? "" : `<span>${escapeHtml(text.memoEdit)}</span>`}
       </button>`;
-  const memoHtml = memoValue || separateShare
+  const memoHtml = memoValue || canEditOwnSession || sharedReadOnly
     ? `
     <div class="tactile-session-card-memo">
       <div class="tactile-session-card-memo-head">
-        ${separateShare
+        ${memoInline
           ? `<h2 class="tactile-session-card-memo-label"><span class="section-label-icon" aria-hidden="true"><img src="${escapeHtml(AppPath.toApp("/assets/displays/path_memo_green.png"))}" width="20" height="20" alt=""></span><span>${escapeHtml(text.memo)}</span></h2>`
           : `<div class="tactile-session-card-memo-label">${escapeHtml(text.memo)}</div>`}
-        ${separateShare ? memoEditButton : ""}
+        ${memoInline ? memoEditButton : ""}
       </div>
       <div class="tactile-session-card-memo-body${memoValue ? "" : " is-empty"}">${escapeHtml(memoValue || text.memoEmpty)}</div>
     </div>`
@@ -697,6 +698,7 @@ function renderTactileSessionCard(contentHtml, latlng) {
   card.classList.toggle("has-alpha-session-sharing",Boolean(sharingHost));
   if (sharingHost) window.StepByMountAlphaSessionSharing?.(sharingHost, card.querySelector(".tactile-session-card-actions"));
   const sharedFrom=card.querySelector("[data-path-shared-from]");
+  card.classList.toggle("has-shared-path",Boolean(sharedFrom));
   if(sharedFrom)window.StepByMountPathSenderBlock?.(sharedFrom);
   const rosterHost=card.querySelector("[data-share-roster-session]");
   if(rosterHost&&window.StepBySharingControls){
@@ -798,21 +800,22 @@ async function editTactileSessionMemo(sessionId, buttonEl) {
     if (sessionInfo) {
       const updatedSessionInfo = { ...sessionInfo, memo: nextMemo };
       tactileSessionInfoCache.set(sessionId, updatedSessionInfo);
-      renderTactileSessionCard(
-        buildTactileSessionCardHtml(sessionId, updatedSessionInfo, {
-          ownerUserId: currentUserId,
-        }),
-        tactileSessionCardLatLng
-      );
-      return;
+    } else {
+      tactileSessionInfoCache.delete(sessionId);
     }
-    tactileSessionInfoCache.delete(sessionId);
+    const body=buttonEl?.closest(".tactile-session-card")?.querySelector(".tactile-session-card-memo-body");
+    if(body&&buttonEl.isConnected){
+      body.textContent=nextMemo.trim()||text.memoEmpty;
+      body.classList.toggle("is-empty",!nextMemo.trim());
+      positionTactileSessionCard(tactileSessionCardLatLng);
+    }
   } catch (err) {
     console.error("[editTactileSessionMemo] Error:", err);
+    window.alert(text.memoSaveFailed);
+  } finally {
     if (buttonEl instanceof HTMLButtonElement) {
       buttonEl.disabled = false;
     }
-    window.alert(text.memoSaveFailed);
   }
 }
 

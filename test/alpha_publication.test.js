@@ -198,7 +198,7 @@ function setup(environment = "alpha") {
   const {shareButton}=window.StepBySharingControls.sharingEditor(editor,{
     isPublic:false,canPublish:true,loadSelected:async()=>[{id:"42",username:"Fixture"}],
     setPublication:async enabled=>changes.push(["visibility",enabled]),
-    changeGrant:async(id,remove)=>changes.push([id,remove])
+    replaceRecipients:async ids=>changes.push(["replace",Array.from(ids)])
   });
   await new Promise(setImmediate);
   const [,fields]=editor.children;
@@ -219,7 +219,7 @@ function setup(environment = "alpha") {
   await detailPopup.children[1].children[1].children[0].onclick();
   assert.deepEqual(changes,[["visibility",true]]);
   await detailPopup.children[3].children[1].onclick();
-  assert.deepEqual(changes,[["visibility",true],["42",true]]);
+  assert.deepEqual(changes,[["visibility",true],["replace",[]]]);
   const compactEditor=new Node(),footer=new Node(),deleteButton=new Node();
   footer.append(deleteButton);
   footer.prepend=child=>footer.children.unshift(child);
@@ -270,6 +270,8 @@ function setup(environment = "alpha") {
   const unavailable={message:"選んだユーザーには共有できませんでした。共有先を変更してください。"};
   await assert.rejects(readGrantResult(response(true,{shared:false}),false),unavailable);
   await assert.rejects(readGrantResult(response(false,{error:"peer_not_found"}),false),unavailable);
+  await assert.rejects(readGrantResult(response(false,{error:"recipient_unavailable"}),false,{replacement:true}),unavailable);
+  await readGrantResult(response(true,{success:true}),false,{replacement:true});
   await assert.rejects(readGrantResult(response(false,{error:"database_unavailable"}),false),{message:""});
   await readGrantResult(response(true,{shared:true}),false);
 

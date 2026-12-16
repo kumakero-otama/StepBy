@@ -875,7 +875,7 @@ body {
   cursor: default;
 }
 
-.has-alpha-session-sharing .tactile-session-card-memo-head .tactile-session-card-edit-action {
+:is(.has-alpha-session-sharing,.has-shared-path) .tactile-session-card-memo-head .tactile-session-card-edit-action {
   position:absolute;inset-block-start:-4px;inset-inline-end:-4px;
   width:32px;min-height:28px;padding:0;border:0;background:transparent;
 }
@@ -917,7 +917,7 @@ body {
 .has-alpha-session-sharing .tactile-session-card-memo {
   margin-top:8px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;
 }
-.has-alpha-session-sharing .tactile-session-card-memo-head { position:relative;padding-inline-end:30px; }
+:is(.has-alpha-session-sharing,.has-shared-path) .tactile-session-card-memo-head { position:relative;padding-inline-end:30px; }
 .has-alpha-session-sharing .tactile-session-card-memo-body.is-empty { color:#667582; }
 
 .tactile-session-card-memo-body {

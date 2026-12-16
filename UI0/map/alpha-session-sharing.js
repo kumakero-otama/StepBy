@@ -18,9 +18,9 @@ window.StepByMountAlphaSessionSharing = (host, actions) => {
     canPublish:host.dataset.canPublish==="true",
     loadSelected:async()=> (await request("session-recipients?"+new URLSearchParams({sessionId}))).users,
     setPublication:enabled=>request("session-publication",{publicationLevel:enabled?2:0}),
-    changeGrant:async(peerId,remove)=>{
-      const response=await fetchSharing(remove?"ungrant":"grant",{peerId});
-      await window.StepBySharingControls.readGrantResult(response,remove);
+    replaceRecipients:async recipientIds=>{
+      const response=await fetchSharing("replace-recipients",{recipientIds});
+      await window.StepBySharingControls.readGrantResult(response,false,{replacement:true});
     }
   });
   actions?.append(shareButton);
