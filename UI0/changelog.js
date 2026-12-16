@@ -498,6 +498,9 @@
     }},{id:"1.30.17-alpha.atomic-sharing-and-shared-memo",text:{
       ja:"道・地点の共有先変更を一括で確定し、共有された道の一言メモを受け取った側でも編集できるようにしました。",
       en:"Apply path and place recipient changes atomically and let direct recipients edit shared path memos."
+    }},{id:"1.30.17-alpha.copy-shared-route",text:{
+      ja:"共有された経路をそのまま共同編集するか、自分だけの経路としてコピーできるようにしました。",
+      en:"Edit a shared route together or copy it into a private route of your own."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

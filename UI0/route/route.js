@@ -198,7 +198,9 @@
         if(JSON.stringify(snapshot())===key)saveStatus.textContent="経路をアプリに保存しました（自動保存）";
         return true;
       } catch(error){
-        saveStatus.textContent=key===lastSaved?"経路はアプリに保存済みです。":"経路を自動保存できませんでした。";
+        saveStatus.textContent=error.message==="route_item_not_visible_to_owner"
+          ?"元の経路のオーナーが閲覧できない記録は追加できません。記録を外すか、コピーして新規作成してください。"
+          :key===lastSaved?"経路はアプリに保存済みです。":"経路を自動保存できませんでした。";
         retry.hidden=key===lastSaved;
         if(recipientIds)throw error;
         return false;
@@ -233,22 +235,36 @@
     return {key,kind,coords,ref:item.sessionId?{sessionId:id}:{pointId:id},
       title:kind==="path"?"道情報":"地点情報",createdAt:item.createdAt,mine:item.mine,routeOnly:true};
   }
-  async function switchRoute(route) {
+  async function switchRoute(route,{copy=false}={}) {
     if(switching||deleting)return;
     switching=true;
     libraryList.inert=true;
     byId("route-new").disabled=true;
     try {
       const draft=snapshot(),dirty=JSON.stringify(draft)!==lastSaved;
-      if(dirty&&validDraft(draft)){
+      if(copy&&String(routeId)===String(route.id)){
+        clearTimeout(timer);
+        await pending;
+        const current=[...selected.values()];
+        route={...route,name:draft.name||route.name,hasHiddenItems:itemsLocked,items:current.map(record=>({...record.ref,createdAt:record.createdAt,mine:record.mine,
+          geometry:record.kind==="place"?{type:"Point",coordinates:[record.coords[0][1],record.coords[0][0]]}
+            :{type:"LineString",coordinates:record.coords.map(([lat,lng])=>[lng,lat])}}))};
+      } else if(dirty&&validDraft(draft)){
         if(!await saveRoute()){libraryStatus.textContent="今の経路を保存してから切り替えてください。";return;}
       } else if(dirty&&(draft.name||draft.items.length||routeId)&&
           !window.confirm("保存されていない入力を取り消して切り替えますか？"))return;
-      loadRoute(route);
-      library.close();
+      if(copy){
+        const available=route.items.map(recordFor).filter(Boolean);
+        if(!available.length){status.textContent="コピーできる元記録がありません。";return;}
+        if((route.hasHiddenItems||available.length!==route.items.length)&&
+          !window.confirm("閲覧できる記録だけをコピーします。よろしいですか？"))return;
+      }
+      loadRoute(route,{copy});
+      if(library.open)library.close();
+      if(copy)await saveRoute();
     } finally {switching=libraryList.inert=byId("route-new").disabled=false;}
   }
-  function loadRoute(route) {
+  function loadRoute(route,{copy=false}={}) {
       clearTimeout(timer);
       const old=[...selected.values()];
       selected.clear();
@@ -257,24 +273,26 @@
       for(const record of old)if(!record.routeOnly)paint(record);
       itemsLocked=false;
       updateSelection();
-      activeRoute=route;
-      routeId=route?.id||null;
-      name.value=route?.name||"";
+      activeRoute=copy?null:route;
+      routeId=copy?null:route?.id||null;
+      name.value=copy?`${route.name.slice(0,92)}（コピー）`:route?.name||"";
       const records=(route?.items||[]).map(recordFor).filter(Boolean);
-      itemsLocked=Boolean(route?.hasHiddenItems||records.length!==(route?.items.length||0));
+      itemsLocked=!copy&&Boolean(route?.hasHiddenItems||records.length!==(route?.items.length||0));
       for(const record of records){
         if(record.routeOnly){addSourceLayer(record);routeOnlyLayers.add(record);}
         selected.set(record.key,record);paint(record);
       }
       updateSelection();
-      lastSaved=JSON.stringify(snapshot());
+      lastSaved=copy?"":JSON.stringify(snapshot());
+      byId("route-copy-shared").hidden=copy||!route||route.canManage;
       retry.hidden=true;
       share.hidden=false;
-      status.textContent=itemsLocked?"閲覧できない元記録を含むため、経路名のみ変更できます。"
+      status.textContent=copy?"元の経路や共有先は変更せず、自分だけの経路を作成します。":itemsLocked?"閲覧できない元記録を含むため、経路名のみ変更できます。"
         :route&&!route.canManage?"共有された経路を編集しています。共有先は作成者が変更できます。":"";
       saveStatus.textContent=route?"保存済みの経路を編集中です。変更は自動保存されます。":"経路名を入力し、地図情報を選ぶと自動保存されます。";
       if(records.length)mainMap.fitBounds(records.flatMap(record=>record.coords),{padding:[22,22],maxZoom:17});
   }
+  byId("route-copy-shared").onclick=()=>{if(activeRoute&&!activeRoute.canManage)void switchRoute(activeRoute,{copy:true});};
   async function deleteRoute(route,row,preview) {
     if(!route.canManage||deleting||switching)return;
     if(!window.confirm(`「${route.name}」を削除しますか？共有相手からも見えなくなります。元の道情報・地点情報は削除されません。`))return;
