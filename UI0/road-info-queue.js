@@ -46,19 +46,36 @@
         body: payload.body,
       });
       if (!response.ok) throw httpFailure(response, "road_info_save");
+      if(global.APP_CONFIG?.ENVIRONMENT==="alpha"){
+        let shareRequested=false;
+        try {shareRequested=Boolean(JSON.parse(payload.body).sharePeerId);} catch {}
+        if(shareRequested){
+          const result=await response.json().catch(()=>null);
+          job.shareOutcome=result?.shared===true?"shared"
+            :result?.shareError==="recipient_unavailable"||(result?.shared===false&&!result.shareError)
+              ?"recipient_unavailable":"sharing_failed";
+        }
+      }
       await checkpoint("road_info_saved");
     },
     onChange(event) {
       const error = event.error;
       const detail = { jobId: event.job && event.job.id, status: event.type,
+        ownerUserId:event.job?.payload?.ownerUserId,
         reason: error && (error.reason || "network_error"), message: error && error.message,
         httpStatus: error && error.httpStatus || null,
+        shareOutcome:event.job?.shareOutcome,
         nextAttemptAt: event.job && event.job.nextAttemptAt };
-      global.dispatchEvent(new global.CustomEvent("stepby:road-info-queue", { detail }));
       try {
+        if(event.type==="completed"&&["recipient_unavailable","sharing_failed"].includes(detail.shareOutcome)){
+          const key="roadInfoShareOutcomes.v1."+detail.ownerUserId;
+          const previous=JSON.parse(global.sessionStorage.getItem(key)||"[]");
+          global.sessionStorage.setItem(key,JSON.stringify([...previous,detail.shareOutcome].slice(-10)));
+        }
         if (event.type === "completed") global.sessionStorage.setItem("roadInfoPostCompleted.v1", "1");
         if (event.type === "retry") global.sessionStorage.setItem("roadInfoPostRetry.v1", "1");
       } catch (_) {}
+      global.dispatchEvent(new global.CustomEvent("stepby:road-info-queue", { detail }));
     },
   });
   // RecordQueue awaits handler failures before persisting the job; attach durable metadata there.

@@ -9,7 +9,7 @@ function setup(initial = [], options = {}) {
   const state = { owner: 7, status: 200, retryAfter: null, offline: false };
   const storage = { getAll: async () => [...records.values()].map(clone),
     put: async (job) => records.set(job.id, clone(job)), delete: async (id) => records.delete(id) };
-  const window = { navigator: { onLine: true }, setTimeout: () => 1, clearTimeout() {},
+  const window = { APP_CONFIG:options.alpha?{ENVIRONMENT:"alpha"}:null,navigator: { onLine: true }, setTimeout: () => 1, clearTimeout() {},
     localStorage: { getItem: () => options.cached ? JSON.stringify({ userId: options.cached }) : null },
     sessionStorage: { setItem() {} }, addEventListener() {},
     CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
@@ -18,7 +18,7 @@ function setup(initial = [], options = {}) {
       calls.push({ url, init });
       if (state.offline) throw new TypeError("offline");
       if (url === "/auth/me") return { ok: true, json: async () => ({ user: { userId: state.owner } }) };
-      return { ok: state.status < 400, status: state.status, headers: { get: () => state.retryAfter } };
+      return { ok: state.status < 400, status: state.status, headers: { get: () => state.retryAfter },json:async()=>options.response };
     } } };
   vm.runInNewContext(fs.readFileSync("UI0/map/async-record-queue.js", "utf8"), { window });
   window.StepByRecordQueue.createIndexedDbStorage = () => storage;
@@ -75,5 +75,13 @@ function job(id, owner) {
   await tick();
   assert.equal(offline.records.get("offline").payload.ownerUserId, 7);
   assert.equal(offline.records.get("offline").status, "retry");
+  for(const shareError of ["sharing_failed","recipient_unavailable"]){
+    const env=setup([],{alpha:true,response:{shared:false,shareError}});
+    await env.api.enqueue('{"sharePeerId":"42"}',shareError,7);
+    await tick();
+    assert.equal(env.records.get(shareError).status,"completed");
+    assert.equal(env.events.at(-1).shareOutcome,shareError);
+    assert.equal(env.calls.filter(call=>call.url==="/api/road-info").length,1);
+  }
   console.log("road-info queue preserves failures, classifies HTTP retries and requires owner confirmation");
 })().catch((error) => { console.error(error); process.exitCode = 1; });

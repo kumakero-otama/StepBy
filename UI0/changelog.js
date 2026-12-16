@@ -501,6 +501,9 @@
     }},{id:"1.30.17-alpha.copy-shared-route",text:{
       ja:"共有された経路をそのまま共同編集するか、自分だけの経路としてコピーできるようにしました。",
       en:"Edit a shared route together or copy it into a private route of your own."
+    }},{id:"1.30.17-alpha.record-share-result",text:{
+      ja:"道・地点の記録は保存できても共有に失敗したとき、保存済みであることと次に取れる操作をお知らせします。",
+      en:"If a path or place is saved but sharing fails, the app confirms the save and explains what to do next."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

@@ -3038,6 +3038,14 @@ async function processQueuedRecording(payload, context) {
           sharePeerId: alpha ? payload.sharePeerId : undefined }),
       });
       if (!response.ok) await throwRecordingResponseError(response, `queued_session_end_failed:${response.status}`);
+      if(alpha&&payload.sharePeerId){
+        const result=typeof response.json==="function"?await response.json().catch(()=>null):null;
+        const outcome=result?.shared===true?"shared"
+          :result?.shareError==="recipient_unavailable"||(result?.shared===false&&!result.shareError)
+            ?"recipient_unavailable":"sharing_failed";
+        const previous=context.job.shareOutcome;
+        if(!previous||previous==="shared"||outcome==="sharing_failed")context.job.shareOutcome=outcome;
+      }
     }
   });
   if (!alpha) await endSessions();
@@ -3104,6 +3112,18 @@ function recordingQueueMessage(event) {
     : "記録は端末に保存されています。サーバーへの保存を再試行します。";
 }
 
+function showRecordShareOutcome(outcome) {
+  if(outcome==="recipient_unavailable"){
+    window.alert("選んだユーザーには共有できませんでした。共有先を変更してください。記録は保存されています。");
+    return true;
+  }
+  if(outcome==="sharing_failed"){
+    window.alert("共有処理がうまくいきませんでした。記録は保存されています。時間をおいて、詳細画面からもう一度共有してください。");
+    return true;
+  }
+  return false;
+}
+
 function initRecordUploadQueue() {
   if (!window.StepByRecordQueue) return;
   recordUploadQueue = new window.StepByRecordQueue.RecordQueue({
@@ -3113,7 +3133,7 @@ function initRecordUploadQueue() {
       if (event.type === "queued" || event.type === "sending") {
         showMapToast("記録を保存しています…", 2400);
       } else if (event.type === "completed") {
-        showMapToast(recordingQueueMessage(event), 2800);
+        if(!showRecordShareOutcome(event.job?.shareOutcome))showMapToast(recordingQueueMessage(event), 2800);
       } else if (event.type === "retry") {
         showMapToast(recordingQueueMessage(event), 4400);
       } else if (event.type === "blocked") {
@@ -4598,6 +4618,7 @@ if ("geolocation" in navigator) {
     });
     void (async () => { try {
       await loadCurrentUserId();
+      showPendingRoadInfoShareOutcomes();
       await requireOsmConnectionBeforeMapUse();
       await loadCurrentUserProStatus();
       void alphaRouteOverlay?.refresh();
@@ -4842,6 +4863,7 @@ function showMapToast(message, durationMs = 2800) {
 // post_road 側で端末の永続キューに保存し、sessionStorage にフラグを置く。
 // 戻るで遷移したときはbfcacheから復元されるためIIFEは再実行されない。pageshow（persistedありなし両方）で毎回チェックする。
 function showRoadInfoPostToastIfNeeded() {
+  showPendingRoadInfoShareOutcomes();
   let flag = null;
   try { flag = sessionStorage.getItem("roadInfoPostJustSubmitted.v1"); } catch (e) {}
   if (!flag) return;
@@ -4855,11 +4877,27 @@ function showRoadInfoPostToastIfNeeded() {
   showMapToast(messages[lang] || messages.ja);
 }
 
+function showPendingRoadInfoShareOutcomes() {
+  if(!currentUserId)return false;
+  const key="roadInfoShareOutcomes.v1."+currentUserId;
+  let outcomes;
+  try {
+    outcomes=JSON.parse(sessionStorage.getItem(key)||"[]");
+    sessionStorage.removeItem(key);
+  }catch{return false;}
+  let shown=false;
+  if(Array.isArray(outcomes))for(const outcome of outcomes)if(showRecordShareOutcome(outcome))shown=true;
+  return shown;
+}
+
 window.addEventListener("stepby:road-info-queue", (event) => {
   const detail = event && event.detail || {};
   if (detail.status === "completed") {
-    showMapToast("地点情報を保存しました。", 3000);
     if (typeof map !== "undefined" && map && shouldShowRoadInfo()) loadAndShowRoadInfoPoints();
+    if(!detail.shareOutcome||detail.shareOutcome==="shared")showMapToast("地点情報を保存しました。", 3000);
+    else if(String(currentUserId)===String(detail.ownerUserId)){
+      if(!showPendingRoadInfoShareOutcomes())showRecordShareOutcome(detail.shareOutcome);
+    }
   }
   if (detail.status === "retry") showMapToast("地点情報は端末に保存されています。しばらくしてから自動で再送します。", 4200);
   if (detail.status === "blocked") {
