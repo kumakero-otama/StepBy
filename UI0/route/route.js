@@ -167,7 +167,13 @@
   function toggle(record) {
     if(itemsLocked){status.textContent="閲覧できない元記録を含むため、経路名のみ変更できます。";return;}
     if(selected.has(record.key)) selected.delete(record.key);
-    else if(selected.size<100)selected.set(record.key,record);
+    else if(selected.size<100){
+      if(activeRoute&&!activeRoute.canManage&&record.kind==="path"&&record.mine){
+        const owner=activeRoute.ownerName||"経路のオーナー";
+        if(!window.confirm(`この道情報を元の経路に追加します。必要に応じて ${owner} に道情報そのものも個別共有されます。全体への公開範囲は変わりません。よろしいですか？`))return;
+      }
+      selected.set(record.key,record);
+    }
     else {status.textContent="選択できるのは100件までです。";return;}
     paint(record);updateSelection();scheduleSave();
   }
@@ -199,7 +205,7 @@
         return true;
       } catch(error){
         saveStatus.textContent=error.message==="route_item_not_visible_to_owner"
-          ?"元の経路のオーナーが閲覧できない記録は追加できません。記録を外すか、コピーして新規作成してください。"
+          ?"元の経路のオーナーにこの記録を共有できないため、変更は保存していません。記録を外すか、コピーして新規作成してください。"
           :key===lastSaved?"経路はアプリに保存済みです。":"経路を自動保存できませんでした。";
         retry.hidden=key===lastSaved;
         if(recipientIds)throw error;
@@ -288,7 +294,7 @@
       retry.hidden=true;
       share.hidden=false;
       status.textContent=copy?"元の経路や共有先は変更せず、自分だけの経路を作成します。":itemsLocked?"閲覧できない元記録を含むため、経路名のみ変更できます。"
-        :route&&!route.canManage?"共有された経路を編集しています。共有先は作成者が変更できます。":"";
+        :route&&!route.canManage?"元の経路を共同編集しています。自分の道情報を追加すると、必要に応じてオーナーにも個別共有されます。":"";
       saveStatus.textContent=route?"保存済みの経路を編集中です。変更は自動保存されます。":"経路名を入力し、地図情報を選ぶと自動保存されます。";
       if(records.length)mainMap.fitBounds(records.flatMap(record=>record.coords),{padding:[22,22],maxZoom:17});
   }

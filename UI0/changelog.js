@@ -504,6 +504,9 @@
     }},{id:"1.30.17-alpha.record-share-result",text:{
       ja:"道・地点の記録は保存できても共有に失敗したとき、保存済みであることと次に取れる操作をお知らせします。",
       en:"If a path or place is saved but sharing fails, the app confirms the save and explains what to do next."
+    }},{id:"1.30.17-alpha.collaborative-path-share",text:{
+      ja:"共有された元の経路に自分の道情報を追加すると、オーナーが道情報だけでも開けるようになりました。経路のコピーは非公開のままです。",
+      en:"Adding your own path to the original shared route can share the path directly with its owner. Copies stay private."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
