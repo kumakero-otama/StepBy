@@ -53,7 +53,12 @@ body { margin:0;background:var(--ui0-surface,#f2f5f6);color:var(--ui0-text-stron
 .route-library-delete:hover { color:#671422; }
 .route-library-delete svg { width:22px;height:22px; }
 .route-library-row { width:100%;display:flex;align-items:center;gap:.65rem;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:.2rem 0;cursor:pointer; }
-.route-copy-shared { min-height:40px;margin-top:.45rem;padding:.35rem .6rem;border:1px solid #368a7e;border-radius:.55rem;background:transparent;color:inherit;font:inherit;cursor:pointer; }
+.route-library-copy { flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer; }
+.route-library-copy img { width:24px;height:24px; }
+@media (max-width:420px) {
+  .route-library-entry { flex-wrap:wrap;justify-content:flex-end; }
+  .route-library-entry .route-library-row { flex-basis:100%; }
+}
 .route-library-owner { display:flex;align-items:center;gap:.35rem;margin-top:.25rem; }
 .route-library-owner img { width:22px;height:22px;border-radius:50%;object-fit:cover; }
 #route-library-attribution { font-size:.75rem;text-align:right; }

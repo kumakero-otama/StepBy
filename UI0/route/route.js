@@ -261,7 +261,7 @@
           !window.confirm("保存されていない入力を取り消して切り替えますか？"))return;
       if(copy){
         const available=route.items.map(recordFor).filter(Boolean);
-        if(!available.length){status.textContent="コピーできる元記録がありません。";return;}
+        if(!available.length){libraryStatus.textContent="コピーできる元記録がありません。";return;}
         if((route.hasHiddenItems||available.length!==route.items.length)&&
           !window.confirm("閲覧できる記録だけをコピーします。よろしいですか？"))return;
       }
@@ -290,7 +290,6 @@
       }
       updateSelection();
       lastSaved=copy?"":JSON.stringify(snapshot());
-      byId("route-copy-shared").hidden=copy||!route||route.canManage;
       retry.hidden=true;
       share.hidden=false;
       status.textContent=copy?"元の経路や共有先は変更せず、自分だけの経路を作成します。":itemsLocked?"閲覧できない元記録を含むため、経路名のみ変更できます。"
@@ -298,7 +297,6 @@
       saveStatus.textContent=route?"保存済みの経路を編集中です。変更は自動保存されます。":"経路名を入力し、地図情報を選ぶと自動保存されます。";
       if(records.length)mainMap.fitBounds(records.flatMap(record=>record.coords),{padding:[22,22],maxZoom:17});
   }
-  byId("route-copy-shared").onclick=()=>{if(activeRoute&&!activeRoute.canManage)void switchRoute(activeRoute,{copy:true});};
   async function deleteRoute(route,row,preview) {
     if(!route.canManage||deleting||switching)return;
     if(!window.confirm(`「${route.name}」を削除しますか？共有相手からも見えなくなります。元の道情報・地点情報は削除されません。`))return;
@@ -386,6 +384,17 @@
           };
           row.append(label);
         }
+        const copyButton=document.createElement("button");
+        copyButton.type="button";
+        copyButton.className="route-library-copy";
+        copyButton.title="コピーして新規作成";
+        copyButton.setAttribute("aria-label",`「${route.name}」をコピーして新規作成`);
+        const copyIcon=document.createElement("img");
+        copyIcon.src="../assets/buttons/route_copy_green.png";
+        copyIcon.alt="";
+        copyButton.append(copyIcon);
+        copyButton.onclick=()=>void switchRoute(route,{copy:true});
+        row.append(copyButton);
         if(route.canManage){
           const remove=document.createElement("button");
           remove.type="button";remove.className="route-library-delete";

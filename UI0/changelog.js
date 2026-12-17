@@ -507,6 +507,9 @@
     }},{id:"1.30.17-alpha.collaborative-path-share",text:{
       ja:"共有された元の経路に自分の道情報を追加すると、オーナーが道情報だけでも開けるようになりました。経路のコピーは非公開のままです。",
       en:"Adding your own path to the original shared route can share the path directly with its owner. Copies stay private."
+    }},{id:"1.30.17-alpha.route-library-copy",text:{
+      ja:"経路一覧から、自分の経路も共有された経路もコピーできるようにしました。",
+      en:"Copy either your own or a shared route directly from the route list."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
