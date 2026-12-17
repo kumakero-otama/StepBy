@@ -510,6 +510,9 @@
     }},{id:"1.30.17-alpha.route-library-copy",text:{
       ja:"経路一覧から、自分の経路も共有された経路もコピーできるようにしました。",
       en:"Copy either your own or a shared route directly from the route list."
+    }},{id:"1.30.17-alpha.route-copy-confirmation",text:{
+      ja:"経路のコピーを保存したあとに、元の経路名とコピーの公開範囲を表示するようにしました。",
+      en:"After saving a route copy, the app shows the original route name and confirms the copy is private."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

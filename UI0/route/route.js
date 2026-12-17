@@ -267,7 +267,9 @@
       }
       loadRoute(route,{copy});
       if(library.open)library.close();
-      if(copy)await saveRoute();
+      if(copy&&await saveRoute()){
+        status.textContent=`経路「${route.name}」のコピーを作成しました。コピーは自分だけに表示されます。`;
+      }
     } finally {switching=libraryList.inert=byId("route-new").disabled=false;}
   }
   function loadRoute(route,{copy=false}={}) {
@@ -292,8 +294,8 @@
       lastSaved=copy?"":JSON.stringify(snapshot());
       retry.hidden=true;
       share.hidden=false;
-      status.textContent=copy?"元の経路や共有先は変更せず、自分だけの経路を作成します。":itemsLocked?"閲覧できない元記録を含むため、経路名のみ変更できます。"
-        :route&&!route.canManage?"元の経路を共同編集しています。自分の道情報を追加すると、必要に応じてオーナーにも個別共有されます。":"";
+      status.textContent=itemsLocked?"閲覧できない元記録を含むため、経路名のみ変更できます。"
+        :!copy&&route&&!route.canManage?"元の経路を共同編集しています。自分の道情報を追加すると、必要に応じてオーナーにも個別共有されます。":"";
       saveStatus.textContent=route?"保存済みの経路を編集中です。変更は自動保存されます。":"経路名を入力し、地図情報を選ぶと自動保存されます。";
       if(records.length)mainMap.fitBounds(records.flatMap(record=>record.coords),{padding:[22,22],maxZoom:17});
   }
