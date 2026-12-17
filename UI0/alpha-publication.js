@@ -176,6 +176,7 @@
   const pointMount = document.getElementById("alpha-point-publication");
   if (pointMount) {
     const point = toggle(copy.point,{heading:true});
+    point.row.querySelector(".alpha-publication-inline-heading")?.classList.add("section-title");
     const updateNotice = publicNotice(point);
     const feedback = status();
     let selectedRecipients = [];

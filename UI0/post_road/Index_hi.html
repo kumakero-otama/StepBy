@@ -88,7 +88,8 @@
         font-size: 1rem;
       }
 
-      .section-title {
+      .section-title,
+      #alpha-point-publication .section-title {
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -114,6 +115,10 @@
         display: block;
         fill: currentColor;
       }
+
+      #alpha-point-publication-section { margin-top: 12px; }
+      #alpha-point-publication .section-title img { width: 18px; height: 18px; }
+      #alpha-point-publication [role="status"]:empty { display: none; }
 
       /* Post地点を決める地図枠 */
       .location-map-wrap {
@@ -687,7 +692,7 @@
       <input id="camera-capture-input" class="file-input-hidden" type="file" accept="image/*" capture="environment" />
 
       <section id="alpha-point-publication-section" hidden>
-        <div id="alpha-point-publication" class="tag-panel"></div>
+        <div id="alpha-point-publication"></div>
       </section>
       <div id="post-point-actions" class="actions">
         <button type="button" class="submit not-ready" aria-disabled="true">पोस्ट</button>
@@ -703,7 +708,7 @@
     <script src="../map/async-record-queue.js?v=1.24.0"></script>
     <script src="../road-info-queue.js?v=alpha-record-share-result"></script>
     <script src="../alpha-sharing-controls.js?v=alpha-place-inline-publication"></script>
-    <script src="../alpha-publication.js?v=alpha-place-inline-publication"></script>
+    <script src="../alpha-publication.js?v=alpha-place-publication-unframed"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
       // Post画面の状態管理・画像処理・送信を扱うメインスクリプト。

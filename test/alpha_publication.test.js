@@ -7,7 +7,7 @@ const source = fs.readFileSync("UI0/alpha-publication.js", "utf8");
 for (const suffix of ["","_en","_hi"]) {
   const page=fs.readFileSync(`UI0/post_road/Index${suffix}.html`,"utf8");
   assert.match(page,/rel="stylesheet" href="\.\.\/alpha-sharing-controls\.css(?:\?[^"]+)?"/);
-  assert.match(page,/<section id="alpha-point-publication-section" hidden>\s*<div id="alpha-point-publication" class="tag-panel"/);
+  assert.match(page,/<section id="alpha-point-publication-section" hidden>\s*<div id="alpha-point-publication"><\/div>/);
   assert.doesNotMatch(page,/share_group_green/);
   assert.match(page,/<div id="post-point-actions" class="actions">\s*<button[^>]+class="submit/);
   const detail=fs.readFileSync(`UI0/road_info_detail/Index${suffix}.html`,"utf8");

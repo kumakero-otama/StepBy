@@ -522,6 +522,9 @@
     }},{id:"1.30.17-alpha.account-route-display",text:{
       ja:"経路をマップに表示する設定を、同じアカウントの端末で共有するようにしました。",
       en:"Route visibility on the map now follows your account across devices."
+    }},{id:"1.30.17-alpha.place-publication-section-style",text:{
+      ja:"地点情報の投稿で「StepBy内に公開」の枠を外し、ほかの小見出しと書式をそろえました。",
+      en:"The place posting publication switch now uses the same unframed heading style as other sections."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
