@@ -525,6 +525,9 @@
     }},{id:"1.30.17-alpha.place-publication-section-style",text:{
       ja:"地点情報の投稿で「StepBy内に公開」の枠を外し、ほかの小見出しと書式をそろえました。",
       en:"The place posting publication switch now uses the same unframed heading style as other sections."
+    }},{id:"1.30.17-alpha.place-detail-publication-unframed",text:{
+      ja:"地点情報の詳細でも「StepBy内に公開」の白い枠を外し、投稿画面と同じ小見出しにそろえました。",
+      en:"Place details now use the same unframed publication heading as place posting."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

@@ -736,6 +736,11 @@ body {
     font-size: 15px;
   }
 }
+#alpha-point-sharing fieldset { margin:0;padding:0;border:0;min-inline-size:0; }
+#alpha-point-sharing .alpha-publication-inline-heading {
+  gap:8px;font-size:1rem;font-weight:800;letter-spacing:.01em;line-height:1.35;color:var(--ui0-text-strong,#172b2d);
+}
+#alpha-point-sharing .alpha-publication-inline-heading img { width:18px;height:18px; }
 #alpha-point-sharing input[type="search"] {
   width: 100%;
   box-sizing: border-box;

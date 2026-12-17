@@ -284,7 +284,7 @@
       title.append(icon,element("span","公開設定"));
       heading.append(title);
       const fields=element("fieldset");
-      fields.className=publicationActions?"alpha-sharing-editor-fields":"alpha-sharing-editor-fields section-card";
+      fields.className=publicationActions||inlinePublicationTitle?"alpha-sharing-editor-fields":"alpha-sharing-editor-fields section-card";
       const {row,input}=publicationSwitch(inlinePublicationTitle||"StepBy内に公開",{heading:Boolean(inlinePublicationTitle)});
       input.checked=isPublic;
       const actions=element("div");
