@@ -513,6 +513,9 @@
     }},{id:"1.30.17-alpha.route-copy-confirmation",text:{
       ja:"経路のコピーを保存したあとに、元の経路名とコピーの公開範囲を表示するようにしました。",
       en:"After saving a route copy, the app shows the original route name and confirms the copy is private."
+    }},{id:"1.30.17-alpha.route-library-owner-label",text:{
+      ja:"経路一覧のオーナー欄を、アイコンなしの「オーナー：〇〇」表記にしました。",
+      en:"The route list now shows the owner’s name without an avatar."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

@@ -364,11 +364,7 @@
         const date=document.createElement("small");
         date.textContent=formatDate(route.createdAt)||"作成日時不明";
         const owner=document.createElement("small");owner.className="route-library-owner";
-        if(route.ownerIcon){
-          const icon=document.createElement("img");icon.src=route.ownerIcon;icon.alt="";icon.referrerPolicy="no-referrer";
-          icon.onerror=()=>icon.remove();owner.append(icon);
-        }
-        owner.append(route.ownerName||(route.canManage?"自分":"共有元のユーザー"));
+        owner.textContent="オーナー："+(route.ownerName||(route.canManage?"自分":"共有元のユーザー"));
         copy.append(title,date,owner);button.append(copy);row.append(button);
         const display=window.StepByRouteDisplay;
         if(display&&currentUserId){
