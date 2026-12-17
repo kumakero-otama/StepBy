@@ -519,6 +519,9 @@
     }},{id:"1.30.17-alpha.route-library-aligned-controls",text:{
       ja:"経路一覧の表示チェック・コピー・削除を、各行で同じ位置にそろえました。",
       en:"Aligned the display, copy, and delete controls across route rows."
+    }},{id:"1.30.17-alpha.account-route-display",text:{
+      ja:"経路をマップに表示する設定を、同じアカウントの端末で共有するようにしました。",
+      en:"Route visibility on the map now follows your account across devices."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

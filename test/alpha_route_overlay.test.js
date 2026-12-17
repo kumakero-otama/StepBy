@@ -6,11 +6,10 @@ const {test}=require("node:test");
 const source=fs.readFileSync("UI0/map/alpha-route-overlay.js","utf8");
 
 function setup({mode="alpha",isPro=true}={}) {
-  const model={checked:[],userId:17,isPro,status:200,routes:[],calls:[],layers:[],actions:[]};
+  const model={userId:17,isPro,status:200,routes:[],calls:[],layers:[],actions:[]};
   const window={
     APP_CONFIG:{ENVIRONMENT:mode},
     StepByRouteDisplay:{
-      get:userId=>userId===17?model.checked:[],
       color:id=>({"1":"#880044","2":"#004d98"})[id]||"#277766",
     }
   };
@@ -37,17 +36,18 @@ function setup({mode="alpha",isPro=true}={}) {
   return {overlay,model};
 }
 
-test("alpha map fetches no routes without checked preferences, verified PRO, or user",async()=>{
+test("alpha map fetches checked routes from the server only for a verified user in PRO mode",async()=>{
   assert.equal(setup({mode:"production"}).overlay,undefined);
   const {overlay,model}=setup();
   await overlay.refresh();
-  assert.equal(model.calls.length,0);
-  model.checked=["1"];model.isPro=false;
+  assert.equal(model.calls.length,1);
+  assert.equal(model.layers.length,0);
+  model.isPro=false;
   await overlay.refresh();
-  assert.equal(model.calls.length,0);
+  assert.equal(model.calls.length,1);
   model.userId=null;model.isPro=true;
   await overlay.refresh();
-  assert.equal(model.calls.length,0);
+  assert.equal(model.calls.length,1);
 });
 
 test("checked routes color authorized items and yield one record with both matching routes",async()=>{
@@ -55,14 +55,13 @@ test("checked routes color authorized items and yield one record with both match
   const sharedPoint={pointId:"32",geometry:{type:"Point",coordinates:[133,34]}};
   const path={sessionId:"c8d9e806-1fdf-4b43-a0f4-2d41f28e756f",geometry:{type:"LineString",coordinates:[[133,34],[133.01,34]]}};
   const stationary={sessionId:"52ba9dac-2d88-4fe5-ab7e-00d33fb27dba",geometry:{type:"LineString",coordinates:[[133,34],[133,34]]}};
-  model.checked=["2","1","404"];
   model.routes=[
-    {id:"1",name:"経路A",items:[sharedPoint,path,stationary,{pointId:"33",geometry:null}]},
-    {id:"2",name:"経路B",items:[sharedPoint,sharedPoint]},
+    {id:"2",showOnMap:true,name:"経路B",items:[sharedPoint,sharedPoint]},
+    {id:"1",showOnMap:true,name:"経路A",items:[sharedPoint,path,stationary,{pointId:"33",geometry:null}]},
     {id:"3",name:"未チェック",items:[{pointId:"34",geometry:sharedPoint.geometry}]},
   ];
   await overlay.refresh();
-  assert.equal(model.calls[0].path,"/api/alpha-sharing/routes");
+  assert.equal(model.calls[0].path,"/api/alpha-sharing/routes?display=1");
   assert.equal(model.calls[0].options.cache,"no-store");
   assert.equal(model.layers.length,6);
   const [pin,line,dot]=model.layers.filter(layer=>layer.options.icon||layer.options.interactive===false);

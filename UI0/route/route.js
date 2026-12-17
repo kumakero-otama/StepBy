@@ -10,6 +10,7 @@
   const library=byId("route-library"),libraryList=byId("route-library-list");
   const libraryStatus=byId("route-library-status"),edit=byId("route-edit");
   const libraryPreviews=[];
+  const displayChoices=new Map();
   let currentUserId;
   const sources=new Map();
   const routeOnlyLayers=new Set();
@@ -310,7 +311,8 @@
     try {
       if(editing())await pending;
       await request(api+"routes",{action:"delete",routeId:route.id});
-      window.StepByRouteDisplay?.set(currentUserId,route.id,false);
+      displayChoices.delete(String(route.id));
+      window.StepByRouteDisplay?.notify(currentUserId);
       if(editing())loadRoute(null);
       if(preview){
         preview.remove();
@@ -331,7 +333,7 @@
   }
   function updateDisplayChecks(){
     const display=window.StepByRouteDisplay;
-    const ids=display?.get(currentUserId)||[];
+    const ids=[...displayChoices].filter(([,enabled])=>enabled).map(([id])=>id);
     for(const control of libraryList.querySelectorAll(".route-library-display")){
       const id=control.dataset.routeId,checked=ids.includes(id);
       control.querySelector("input").checked=checked;
@@ -347,6 +349,8 @@
     try {
       const {routes}=await request(api+"routes");
       if(!library.open)return;
+      displayChoices.clear();
+      for(const route of routes)displayChoices.set(String(route.id),route.showOnMap===true);
       libraryStatus.textContent=routes.length?"":"作成・共有された経路はまだありません。";
       for(const route of routes){
         const row=document.createElement("li"),button=document.createElement("button");
@@ -375,10 +379,16 @@
           caption.textContent="マップに表示";
           swatch.className="route-library-display-swatch";swatch.setAttribute("aria-hidden","true");swatch.hidden=true;
           label.append(check,caption,swatch);
-          check.onchange=()=>{
-            if(!display.set(currentUserId,route.id,check.checked))libraryStatus.textContent="表示設定を保存できませんでした。";
-            else libraryStatus.textContent="";
-            updateDisplayChecks();
+          check.onchange=async()=>{
+            const enabled=check.checked;
+            check.disabled=true;
+            try{
+              await request(api+"routes",{action:"set-display",routeId:route.id,enabled});
+              displayChoices.set(String(route.id),enabled);
+              libraryStatus.textContent="";
+              display.notify(currentUserId);
+            }catch{libraryStatus.textContent="表示設定を保存できませんでした。";}
+            finally{check.disabled=false;updateDisplayChecks();}
           };
           row.append(label);
         }

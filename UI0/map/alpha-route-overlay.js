@@ -73,13 +73,12 @@
       clear();
       const userId=getUserId(),display=window.StepByRouteDisplay;
       if(!userId||!isPro()||!display)return;
-      const checked=display.get(userId).map(String);
-      if(!checked.length)return;
       try {
-        const response=await fetcher("/api/alpha-sharing/routes",{cache:"no-store"});
+        const response=await fetcher("/api/alpha-sharing/routes?display=1",{cache:"no-store"});
         if(!response.ok)return;
         const payload=await response.json();
         if(seq!==generation||userId!==getUserId()||!isPro()||!Array.isArray(payload.routes))return;
+        const checked=payload.routes.filter(route=>route.showOnMap===true).map(route=>String(route.id));
         render(payload.routes,checked,display);
       } catch {if(seq===generation)clear();}
     }

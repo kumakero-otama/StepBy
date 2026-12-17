@@ -2,24 +2,12 @@
 (() => {
   if(window.APP_CONFIG?.ENVIRONMENT!=="alpha")return;
   const numericId=value=>/^[1-9]\d{0,17}$/.test(String(value))?String(value):null;
-  const storageKey=userId=>numericId(userId)?`stepby.alpha.route-display.v1.${userId}`:null;
-  function get(userId) {
-    try {
-      const key=storageKey(userId);
-      const stored=key&&JSON.parse(window.localStorage.getItem(key));
-      return Array.isArray(stored)?[...new Set(stored.map(numericId).filter(Boolean))]:[];
-    } catch {return [];}
-  }
-  function set(userId,routeId,enabled) {
-    const key=storageKey(userId),id=numericId(routeId);
-    if(!key||!id)return false;
-    const ids=new Set(get(userId));
-    if(enabled)ids.add(id);
-    else ids.delete(id);
-    try {
-      window.localStorage.setItem(key,JSON.stringify([...ids]));
-      return true;
-    } catch {return false;}
+  const storageKey=userId=>numericId(userId)?`stepby.alpha.route-display-refresh.v1.${userId}`:null;
+  // 同じブラウザの別タブへ再取得を伝えるだけで、公開範囲やチェック状態は保存しない。
+  function notify(userId) {
+    const key=storageKey(userId);
+    if(!key)return;
+    try {window.localStorage.setItem(key,String(Date.now()));} catch {}
   }
   const palette=["#b92754","#6846ba","#b45c13","#a12e9c","#08766c","#9a382f","#4d55a7","#786619"];
   function color(routeId,checkedIds=[]) {
@@ -62,5 +50,5 @@
     }
     return distance(geometry);
   }
-  window.StepByRouteDisplay={get,set,color,storageKey,distanceToRecord};
+  window.StepByRouteDisplay={notify,color,storageKey,distanceToRecord};
 })();

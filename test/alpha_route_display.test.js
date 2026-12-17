@@ -14,19 +14,14 @@ function load(environment,store=new Map()){
   return window.StepByRouteDisplay;
 }
 
-test("map route choices survive navigation but do not cross accounts or environments",()=>{
+test("browser route refresh signals are account-scoped and do not store preferences",()=>{
   const stored=new Map();
   const editor=load("alpha",stored);
-  assert.equal(editor.set("1","42",true),true);
-  assert.equal(editor.set("1","43",true),true);
-  assert.equal(editor.set("1","42",true),true);
-  assert.equal(editor.set("1","invalid",true),false);
-  const map=load("alpha",stored);
-  assert.deepEqual(Array.from(map.get("1")),["42","43"]);
-  assert.deepEqual(Array.from(map.get("2")),[]);
-  assert.notEqual(map.color("42",map.get("1")),map.color("43",map.get("1")));
-  assert.equal(map.set("1","42",false),true);
-  assert.deepEqual(Array.from(editor.get("1")),["43"]);
+  editor.notify("1");
+  editor.notify("invalid");
+  assert.deepEqual([...stored.keys()],[editor.storageKey("1")]);
+  assert.notEqual(editor.storageKey("1"),editor.storageKey("2"));
+  assert.notEqual(editor.color("42",["42","43"]),editor.color("43",["42","43"]));
   assert.equal(load("production",stored),undefined);
 });
 

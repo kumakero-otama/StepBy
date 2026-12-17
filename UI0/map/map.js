@@ -1030,6 +1030,9 @@ const alphaRouteOverlay = window.StepByAlphaRouteOverlay?.create({
 window.addEventListener("pageshow",event=>{
   if(event.persisted)void alphaRouteOverlay?.refresh();
 });
+if(alphaRouteOverlay)document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")void alphaRouteOverlay.refresh();
+});
 window.addEventListener("storage",event=>{
   if(event.key===null||event.key===window.StepByRouteDisplay?.storageKey?.(currentUserId)){
     void alphaRouteOverlay?.refresh();
