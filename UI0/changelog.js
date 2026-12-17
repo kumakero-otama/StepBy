@@ -516,6 +516,9 @@
     }},{id:"1.30.17-alpha.route-library-owner-label",text:{
       ja:"経路一覧のオーナー欄を、アイコンなしの「オーナー：〇〇」表記にしました。",
       en:"The route list now shows the owner’s name without an avatar."
+    }},{id:"1.30.17-alpha.route-library-aligned-controls",text:{
+      ja:"経路一覧の表示チェック・コピー・削除を、各行で同じ位置にそろえました。",
+      en:"Aligned the display, copy, and delete controls across route rows."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
