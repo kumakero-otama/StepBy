@@ -528,6 +528,9 @@
     }},{id:"1.30.17-alpha.place-detail-publication-unframed",text:{
       ja:"地点情報の詳細でも「StepBy内に公開」の白い枠を外し、投稿画面と同じ小見出しにそろえました。",
       en:"Place details now use the same unframed publication heading as place posting."
+    }},{id:"1.30.17-alpha.map-tap-minimum-zoom",text:{
+      ja:"広域地図では候補数に関係なく拡大を案内し、ズームレベル17以上で詳細候補を表示するようにしました。",
+      en:"Map taps now prompt for zooming in below zoom level 17, regardless of the number of nearby records."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

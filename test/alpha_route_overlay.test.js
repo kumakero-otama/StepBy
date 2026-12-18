@@ -122,10 +122,15 @@ test("nearby map tap offers each original and each checked route once, plus post
   assert.equal(popupContent.children[1].style.borderInlineStart,undefined);
   popupContent.children.slice(1).forEach(child=>child.click());
   assert.deepEqual(clicks,["/route/Index.html?routeId=9","path","place","/post_road/Index.html?lat=0&lng=0"]);
+  for(const [lat,lng] of [[0,0],[1000,1000]]){
+    zoom=7;
+    vm.runInNewContext("openAlphaMapTap({latlng:{lat:"+lat+",lng:"+lng+"}})",context);
+    assert.deepEqual(popupContent.children.map(child=>child.textContent),["地図を拡大してください","この場所を拡大"]);
+  }
   context.roadInfoMarkers.push({stepByTapRecord:{...ordinaryPlace,id:"3",label:"信号機",coords:[[5,0]]}});
   zoom=14;
   vm.runInNewContext("openAlphaMapTap({latlng:{lat:0,lng:0}})",context);
-  assert.deepEqual(popupContent.children.map(child=>child.textContent),["近くに複数の記録があります","この場所を拡大"]);
+  assert.deepEqual(popupContent.children.map(child=>child.textContent),["地図を拡大してください","この場所を拡大"]);
   popupContent.children[1].click();
   assert.deepEqual(clicks.at(-1),[[0,0],17]);
   vm.runInNewContext("openAlphaMapTap({latlng:{lat:0,lng:0}})",context);
