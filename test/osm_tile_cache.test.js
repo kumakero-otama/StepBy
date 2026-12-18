@@ -22,6 +22,22 @@ const visible = cache.tilesForBounds({
 }, { lat: 34.66, lng: 133.92 }, { maxTiles: 36 });
 assert.ok(visible.length > 0 && visible.length <= 36, "viewport tiles must be bounded");
 assert.strictEqual(visible[0].tileId, okayama.tileId, "viewport center tile must be first");
+// 広域表示でも全区画を生成せず、中央の必要な区画だけを選択する。
+for (const wide of [
+  { north: 55, south: 15, west: 100, east: 160 },
+  { north: 85, south: -85, west: -180, east: 180 },
+  { north: 85, south: -85, west: -540, east: 540 },
+]) {
+  const tiles = cache.tilesForBounds(wide, { lat: 34.66, lng: 133.92 }, { maxTiles: 4 });
+  assert.strictEqual(tiles.length, 4);
+  assert.strictEqual(tiles[0].tileId, okayama.tileId);
+  assert.ok(tiles.every(tile => tile.priority <= 1));
+}
+const crossing = cache.tilesForBounds({ north: 1, south: -1, west: 179, east: -179 },
+  { lat: 0, lng: 180 }, { maxTiles: 4 });
+assert.strictEqual(crossing.length, 4);
+assert.strictEqual(crossing[0].x, 0);
+assert.ok(crossing.some(tile => tile.x === 32767));
 
 (async () => {
   const emptyStore = new cache.TileStore();

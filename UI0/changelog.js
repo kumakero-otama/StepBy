@@ -531,6 +531,9 @@
     }},{id:"1.30.17-alpha.map-tap-minimum-zoom",text:{
       ja:"広域地図では候補数に関係なく拡大を案内し、ズームレベル17以上で詳細候補を表示するようにしました。",
       en:"Map taps now prompt for zooming in below zoom level 17, regardless of the number of nearby records."
+    }},{id:"1.30.17-alpha.wide-map-memory",text:{
+      ja:"広域地図でOSM情報の区画計算が大量のメモリを消費し、操作不能になる問題を修正しました。",
+      en:"Fixed excessive memory use when calculating OSM tiles at very wide map zooms."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

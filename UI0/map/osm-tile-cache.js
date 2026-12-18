@@ -64,23 +64,41 @@
     const centerTile = latLngToTile(center.lat, center.lng, zoom);
     const nw = latLngToTile(normalized.north, normalized.west, zoom);
     const se = latLngToTile(normalized.south, normalized.east, zoom);
-    let minX = Math.min(nw.x, se.x);
-    let maxX = Math.max(nw.x, se.x);
+    const scale = 2 ** zoom;
+    // 経度は画面の連続した座標系で扱い、日付変更線をまたぐ表示にも対応する。
+    const west = normalized.west;
+    const east = normalized.east < west ? normalized.east + 360 : normalized.east;
+    const centerX = Math.floor((Number(center.lng) + 180) / 360 * scale)
+      + scale * Math.round(((west + east) / 2 - Number(center.lng)) / 360);
+    let minX = Math.floor((west + 180) / 360 * scale);
+    let maxX = Math.floor((east + 180) / 360 * scale);
     let minY = Math.min(nw.y, se.y);
     let maxY = Math.max(nw.y, se.y);
     if (includeRing) {
       minX -= 1; maxX += 1; minY -= 1; maxY += 1;
     }
-    const scale = 2 ** zoom;
+    if (![minX,maxX,minY,maxY,centerX,centerTile.y].every(Number.isFinite)) return [];
+    maxTiles = Math.min(MAX_VISIBLE_TILES, Math.max(0, Math.floor(Number(maxTiles) || 0)));
+    if (!maxTiles) return [];
+    // 全区画の列挙後にsliceすると、広域では数百万～十億個のオブジェクトになる。
+    // 最近傍N件は、中心に最も近い区画から各軸N区画以内に必ず含まれる。
+    // 世界を繰り返し表示していても、同じ区画は一度だけ扱う。
+    minX = Math.max(minX, centerX - Math.floor(scale / 2));
+    maxX = Math.min(maxX, centerX + Math.ceil(scale / 2) - 1);
+    minY = Math.max(0, minY);
+    maxY = Math.min(scale - 1, maxY);
+    const nearestX = Math.max(minX, Math.min(maxX, centerX));
+    const nearestY = Math.max(minY, Math.min(maxY, centerTile.y));
     const result = [];
-    for (let x = Math.max(0, minX); x <= Math.min(scale - 1, maxX); x += 1) {
-      for (let y = Math.max(0, minY); y <= Math.min(scale - 1, maxY); y += 1) {
+    for (let rawX = Math.max(minX, nearestX - maxTiles); rawX <= Math.min(maxX, nearestX + maxTiles); rawX += 1) {
+      const x = ((rawX % scale) + scale) % scale;
+      for (let y = Math.max(minY, nearestY - maxTiles); y <= Math.min(maxY, nearestY + maxTiles); y += 1) {
         result.push({
           z: zoom,
           x,
           y,
           tileId: `${zoom}/${x}/${y}`,
-          priority: Math.hypot(x - centerTile.x, y - centerTile.y),
+          priority: Math.hypot(rawX - centerX, y - centerTile.y),
         });
       }
     }
