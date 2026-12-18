@@ -885,6 +885,8 @@ function renderAlphaPointSharing(point) {
   if (window.APP_CONFIG?.ENVIRONMENT !== "alpha") return;
   const api = "/api/alpha-sharing/";
   const actions=document.querySelector(".bottom-actions");
+  actions?.querySelector(".alpha-publication-apply")?.remove();
+  actions?.classList.toggle("has-publication-actions",Boolean(point.canManagePublication));
   if (!point.canManagePublication) {
     if(point.sharedFromUsername&&actions){
       const button=window.StepBySharingControls.shareButton(()=>window.StepBySharingControls.openShareRoster(async()=>{
@@ -901,6 +903,7 @@ function renderAlphaPointSharing(point) {
   section.id = "alpha-point-sharing";
   section.className = "detail-section";
   const {shareButton}=window.StepBySharingControls.sharingEditor(section,{
+    publicationActions:actions,
     inlinePublicationTitle:({en:"Publish in StepBy",hi:"StepBy में प्रकाशित करें"})[document.documentElement.lang]||"StepBy内に公開",
     isPublic:point.publicationLevel===1,canPublish:true,
     setPublication:async isPublic=>{

@@ -534,6 +534,9 @@
     }},{id:"1.30.17-alpha.wide-map-memory",text:{
       ja:"広域地図でOSM情報の区画計算が大量のメモリを消費し、操作不能になる問題を修正しました。",
       en:"Fixed excessive memory use when calculating OSM tiles at very wide map zooms."
+    }},{id:"1.30.17-alpha.place-detail-footer",text:{
+      ja:"地点情報の詳細の決定・削除・共有ボタンを画面下部にまとめ、道情報の詳細カードとそろえました。",
+      en:"Aligned the place detail footer with path details: confirm, delete, and share."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 
