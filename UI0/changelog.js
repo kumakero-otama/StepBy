@@ -540,6 +540,9 @@
     }},{id:"1.30.17-alpha.map-error-terminology",text:{
       ja:"地図情報の取得エラーで、旧称の「軌跡データ」を「道情報」に変更しました。",
       en:"Map loading errors now use the current term for path information."
+    }},{id:"1.30.17-alpha.private-map-startup",text:{
+      ja:"マップ起動時に非公開情報が一瞬表示される問題を修正し、スイッチがOFFの間は公開情報だけを取得します。",
+      en:"Fixed a startup flash of private map information by requesting public records only while the private switch is off."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

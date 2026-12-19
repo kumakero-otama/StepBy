@@ -1040,8 +1040,10 @@ window.addEventListener("storage",event=>{
 });
 
 function alphaMapVisibility() {
-  if (window.APP_CONFIG?.ENVIRONMENT !== "alpha" || !isCurrentUserPro) return null;
-  return alphaPrivateMapEnabled ? "with-private" : "public";
+  if (window.APP_CONFIG?.ENVIRONMENT !== "alpha") return null;
+  // 起動直後はPRO状態が未取得。条件を省略すると本人の非公開・共有情報も返るため、
+  // 明示的にONにするまでは公開限定で取得する。
+  return isCurrentUserPro && alphaPrivateMapEnabled ? "with-private" : "public";
 }
 
 function updateAlphaPrivateMapControl() {
@@ -3622,7 +3624,7 @@ function loadAndShowAllRecords(centerOverride = null) {
       return res.json();
     })
     .then((data) => {
-      if (requestSeq !== recordsLoadRequestSeq || !shouldShowAppTactile()) {
+      if (requestSeq !== recordsLoadRequestSeq || !shouldShowAppTactile() || visibility !== alphaMapVisibility()) {
         return;
       }
       console.log(`[loadAndShowAllRecords] Loaded ${data.count} paths`);
@@ -4324,7 +4326,7 @@ function loadAndShowRoadInfoPoints() {
       return res.json();
     })
     .then((data) => {
-      if (requestSeq !== roadInfoLoadRequestSeq || !shouldShowRoadInfo()) {
+      if (requestSeq !== roadInfoLoadRequestSeq || !shouldShowRoadInfo() || visibility !== alphaMapVisibility()) {
         return;
       }
       if (!data || !Array.isArray(data.points)) {
