@@ -537,6 +537,9 @@
     }},{id:"1.30.17-alpha.place-detail-footer",text:{
       ja:"地点情報の詳細の決定・削除・共有ボタンを画面下部にまとめ、道情報の詳細カードとそろえました。",
       en:"Aligned the place detail footer with path details: confirm, delete, and share."
+    }},{id:"1.30.17-alpha.map-error-terminology",text:{
+      ja:"地図情報の取得エラーで、旧称の「軌跡データ」を「道情報」に変更しました。",
+      en:"Map loading errors now use the current term for path information."
     }}],labels:{ja:{title:"α版の更新 v1.30.17-alpha",close:"閉じる"},en:{title:"Alpha update v1.30.17-alpha",close:"Close"}}
   });
 

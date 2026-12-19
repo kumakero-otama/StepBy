@@ -3639,8 +3639,8 @@ function loadAndShowAllRecords(centerOverride = null) {
       }
       console.error("[loadAndShowAllRecords] Error:", err);
       if (window.APP_CONFIG?.ENVIRONMENT === "alpha") {
-        showMapToast("軌跡データを取得できませんでした。地図情報表示を入れ直すと再取得します。", 4500);
-      } else alert("軌跡データの取得に失敗しました。");
+        showMapToast("道情報を取得できませんでした。地図情報表示を入れ直すと再取得します。", 4500);
+      } else alert("道情報の取得に失敗しました。");
     })
     .finally(() => {
       if (requestSeq === recordsLoadRequestSeq) {
