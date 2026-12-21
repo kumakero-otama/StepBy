@@ -1088,6 +1088,7 @@ function updateAlphaPrivateMapControl() {
       hideTactileSessionCard();
     }
     applyMapInfoVisibility();
+    saveMapReturnCache();
   };
   state.append(off,toggle,on);
   row.append(caption,state);
@@ -1174,6 +1175,7 @@ const MAP_INFO_VISIBILITY_KEY = "mapInfoVisibility.v1";
 const CENTER_CURRENT_KEY = "centerCurrentEnabled.v1";
 const LAST_LOCATION_CACHE_KEY = "lastKnownLocation.v1";
 const MAP_RETURN_CACHE_KEY = "mapReturnCache.v1";
+const ALPHA_MAP_RETURN_STATE_KEY = "stepby.alpha.mapReturnState.v1";
 const MAP_RETURN_CACHE_MAX_AGE_MS = 5 * 60 * 1000;
 // 地図表示のトグル状態はローカル保存して再訪時に復元する。
 const DEFAULT_MAP_DISPLAY_SETTINGS = {
@@ -1349,7 +1351,16 @@ function buildMapReturnCachePayload() {
 
 function saveMapReturnCache() {
   // αでは非公開化・共有解除後に、古い権限の地物を再描画しない。
-  if (window.APP_CONFIG?.ENVIRONMENT === "alpha") return;
+  if (window.APP_CONFIG?.ENVIRONMENT === "alpha") {
+    if (!Number.isSafeInteger(currentUserId) || currentUserId <= 0) return;
+    try {
+      const center = map.getCenter(), zoom = map.getZoom();
+      sessionStorage.setItem(`${ALPHA_MAP_RETURN_STATE_KEY}.${currentUserId}`, JSON.stringify({
+        center: {lat:center.lat,lng:center.lng}, zoom, privateEnabled:alphaPrivateMapEnabled,
+      }));
+    } catch {}
+    return;
+  }
   try {
     sessionStorage.setItem(MAP_RETURN_CACHE_KEY, JSON.stringify(buildMapReturnCachePayload()));
   } catch {
@@ -1420,6 +1431,23 @@ function restoreMapReturnCache() {
   }
 
   return true;
+}
+
+// αはアカウント単位の画面状態だけを復元する。地物は必ずAPIから取得し直す。
+function restoreAlphaMapReturnState() {
+  if (window.APP_CONFIG?.ENVIRONMENT !== "alpha" || !Number.isSafeInteger(currentUserId) || currentUserId <= 0) return;
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(`${ALPHA_MAP_RETURN_STATE_KEY}.${currentUserId}`) || "null");
+    if (!cached) return;
+    alphaPrivateMapEnabled = cached.privateEnabled === true;
+    if (!Number.isFinite(cached.zoom) || !Number.isFinite(cached.center?.lat) || !Number.isFinite(cached.center?.lng)) return;
+    const center = isCenterCurrentEnabled() ? map.getCenter() : cached.center;
+    map.setView([center.lat,center.lng],cached.zoom,{animate:false});
+    if (!isCenterCurrentEnabled()) {
+      osmTileViewportReady = true;
+      suppressAutoCenterAfterReturn = true;
+    }
+  } catch {}
 }
 
 function saveLastKnownLocation(lat, lng) {
@@ -4623,6 +4651,7 @@ if ("geolocation" in navigator) {
     });
     void (async () => { try {
       await loadCurrentUserId();
+      restoreAlphaMapReturnState();
       showPendingRoadInfoShareOutcomes();
       await requireOsmConnectionBeforeMapUse();
       await loadCurrentUserProStatus();
